@@ -3,7 +3,7 @@
 - **Date:** 2026-11-06 / 2026-11-07
 - **Question:** does the finished version (built and tested on the RTX 4090 machine) build and pass on the Intel UHD again, and why does `VulkanTest.OctreeRayCastMatchesWalk` fail now and then there?
 - **Scope / non-goals:** Vulkan backend only, Debug, validation layer on (unless stated). No CUDA, no timings of the older checkpoint tables (not repeated). No change to library code or tests: every experiment below was reverted.
-- **Status:** final for the run; the cause of the flake is **not found** (see K45 in [known_issues.md](../knowledge_base/known_issues.md))
+- **Status:** final for the run; the cause of the flake is **not found** (see K45 in [known_issues.md](../knowledge_base/known_issues.md)); follow-up with the newer driver 2145 on 2026-12-02: still fails (last section)
 
 ## Method
 Machine: Intel Core i5-10210U, Intel UHD Graphics (integrated), driver 31.0.101.2141 (the newest for 6th-10th gen, April 6 2026), Vulkan device API 1.3, Windows 11 Home 10.0.26200, Vulkan SDK 1.4.363.0. Branch `vulkan-migration`, head `e8077dc`.
@@ -49,3 +49,10 @@ Keep the number of submissions low (the default does); read a failure of this on
 
 ## Promoted knowledge
 [known_issues.md](../knowledge_base/known_issues.md) K45.
+
+## Follow-up 2026-12-02: newer driver 31.0.101.2145
+The user installed driver **31.0.101.2145** (driver date 2026-09-02, the installed one was 2141). Question: does the flake still occur?
+- **Setup:** the build tree and the `vcpkg` submodule were not present on this checkout, so: `git submodule update --init vcpkg` (pointer unchanged, `d4c0a46cb8`), bootstrap, then `cmake -S . -B build/verify-vk -G "Visual Studio 18 2026" -A x64 -DCMAKE_TOOLCHAIN_FILE=.../vcpkg/scripts/buildsystems/vcpkg.cmake -DGVL_BACKEND_CUDA=OFF -DGVL_BACKEND_VULKAN=ON -DBUILD_TESTS=ON -DGVL_WITH_PCL=OFF -DGVL_VULKAN_VIEWER=OFF`. PCL and the GLFW viewer were left out on purpose: the first configure with PCL spent over an hour in vcpkg (Boost chain) and neither is used by the ray cast; the configure without them took 85 s. The PCL tests skip themselves; the ray cast code and shaders are unchanged.
+- **Run:** `ctest --test-dir build/verify-vk -C Debug -R OctreeRayCastMatchesWalk --repeat until-fail:30 --timeout 900`, validation layer on, about 60 s per run.
+- **measured** Runs 1-4 passed, **run 5 failed**: `random rays: cell 131255 has 9 rays, the reference 10` (`test_octree_sensor.cpp:358`), the same pattern (one ray too few in one cell) as under 2141. The loop stops at the first failure, so this is 1 failure in 5 runs; with so few runs it is not distinguishable from the earlier 2 of 5.
+- **Result:** the newer driver does **not** fix K45. Finding 5 above stays (no fix to expect); the cause is still not found. Not repeated: the measurement table (it was taken under 2141).
