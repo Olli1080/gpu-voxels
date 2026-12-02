@@ -1,0 +1,30 @@
+#version 450
+// K45 reproducer: one invocation walks a staircase path through a 3D grid (6-connected, wraps at the box)
+// and counts every visited cell. Mirrors the octree ray cast (one lane active per dispatch).
+layout(local_size_x = 1) in;
+layout(std430, set = 0, binding = 0) buffer Counts { uint counts[]; };
+layout(push_constant) uniform Push
+{
+    ivec4 start; // x, y, z
+    ivec4 dir;   // +1 / -1 per axis
+    ivec4 size;  // grid size
+    uvec4 len;   // x = number of visited cells
+} p;
+layout(constant_id = 0) const bool kAtomic = true;
+
+void main()
+{
+    ivec3 c = p.start.xyz;
+    for (uint k = 0u; k < p.len.x; ++k)
+    {
+        const uint i = uint(c.x) + uint(p.size.x) * (uint(c.y) + uint(p.size.y) * uint(c.z));
+        if (kAtomic)
+            atomicAdd(counts[i], 1u);
+        else
+            counts[i] += 1u;
+        const uint axis = k % 3u;
+        if (axis == 0u) c.x = (c.x + p.dir.x + p.size.x) % p.size.x;
+        else if (axis == 1u) c.y = (c.y + p.dir.y + p.size.y) % p.size.y;
+        else c.z = (c.z + p.dir.z + p.size.z) % p.size.z;
+    }
+}

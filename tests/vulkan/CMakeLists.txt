@@ -76,3 +76,13 @@ if(GVL_VULKAN_VIEWER)
     SOURCES test_viewer_window.cpp
     LIBS gpu_voxels_vulkan_viewer)
 endif()
+
+# K45 reproducer: plain Vulkan, no gpu_voxels code (many tiny atomicAdd submissions into a multi-MB buffer, CPU histogram as the oracle).
+# A tool, not a GoogleTest case (it fails on purpose on the Intel UHD): run build/.../k45_repro.exe, see tests/vulkan/k45_repro/k45_repro.cpp.
+add_executable(k45_repro k45_repro/k45_repro.cpp)
+target_compile_features(k45_repro PRIVATE cxx_std_20)
+target_link_libraries(k45_repro PRIVATE Vulkan::Vulkan)
+target_compile_definitions(k45_repro PRIVATE "K45_SHADER_PATH=\"${CMAKE_CURRENT_BINARY_DIR}/shaders/k45_stress.comp.spv\"")
+gvl_add_shaders(k45_repro
+  OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/shaders"
+  SOURCES k45_repro/k45_stress.comp)
