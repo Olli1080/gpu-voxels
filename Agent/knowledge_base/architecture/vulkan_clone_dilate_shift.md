@@ -42,7 +42,24 @@ The first run of `clone_dilate_match.json` aborted because one anchor no longer 
 ## Verification of the whole suite (2026-12-09, GTX 1060, Debug, validation layer on)
 38 new test cases (`test_clone_dilate_match` 27, `test_bit_shift_window` 11), all pass. Full `ctest` in `build/vulkan`: 432 cases, 422 run, 418 pass. The 4 failures (octree load balancer) already failed before these changes; they were fixed afterwards (K46: missing `coherent` on the balancer stack buffer, see [known_issues.md](../known_issues.md)); the full run after the fix: 443 cases, 436 run, all pass.
 
+## CUDA parity (2026-12-09, GTX 1060, CUDA 12.8, Release sm_61)
+Measured with the method of [Analysis/2026-11-03_cuda_parity.md](../../Analysis/2026-11-03_cuda_parity.md): `tests/cuda_parity/cuda_ops_dump.cu` runs the CUDA library, `golden/ops_cuda.txt` holds its output, the tests `VulkanTest.CudaParity*` in `tests/vulkan/test_cuda_parity_ops.cpp` compare line by line. Details, inputs and the evidence: [Analysis/2026-12-09_cuda_parity_ops.md](../../Analysis/2026-12-09_cuda_parity_ops.md).
+
+| Function | Parity | Test |
+|---|---|---|
+| `BitVoxelMap::shift_left_sweptvolume_ids` | **Parity** (shifts 0 .. 56, and 57 / 64: both refuse and change nothing) | `CudaParityBitShift` |
+| `BitVoxelMap::collide_with_types` with window | **Parity** (windows 0 - 5, 8, 20, 31, 32; two data sets, one with bit distances 0, 1, 2, 32) | `CudaParityWindowedTypeCollision` |
+| `ProbVoxelMap::erode_into`, `erode_lonely_into` | **Parity with the fixed CUDA** (K47: the unmodified CUDA swapped the thresholds; reproduced by Vulkan with crossed thresholds) | `CudaParityProbMapErosion`, `...ErosionUnfixedCuda` |
+| `ProbVoxelMap::insert_closed_coordinate_list` | **Parity with the fixed CUDA** (K47, same) | `CudaParityProbMapClosing`, `...ClosingUnfixedCuda` |
+| `ProbVoxelMap::insert_dilated_coordinate_list` | **Parity**, except two inputs with heavily overlapping neighbourhoods: CUDA is non-deterministic there (plain read-modify-write, no atomics), Vulkan is deterministic; those two lines are `UNSTABLE` in the golden file | `CudaParityProbMapDilation` |
+| `BitVoxelList::equals`, `clone` | **Parity** | `CudaParityListEquals` |
+| `find_matching_voxels`, `collide_counting_per_meaning`, `collide_with_bitcheck` (bit x bit lists) | **Parity** (bitcheck with margins 0, 1, 2, 5, 8 on two lists whose meanings are 0 .. 9 bits apart) | `CudaParityListMatchingCountingBitcheck` |
+| `BitVoxelList::shift_left_sweptvolume_ids` | **Parity** | `CudaParityListShift` |
+| `voxel_index_signed` | **Parity** (78 offsets) | `CudaParityVoxelIndexSigned` |
+
+Not compared with CUDA (still "Tested, not Parity"): bit map `clone` and `ProbVoxelMap::clone`, `DistanceVoxelMap::clone`, the counting-list variants of matching / bitcheck, `HeightMapLoader`.
+
 ## Known limits
 - The dilation expands on the host: the cost grows with 27 x the number of centres (chunked, so memory stays bounded).
 - `equals` downloads both lists.
-- Bit shift and windowed collision were checked on the GTX 1060 only (the Intel UHD machine and CUDA were not used for this slice).
+- Bit shift and windowed collision were checked on the GTX 1060 only (the Intel UHD machine was not used for this slice); CUDA parity: see above (one CUDA GPU, GTX 1060).

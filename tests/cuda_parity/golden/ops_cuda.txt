@@ -1,0 +1,212 @@
+bitshift 0 hash=8ac041a8992838b1
+bitshift 1 hash=eb8c92c363b93870
+bitshift 3 hash=807c7b7a178e1317
+bitshift 4 hash=5e3736c334cd1f37
+bitshift 8 hash=4e26f672cf27d237
+bitshift 13 hash=ed5fec19ced192b7
+bitshift 32 hash=c58db3d4b7ab2057
+bitshift 56 hash=ad97386e7d3167d5
+bitshift 57 hash=e8ef5f6c6d7536a3
+bitshift 64 hash=e8ef5f6c6d7536a3
+window 0 count=10 types=[5,40,130] hash=2d1ef6ac27ef55e7
+winclose 0 count=5 types=[20] hash=b068c20024859782
+window 1 count=10 types=[5,40,130] hash=2d1ef6ac27ef55e7
+winclose 1 count=13 types=[10,20,30] hash=c12b09acb2c4b542
+window 2 count=10 types=[5,40,130] hash=2d1ef6ac27ef55e7
+winclose 2 count=18 types=[10,20,30,60] hash=53c6d340f1dda371
+window 3 count=10 types=[5,40,130] hash=2d1ef6ac27ef55e7
+winclose 3 count=18 types=[10,20,30,60] hash=53c6d340f1dda371
+window 4 count=13 types=[1,5,40,130] hash=d97a3dc6da1e5266
+winclose 4 count=18 types=[10,20,30,60] hash=53c6d340f1dda371
+window 5 count=16 types=[0,1,5,40,130] hash=af6bb48758acf4d7
+winclose 5 count=18 types=[10,20,30,60] hash=53c6d340f1dda371
+window 8 count=16 types=[0,1,5,40,130] hash=af6bb48758acf4d7
+winclose 8 count=18 types=[10,20,30,60] hash=53c6d340f1dda371
+window 20 count=16 types=[0,1,5,40,130] hash=af6bb48758acf4d7
+winclose 20 count=65 types=[10,20,30,40,60] hash=54d968486a0bff72
+window 31 count=16 types=[0,1,5,40,130] hash=af6bb48758acf4d7
+winclose 31 count=82 types=[10,20,30,40,60] hash=72352ed999f68023
+window 32 count=16 types=[0,1,5,40,130] hash=af6bb48758acf4d7
+winclose 32 count=82 types=[10,20,30,40,60] hash=72352ed999f68023
+prob erode source unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.000000 occ=0.000000 unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.100000 occ=0.000000 unknown=3690 positive=248 negative=158 hash=2fc6684ace1e8135 values=-39:1,-29:78,-28:4,-10:73,-9:2,1:78,42:3,61:1,71:78,72:3,98:3,117:4,127:78
+prob erode thr=0.300000 occ=0.000000 unknown=4091 positive=0 negative=5 hash=15959a9045b613da values=-29:2,-10:2,-9:1
+prob erode thr=0.500000 occ=0.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.800000 occ=0.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=1.000000 occ=0.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode lonely occ=0.000000 unknown=3441 positive=389 negative=266 hash=987f521e403a8264 values=-39:3,-29:132,-28:5,-10:120,-9:6,1:123,42:5,61:2,71:118,72:3,98:3,117:5,127:130
+prob erode thr=0.000000 occ=0.500000 unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.100000 occ=0.500000 unknown=3690 positive=248 negative=158 hash=2fc6684ace1e8135 values=-39:1,-29:78,-28:4,-10:73,-9:2,1:78,42:3,61:1,71:78,72:3,98:3,117:4,127:78
+prob erode thr=0.300000 occ=0.500000 unknown=4091 positive=0 negative=5 hash=15959a9045b613da values=-29:2,-10:2,-9:1
+prob erode thr=0.500000 occ=0.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.800000 occ=0.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=1.000000 occ=0.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode lonely occ=0.500000 unknown=3441 positive=389 negative=266 hash=987f521e403a8264 values=-39:3,-29:132,-28:5,-10:120,-9:6,1:123,42:5,61:2,71:118,72:3,98:3,117:5,127:130
+prob erode thr=0.000000 occ=1.000000 unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.100000 occ=1.000000 unknown=3690 positive=248 negative=158 hash=2fc6684ace1e8135 values=-39:1,-29:78,-28:4,-10:73,-9:2,1:78,42:3,61:1,71:78,72:3,98:3,117:4,127:78
+prob erode thr=0.300000 occ=1.000000 unknown=4091 positive=0 negative=5 hash=15959a9045b613da values=-29:2,-10:2,-9:1
+prob erode thr=0.500000 occ=1.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.800000 occ=1.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=1.000000 occ=1.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode lonely occ=1.000000 unknown=3441 positive=389 negative=266 hash=987f521e403a8264 values=-39:3,-29:132,-28:5,-10:120,-9:6,1:123,42:5,61:2,71:118,72:3,98:3,117:5,127:130
+prob erode thr=0.000000 occ=49.500000 unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.100000 occ=49.500000 unknown=3865 positive=144 negative=87 hash=391edf6e1f8d7df7 values=-29:44,-28:1,-10:41,-9:1,1:38,42:2,61:1,71:51,72:2,98:1,117:3,127:46
+prob erode thr=0.300000 occ=49.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.500000 occ=49.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.800000 occ=49.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=1.000000 occ=49.500000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode lonely occ=49.500000 unknown=3524 positive=338 negative=234 hash=cf6e43c9adbfe252 values=-39:3,-29:115,-28:5,-10:106,-9:5,1:108,42:4,61:2,71:104,72:3,98:3,117:4,127:110
+prob erode thr=0.000000 occ=50.000000 unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.100000 occ=50.000000 unknown=3865 positive=144 negative=87 hash=391edf6e1f8d7df7 values=-29:44,-28:1,-10:41,-9:1,1:38,42:2,61:1,71:51,72:2,98:1,117:3,127:46
+prob erode thr=0.300000 occ=50.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.500000 occ=50.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.800000 occ=50.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=1.000000 occ=50.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode lonely occ=50.000000 unknown=3524 positive=338 negative=234 hash=cf6e43c9adbfe252 values=-39:3,-29:115,-28:5,-10:106,-9:5,1:108,42:4,61:2,71:104,72:3,98:3,117:4,127:110
+prob erode thr=0.000000 occ=127.000000 unknown=3373 positive=435 negative=288 hash=6b0faadccf2c5112 values=-39:4,-29:139,-28:5,-10:132,-9:8,1:135,42:5,61:4,71:135,72:4,98:4,117:5,127:143
+prob erode thr=0.100000 occ=127.000000 unknown=4036 positive=39 negative=21 hash=b09c0107de0a28a7 values=-29:13,-10:8,1:10,42:1,61:1,71:13,72:1,127:13
+prob erode thr=0.300000 occ=127.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.500000 occ=127.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=0.800000 occ=127.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode thr=1.000000 occ=127.000000 unknown=4096 positive=0 negative=0 hash=59ee8fbcec3b6325 values=
+prob erode lonely occ=127.000000 unknown=3700 positive=235 negative=161 hash=72e052466bfee432 values=-39:1,-29:81,-28:4,-10:71,-9:4,1:82,42:2,61:1,71:76,72:2,98:2,117:2,127:68
+prob dilate spaced meaning=1 unknown=2368 positive=1728 negative=0 hash=ea873dbc7dd04325 values=72:1728
+prob dilate spaced meaning=100 unknown=2368 positive=0 negative=1728 hash=7f37bfeab5bf6125 values=-29:1728
+prob dilate spaced meaning=0 unknown=2368 positive=0 negative=1728 hash=a8c382d01c06a325 values=-10:1728
+prob dilate blob meaning=1 unknown=3799 positive=297 negative=0 hash=d72316b7564dfeed values=72:89,127:208
+prob dilate blob meaning=100 UNSTABLE
+prob dilate blob meaning=0 UNSTABLE
+prob dilate border meaning=1 unknown=4012 positive=84 negative=0 hash=1bf2f1324d2bebe5 values=72:84
+prob dilate border meaning=100 unknown=4012 positive=0 negative=84 hash=b0247fed43d5fd41 values=-29:84
+prob dilate border meaning=0 unknown=4012 positive=0 negative=84 hash=b3be36b2b41ea965 values=-10:84
+prob dilate dense meaning=1 unknown=3753 positive=343 negative=0 hash=501f90f66eed4985 values=72:125,127:218
+prob dilate dense meaning=100 unknown=3753 positive=0 negative=343 hash=f0c9afe8ce802d2e values=-127:8,-116:60,-58:150,-29:125
+prob dilate dense meaning=0 unknown=3753 positive=0 negative=343 hash=04a14bb6d4e7c4d3 values=-80:8,-40:60,-20:150,-10:125
+prob closed spaced erode=0.000000 occ=0.000000 unknown=2368 positive=1728 negative=0 hash=ea873dbc7dd04325 values=72:1728
+prob closed spaced erode=0.100000 occ=0.000000 unknown=2368 positive=1728 negative=0 hash=ea873dbc7dd04325 values=72:1728
+prob closed spaced erode=0.300000 occ=0.000000 unknown=2711 positive=1385 negative=0 hash=a7f5102eabce7b7d values=72:1385
+prob closed spaced erode=0.500000 occ=0.000000 unknown=3446 positive=650 negative=0 hash=d154be051e177925 values=72:650
+prob closed spaced erode=1.000000 occ=0.000000 unknown=3971 positive=125 negative=0 hash=b16f617555e5577d values=72:125
+prob closed spaced erode=0.500000 occ=50.000000 unknown=3446 positive=650 negative=0 hash=d154be051e177925 values=72:650
+prob closed blob erode=0.000000 occ=0.000000 unknown=3799 positive=297 negative=0 hash=d72316b7564dfeed values=72:89,127:208
+prob closed blob erode=0.100000 occ=0.000000 unknown=3799 positive=297 negative=0 hash=d72316b7564dfeed values=72:89,127:208
+prob closed blob erode=0.300000 occ=0.000000 unknown=3824 positive=272 negative=0 hash=43686c0bc44d0935 values=72:64,127:208
+prob closed blob erode=0.500000 occ=0.000000 unknown=3902 positive=194 negative=0 hash=8ccf18b78276f2a5 values=72:34,127:160
+prob closed blob erode=1.000000 occ=0.000000 unknown=4022 positive=74 negative=0 hash=71006a4ce7e598c5 values=72:10,127:64
+prob closed blob erode=0.500000 occ=50.000000 unknown=3902 positive=194 negative=0 hash=8ccf18b78276f2a5 values=72:34,127:160
+prob closed border erode=0.000000 occ=0.000000 unknown=4012 positive=84 negative=0 hash=1bf2f1324d2bebe5 values=72:84
+prob closed border erode=0.100000 occ=0.000000 unknown=4012 positive=84 negative=0 hash=1bf2f1324d2bebe5 values=72:84
+prob closed border erode=0.300000 occ=0.000000 unknown=4027 positive=69 negative=0 hash=44d646b4b03d327d values=72:69
+prob closed border erode=0.500000 occ=0.000000 unknown=4062 positive=34 negative=0 hash=0501f12eb3c644a5 values=72:34
+prob closed border erode=1.000000 occ=0.000000 unknown=4089 positive=7 negative=0 hash=30f8d160cfd9a17d values=72:7
+prob closed border erode=0.500000 occ=50.000000 unknown=4062 positive=34 negative=0 hash=0501f12eb3c644a5 values=72:34
+prob closed dense erode=0.000000 occ=0.000000 unknown=3753 positive=343 negative=0 hash=501f90f66eed4985 values=72:125,127:218
+prob closed dense erode=0.100000 occ=0.000000 unknown=3753 positive=343 negative=0 hash=501f90f66eed4985 values=72:125,127:218
+prob closed dense erode=0.300000 occ=0.000000 unknown=3761 positive=335 negative=0 hash=5b4282d8a29f6b85 values=72:117,127:218
+prob closed dense erode=0.500000 occ=0.000000 unknown=3821 positive=275 negative=0 hash=9b4c7bf124b7cd95 values=72:81,127:194
+prob closed dense erode=1.000000 occ=0.000000 unknown=3971 positive=125 negative=0 hash=7f2f8be1b9f5f865 values=72:27,127:98
+prob closed dense erode=0.500000 occ=50.000000 unknown=3821 positive=275 negative=0 hash=9b4c7bf124b7cd95 values=72:81,127:194
+listeq same_content 1
+listeq clone 1
+listeq other_list 0
+listeq extra_point 0
+listeq other_meaning 0
+listeq both_empty 1
+listeq empty_vs_filled 0
+listmatch first=16 hash=812b1c2def3b54fd second=16 hash=828e850cd452553e
+listcount total=17 per=1:1,5:2,40:3,77:4,130:2,200:5,
+listbitcheck margin=0 count=2
+listbitcheck margin=1 count=2
+listbitcheck margin=2 count=2
+listbitcheck margin=5 count=2
+listbitcheck margin=8 count=2
+listbitcheck_near margin=0 count=6
+listbitcheck_near margin=1 count=12
+listbitcheck_near margin=2 count=18
+listbitcheck_near margin=5 count=30
+listbitcheck_near margin=8 count=42
+listshift 0 entries=320 hash=2f5fbccfdb98c19b
+listshift 1 entries=320 hash=436a94d4dda482ea
+listshift 4 entries=320 hash=723802e1a0fc8e6d
+listshift 13 entries=320 hash=2f3cb5c806c1d274
+listshift 56 entries=320 hash=89be966b3438c211
+listshift 57 entries=320 hash=ebdc26d10677a44b
+index dim=16,16,16 off=0,0,0 value=0
+index dim=16,16,16 off=1,0,0 value=1
+index dim=16,16,16 off=0,1,0 value=16
+index dim=16,16,16 off=0,0,1 value=256
+index dim=16,16,16 off=-1,0,0 value=-1
+index dim=16,16,16 off=0,-1,0 value=-16
+index dim=16,16,16 off=0,0,-1 value=-256
+index dim=16,16,16 off=-1,-1,-1 value=-273
+index dim=16,16,16 off=3,-2,1 value=227
+index dim=16,16,16 off=-30,0,0 value=-30
+index dim=16,16,16 off=5,7,-2 value=-395
+index dim=16,16,16 off=0,100,0 value=1600
+index dim=16,16,16 off=15,-15,3 value=543
+index dim=1,1,1 off=0,0,0 value=0
+index dim=1,1,1 off=1,0,0 value=1
+index dim=1,1,1 off=0,1,0 value=1
+index dim=1,1,1 off=0,0,1 value=1
+index dim=1,1,1 off=-1,0,0 value=-1
+index dim=1,1,1 off=0,-1,0 value=-1
+index dim=1,1,1 off=0,0,-1 value=-1
+index dim=1,1,1 off=-1,-1,-1 value=-3
+index dim=1,1,1 off=3,-2,1 value=2
+index dim=1,1,1 off=-30,0,0 value=-30
+index dim=1,1,1 off=5,7,-2 value=10
+index dim=1,1,1 off=0,100,0 value=100
+index dim=1,1,1 off=15,-15,3 value=3
+index dim=7,13,5 off=0,0,0 value=0
+index dim=7,13,5 off=1,0,0 value=1
+index dim=7,13,5 off=0,1,0 value=7
+index dim=7,13,5 off=0,0,1 value=91
+index dim=7,13,5 off=-1,0,0 value=-1
+index dim=7,13,5 off=0,-1,0 value=-7
+index dim=7,13,5 off=0,0,-1 value=-91
+index dim=7,13,5 off=-1,-1,-1 value=-99
+index dim=7,13,5 off=3,-2,1 value=80
+index dim=7,13,5 off=-30,0,0 value=-30
+index dim=7,13,5 off=5,7,-2 value=-128
+index dim=7,13,5 off=0,100,0 value=700
+index dim=7,13,5 off=15,-15,3 value=183
+index dim=256,256,256 off=0,0,0 value=0
+index dim=256,256,256 off=1,0,0 value=1
+index dim=256,256,256 off=0,1,0 value=256
+index dim=256,256,256 off=0,0,1 value=65536
+index dim=256,256,256 off=-1,0,0 value=-1
+index dim=256,256,256 off=0,-1,0 value=-256
+index dim=256,256,256 off=0,0,-1 value=-65536
+index dim=256,256,256 off=-1,-1,-1 value=-65793
+index dim=256,256,256 off=3,-2,1 value=65027
+index dim=256,256,256 off=-30,0,0 value=-30
+index dim=256,256,256 off=5,7,-2 value=-129275
+index dim=256,256,256 off=0,100,0 value=25600
+index dim=256,256,256 off=15,-15,3 value=192783
+index dim=500,500,200 off=0,0,0 value=0
+index dim=500,500,200 off=1,0,0 value=1
+index dim=500,500,200 off=0,1,0 value=500
+index dim=500,500,200 off=0,0,1 value=250000
+index dim=500,500,200 off=-1,0,0 value=-1
+index dim=500,500,200 off=0,-1,0 value=-500
+index dim=500,500,200 off=0,0,-1 value=-250000
+index dim=500,500,200 off=-1,-1,-1 value=-250501
+index dim=500,500,200 off=3,-2,1 value=249003
+index dim=500,500,200 off=-30,0,0 value=-30
+index dim=500,500,200 off=5,7,-2 value=-496495
+index dim=500,500,200 off=0,100,0 value=50000
+index dim=500,500,200 off=15,-15,3 value=742515
+index dim=1023,1023,1023 off=0,0,0 value=0
+index dim=1023,1023,1023 off=1,0,0 value=1
+index dim=1023,1023,1023 off=0,1,0 value=1023
+index dim=1023,1023,1023 off=0,0,1 value=1046529
+index dim=1023,1023,1023 off=-1,0,0 value=-1
+index dim=1023,1023,1023 off=0,-1,0 value=-1023
+index dim=1023,1023,1023 off=0,0,-1 value=-1046529
+index dim=1023,1023,1023 off=-1,-1,-1 value=-1047553
+index dim=1023,1023,1023 off=3,-2,1 value=1044486
+index dim=1023,1023,1023 off=-30,0,0 value=-30
+index dim=1023,1023,1023 off=5,7,-2 value=-2085892
+index dim=1023,1023,1023 off=0,100,0 value=102300
+index dim=1023,1023,1023 off=15,-15,3 value=3124257

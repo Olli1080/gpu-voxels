@@ -20,6 +20,10 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
 set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_ARCHITECTURES ${GVL_CUDA_ARCHITECTURES})
 
+# BitVector<256>::operator| (defined only here, called from the list kernels with __launch_bounds__(1024), i.e. at most 64 registers) needs 65 registers
+# on sm_61 and the device linker refuses the call (nvlink error); on sm_89 it fits. Compiling this file with the same limit makes it fit everywhere.
+set_source_files_properties(src/BitVector.cu PROPERTIES COMPILE_OPTIONS "-maxrregcount=64")
+
 target_sources(${PROJECT_NAME}
   PRIVATE
     #src/cuda_datatypes.cpp

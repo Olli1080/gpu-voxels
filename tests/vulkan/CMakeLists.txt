@@ -6,6 +6,7 @@ gvl_add_test(test_vulkan
     vulkan_fixture.cpp
     test_context.cpp
     test_cuda_parity.cpp
+    test_cuda_parity_ops.cpp
     test_bit_voxel_map.cpp
     test_clone_dilate_match.cpp
     test_bit_shift_window.cpp

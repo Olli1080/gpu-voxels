@@ -757,7 +757,8 @@ namespace gpu_voxels
 			num_blocks.z = (m_dim.z() + threads_per_block.z - 1) / threads_per_block.z;
 
 			HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
-			kernelErode<<<num_blocks, threads_per_block>>>(dest_data, src_data, this->m_dim, erode_threshold, occupied_threshold);
+			// kernelErode takes (occupied_threshold, erode_threshold); the call used to pass them the other way round (K47)
+			kernelErode<<<num_blocks, threads_per_block>>>(dest_data, src_data, this->m_dim, occupied_threshold, erode_threshold);
 			HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
 			CHECK_CUDA_ERROR();
 		}
