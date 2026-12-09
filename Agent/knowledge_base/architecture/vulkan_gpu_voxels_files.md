@@ -12,7 +12,7 @@ The `.xyz` and `.binvox` readers are plain host code (no CUDA, thrust, Eigen or 
 | `read_binvox_file(file)` | header with `dim` (depth height width), `translate`, `scale`, `data`, in any order (CUDA needs `dim` before `scale`); unknown keywords skip their line; run length coded `(value, count)` pairs; a voxel with value 1 is a point `scale / width * index + translate`, x outermost, then z, then y. Decoded run by run without a voxel array |
 | `read_point_cloud_file(file)` | by extension, `.xyz` / `.pcd` / `.binvox`, **case insensitive** (CUDA: lower case only) |
 | `shift_point_cloud_to_zero(points)` | minimum of every axis to 0; points that are not finite do not count and stay as they are; an empty cloud is fine (CUDA: undefined) |
-| `load_height_map(bottom_map, ceiling_map, model_path, options)` | CUDA `file_handling::HeightMapLoader` (added 2026-12-09, see below): 8 bit greyscale images -> points |
+| `load_height_map(bottom_map, ceiling_map, model_path, options)` | CUDA `file_handling::HeightMapLoader` (added 2026-12-09, see below): 8 bit greyscale images -> points; **same cloud as CUDA** (order and float bits, PGM images, 8 calls, 2026-12-10: [analysis](../../Analysis/2026-12-10_cuda_parity_octree_height.md)) |
 | `load_point_cloud(file, model_path, options)` | `read(model_path / file)` (an absolute `file` replaces `model_path`), then shift, then `p = scaling * p + offset` |
 
 Every problem with a file (cannot open, unknown extension, malformed) throws `PointCloudFileError` (a `VulkanError`) with the file name and the reason.

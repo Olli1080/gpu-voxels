@@ -1,0 +1,8 @@
+height bottom count=7576 hash=d539db447348d314 first=0.050000,0.750000,0.025000 last=0.750000,0.450000,12.675000
+height bottom_range count=4889 hash=011bfd0cda4268ff first=0.050000,0.650000,0.875000 last=0.850000,0.350000,6.525000
+height bottom_offset count=2309 hash=6e07623e378bef31 first=-1.375000,4.125000,0.375000 last=0.625000,2.625000,20.375000
+height bottom_ceiling count=14004 hash=56d3536f6e30425e first=0.050000,0.750000,0.025000 last=0.850000,0.150000,12.775001
+height bottom_ceiling_range count=7321 hash=80eff37eaada280c first=1.150000,0.250000,7.235000 last=3.550000,-0.950000,17.035000
+height end_below_start count=0 hash=14650fb0739d0383
+height single_level count=50 hash=e710d863b96002eb first=0.500000,7.500000,128.500000 last=8.500000,3.500000,128.500000
+height no_maps count=0 hash=14650fb0739d0383

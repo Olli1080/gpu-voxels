@@ -57,7 +57,7 @@ Measured with the method of [Analysis/2026-11-03_cuda_parity.md](../../Analysis/
 | `BitVoxelList::shift_left_sweptvolume_ids` | **Parity** | `CudaParityListShift` |
 | `voxel_index_signed` | **Parity** (78 offsets) | `CudaParityVoxelIndexSigned` |
 
-Not compared with CUDA (still "Tested, not Parity"): bit map `clone` and `ProbVoxelMap::clone`, `DistanceVoxelMap::clone`, the counting-list variants of matching / bitcheck, `HeightMapLoader`.
+Not compared with CUDA (still "Tested, not Parity"): bit map `clone` and `ProbVoxelMap::clone`, `DistanceVoxelMap::clone`, the counting-list variants of matching / bitcheck. (`HeightMapLoader` was compared on 2026-12-10, [analysis](../../Analysis/2026-12-10_cuda_parity_octree_height.md).)
 
 ## Known limits
 - The dilation expands on the host: the cost grows with 27 x the number of centres (chunked, so memory stays bounded).

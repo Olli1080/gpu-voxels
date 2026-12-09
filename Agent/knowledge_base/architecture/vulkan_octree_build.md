@@ -1,6 +1,7 @@
 # Octree build, find, extract, check_tree (slice S6b, 2026-10-29)
 
 Status: **Tested, not Parity** (no CUDA toolkit here, the reference rules are inferred, see [vulkan_octree_foundation.md](vulkan_octree_foundation.md)). Class `gpu_voxels::vulkan::Octree` (`Octree.h`, `src/Octree.cpp`), node formats in `OctreeFormat.h` (host) and `shaders/octree_nodes.glsl` (GPU). Decision background: pointer-faithful route (Q19), read-only core first (Q20), all variants (Q21): deterministic and probabilistic trees are done, the Morton voxel list is not (needs 64-bit list ids, later). Dynamic operations (insert, propagate, rebuild) are slice S6d; collisions and the load balancer are S6c.
+**Update 2026-12-10, parity of the extraction:** for the deterministic tree filled by point clouds, `extract` returns the same nodes as CUDA `extractCubes` (status selections "occupied" and "all", `min_level` 0 and 2, after each of four inserts; GTX 1060): [analysis](../../Analysis/2026-12-10_cuda_parity_octree_height.md). The rest of this page stays "not Parity".
 
 ## API (read-only core)
 | Call | Contract |

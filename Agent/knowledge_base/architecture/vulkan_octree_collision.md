@@ -1,6 +1,7 @@
 # Octree collisions (slice S6c, 2026-10-30)
 
 Status: **Tested, not Parity** (no CUDA toolkit here; the semantics come from reading the CUDA kernels). Extends `Octree` ([vulkan_octree_build.md](vulkan_octree_build.md)): collisions with bit maps, probabilistic maps, bit lists and Morton ids, tree against tree, collision flags. **Two implementations of every traversal (decision Q23, "keep both"):** plain GPU kernels (one lookup per probe, one level-synchronous wavefront for tree-vs-tree and extract; the default) and a port of the CUDA persistent-block load balancer (selectable with `use_load_balancer` for tree-vs-tree and extract, see [Load balancer](#load-balancer-second-implementation)). Both give identical results and are tested against the same reference.
+**Update 2026-12-10, parity:** for the deterministic tree at full resolution, the collision counts and type bits with a bit map, a probabilistic map, a bit list, a Morton list (offsets for maps and lists) and a second tree equal CUDA (GTX 1060): [analysis](../../Analysis/2026-12-10_cuda_parity_octree_height.md). Probabilistic tree, `min_level` > 0 and probes that leave the grid stay "not Parity".
 
 ## API (`Octree.h`)
 | Call | CUDA counterpart | Result |

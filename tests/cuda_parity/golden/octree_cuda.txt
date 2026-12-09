@@ -1,0 +1,38 @@
+octree stage=0 sel=occupied min=0 count=1 levels=3:1, hash=765a46e35f78e433
+octree stage=0 sel=all min=0 count=78 levels=3:8,4:7,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=deac87e884f85093
+octree stage=0 sel=occupied min=2 count=1 levels=3:1, hash=765a46e35f78e433
+octree stage=0 sel=all min=2 count=78 levels=3:8,4:7,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=deac87e884f85093
+octree stage=1 sel=occupied min=0 count=147 levels=0:146,3:1, hash=8ec33ce3210addad
+octree stage=1 sel=all min=0 count=2437 levels=0:1168,1:878,2:320,3:8,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=25c69c239814d98f
+octree stage=1 sel=occupied min=2 count=129 levels=2:128,3:1, hash=671c2d7cac4dac6b
+octree stage=1 sel=all min=2 count=519 levels=2:448,3:8,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=463c2c95c96c2733
+octree stage=2 sel=occupied min=0 count=247 levels=0:246,3:1, hash=0e524285b3e45713
+octree stage=2 sel=all min=0 count=4642 levels=0:1952,1:1532,2:826,3:133,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=003a124d9e8eb727
+octree stage=2 sel=occupied min=2 count=223 levels=2:222,3:1, hash=d086cd1e4992daef
+octree stage=2 sel=all min=2 count=1380 levels=2:1048,3:133,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=efcfcafe9a02f833
+octree stage=3 sel=occupied min=0 count=306 levels=0:305,3:1, hash=423c8b258fb87b5d
+octree stage=3 sel=all min=0 count=5342 levels=0:2400,1:1804,2:809,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=f2c54379dee6bc39
+octree stage=3 sel=occupied min=2 count=264 levels=2:263,3:1, hash=b39c19b7045c013b
+octree stage=3 sel=all min=2 count=1401 levels=2:1072,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=3de04a2d7d826f8b
+octcoll bitmap off=0,0,0 count=19 types=[]
+octcoll bitmap_types off=0,0,0 count=19 types=[1,40,130]
+octcoll probmap off=0,0,0 count=19 types=[]
+octcoll bitlist off=0,0,0 count=19 types=[]
+octcoll bitlist_types off=0,0,0 count=19 types=[1,40,130]
+octcoll bitmap off=1,0,0 count=17 types=[]
+octcoll bitmap_types off=1,0,0 count=17 types=[1,40,130]
+octcoll probmap off=1,0,0 count=21 types=[]
+octcoll bitlist off=1,0,0 count=17 types=[]
+octcoll bitlist_types off=1,0,0 count=17 types=[1,40,130]
+octcoll bitmap off=2,-1,3 count=8 types=[]
+octcoll bitmap_types off=2,-1,3 count=8 types=[1,130]
+octcoll probmap off=2,-1,3 count=10 types=[]
+octcoll bitlist off=2,-1,3 count=8 types=[]
+octcoll bitlist_types off=2,-1,3 count=8 types=[1,130]
+octcoll bitmap off=-4,5,0 count=7 types=[]
+octcoll bitmap_types off=-4,5,0 count=7 types=[1,40,130]
+octcoll probmap off=-4,5,0 count=4 types=[]
+octcoll bitlist off=-4,5,0 count=7 types=[]
+octcoll bitlist_types off=-4,5,0 count=7 types=[1,40,130]
+octcoll tree off=0,0,0 count=65 types=[]
+octcoll morton off=0,0,0 count=19 types=[]
