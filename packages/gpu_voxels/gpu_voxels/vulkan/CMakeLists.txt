@@ -54,6 +54,7 @@ target_sources(${PROJECT_NAME}
     ${INCLUDE_DIR}/Primitives.h
     ${INCLUDE_DIR}/ProbVoxelMap.h
     ${INCLUDE_DIR}/VoxelList.h
+    ${INCLUDE_DIR}/VoxelIndex.h
     ${INCLUDE_DIR}/vulkan_types.h
     ${INCLUDE_DIR}/vulkan_common.h
 )
@@ -65,6 +66,10 @@ target_link_libraries(${PROJECT_NAME}
   PRIVATE
     GPUOpen::VulkanMemoryAllocator
 )
+
+# Height map images (load_height_map) are decoded with stb_image (header only, vcpkg port "stb", the library of the CUDA HeightMapLoader).
+find_path(STB_INCLUDE_DIR stb_image.h REQUIRED)
+target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${STB_INCLUDE_DIR})
 
 # .pcd files are read with PCL (option GVL_WITH_PCL, the same switch and macro as the CUDA helpers). Without it read_pcd_file refuses .pcd files.
 if(GVL_WITH_PCL)

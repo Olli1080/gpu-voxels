@@ -15,7 +15,9 @@
 #include <vector>
 
 #include <gpu_voxels/vulkan/GpuVoxels.h>
+#include <gpu_voxels/vulkan/PointCloudFile.h>
 
+#include "../reference/octree_reference.h"
 #include "../reference/prob_voxel_map_reference.h"
 #include "list_collision_model.h"
 
@@ -688,4 +690,50 @@ TEST_F(ExampleTest, RaycastingSensorExample)
 		EXPECT_EQ(int(prob2.download_occupancy(sensor_voxel, 1)[0]), -127) << "pos " << pos;
 	}
 	EXPECT_NE(prob1.download_occupancy(), prob2.download_occupancy()) << "the cut changes the first map";
+}
+
+// HeightmapLoader.cpp: the height map image fzi_4cm_per_pixel.png (1117 x 908, 4 cm per pixel) becomes a point cloud (heights 1 .. 255, 1 cm per grey level) that is
+// inserted into a probabilistic octree of 1120 x 910 x 270 voxels of 4 cm. Differences: (1) the program's call `HeightMapLoader("fzi_4cm_per_pixel.png", "", true,
+// 1, 255, ...)` passes `true` where the helper expects the model path, so it does not compile as it stands; the test uses the model directory of the repository
+// and the arguments the program evidently means. (2) The 29.6 million points are inserted in chunks of Octree::kMaxVoxels (one call takes at most that many
+// points; a hard insert merges duplicates, so the chunks give the same tree as one call). Expected values from an independent PIL decoder: every pixel of value
+// v >= 1 gives the voxels (x, 908 - y, z) for z = 0 .. floor((v + 0.5) / 4) (heights h = 1 .. v are 0.5 + h cm high, 4 cm per voxel), 7 457 465 distinct voxels.
+TEST_F(ExampleTest, HeightmapLoader)
+{
+	GpuVoxels gvl(ctx());
+	gvl.initialize({ 1120, 910, 270 }, 0.04f);
+	const GpuVoxelsMapSharedPtr map = gvl.add_map(MT_PROBAB_OCTREE, "myProbabVoxmap");
+	ASSERT_NE(map, nullptr);
+
+	HeightMapOptions options;
+	options.bottom_start_height = 1;
+	options.ceiling_end_height = 255;
+	options.meter_per_pixel = 0.04f;
+	options.meter_per_greyshade = 0.01f;
+	const std::vector<Point3f> cloud = load_height_map("fzi_4cm_per_pixel.png", "", kModels, options);
+	ASSERT_EQ(cloud.size(), 29637886u);
+
+	uint32_t outside = 0;
+	for (size_t first = 0; first < cloud.size(); first += Octree::kMaxVoxels)
+		outside += map->insert_point_cloud(std::span<const Point3f>(cloud).subspan(first, std::min<size_t>(Octree::kMaxVoxels, cloud.size() - first)), eBVM_OCCUPIED);
+	EXPECT_EQ(outside, 0u) << "the map is 1120 x 910 x 270 voxels, the image 1117 x 908 pixels and at most 64 voxels high";
+
+	// The extracted cubes are uniform regions (merged nodes and single voxels): the occupied ones must cover exactly the 7 457 465 voxels.
+	Octree& octree = *map->as<Octree>();
+	uint64_t occupied = 0;
+	for (const OctreeCube& cube : octree.extract())
+		if (cube.occupancy >= 10) // CUDA THRESHOLD_OCCUPANCY
+			occupied += uint64_t(1) << (3 * cube.level);
+	EXPECT_EQ(occupied, 7457465u);
+
+	// Single voxels, hand-calculated from the pixels: (2, 2) = 255 -> voxel column (2, 906) up to z = 63; (367, 830) = 1 -> (367, 78) only z = 0;
+	// (16, 191) = 81 -> (16, 717) up to z = 20; the pixel (0, 0) = 0 gives nothing, voxel (0, 908, 0) stays unknown.
+	const auto id = [](uint32_t x, uint32_t y, uint32_t z) { return gvl_reference::octree::morton(x, y, z); };
+	const std::vector<uint64_t> ids = { id(2, 906, 0), id(2, 906, 63), id(2, 906, 64), id(367, 78, 0), id(367, 78, 1), id(16, 717, 20), id(16, 717, 21), id(0, 908, 0) };
+	const std::vector<OctreeLookup> found = octree.find(ids);
+	ASSERT_EQ(found.size(), ids.size());
+	const bool expected_occupied[] = { true, true, false, true, false, true, false, false };
+	for (size_t i = 0; i < ids.size(); ++i)
+		EXPECT_EQ(found[i].occupancy >= 10, expected_occupied[i]) << "voxel " << i;
+	EXPECT_EQ(found[7].occupancy, -128) << "no point near (0, 908, 0): unknown space";
 }

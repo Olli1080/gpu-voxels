@@ -47,6 +47,8 @@ gvl_add_test(test_vulkan
     test_prob_voxel_map.cpp
     test_voxel_list.cpp
     test_voxel_list_ops.cpp
+    test_voxel_index.cpp
+    test_height_map.cpp
   LIBS gpu_voxels_vulkan
   DEFINITIONS
     "GVL_TEST_SHADER_DIR=\"${CMAKE_CURRENT_BINARY_DIR}/shaders\""

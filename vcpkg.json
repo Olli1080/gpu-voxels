@@ -25,7 +25,8 @@
             "description": "Vulkan backend headers and allocator (GVL_BACKEND_VULKAN). The Vulkan SDK (VULKAN_SDK: loader, validation layer, glslang) is a separate prerequisite.",
             "dependencies": [
                 "vulkan-headers",
-                "vulkan-memory-allocator"
+                "vulkan-memory-allocator",
+                "stb"
             ]
         },
         "tests": {

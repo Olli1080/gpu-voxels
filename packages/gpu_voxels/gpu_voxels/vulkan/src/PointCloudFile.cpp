@@ -16,6 +16,10 @@
 
 #include <gpu_voxels/vulkan/Log.h>
 
+// stb_image decodes the height map images (the library the CUDA HeightMapLoader uses; vcpkg port "stb").
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+
 #ifdef _BUILD_GVL_WITH_PCL_SUPPORT_
 #include <pcl/io/pcd_io.h>
 #include <pcl/point_cloud.h>
@@ -334,5 +338,150 @@ namespace gpu_voxels::vulkan
 					box.coordinates.push_back({ static_cast<uint32_t>(first[0] + int64_t(x) * step), static_cast<uint32_t>(first[1] + int64_t(y) * step),
 						static_cast<uint32_t>(first[2] + int64_t(z) * step) });
 		return box;
+	}
+
+	// ---------------------------------------------------------------- height map
+
+	namespace
+	{
+		struct GreyImage
+		{
+			std::vector<uint8_t> pixels; // row major, pixel (x, y) at y * width + x
+			uint32_t width = 0, height = 0;
+		};
+
+		GreyImage load_grey_image(const std::filesystem::path& file, const char* what)
+		{
+			const std::string bytes = read_all(file);
+			int width = 0, height = 0, components = 0;
+			unsigned char* data = stbi_load_from_memory(reinterpret_cast<const unsigned char*>(bytes.data()), static_cast<int>(bytes.size()), &width, &height, &components, STBI_default);
+			if (!data)
+				fail(file, std::string(what) + " map: the image cannot be decoded (" + stbi_failure_reason() + ")");
+			GreyImage image;
+			image.width = static_cast<uint32_t>(width);
+			image.height = static_cast<uint32_t>(height);
+			image.pixels.assign(data, data + size_t(width) * size_t(height) * size_t(components));
+			stbi_image_free(data);
+			if (components != 1)
+				fail(file, std::string(what) + " map: not a greyscale image without alpha (" + std::to_string(components) + " components)");
+			return image;
+		}
+
+		struct HeightRange
+		{
+			uint64_t first, last; // inclusive; empty when first > last
+			[[nodiscard]] bool empty() const { return first > last; }
+		};
+	}
+
+	std::vector<Point3f> load_height_map(const std::filesystem::path& bottom_map, const std::filesystem::path& ceiling_map, const std::filesystem::path& model_path,
+		const HeightMapOptions& options)
+	{
+		if (!std::isfinite(options.meter_per_pixel) || !std::isfinite(options.meter_per_greyshade) || !std::isfinite(options.metric_offset.x) ||
+			!std::isfinite(options.metric_offset.y) || !std::isfinite(options.metric_offset.z))
+			throw VulkanError("load_height_map: the scales and the offset must be finite");
+
+		GreyImage bottom, ceiling;
+		const bool has_bottom = !bottom_map.empty(), has_ceiling = !ceiling_map.empty();
+		if (has_bottom)
+			bottom = load_grey_image(model_path / bottom_map, "bottom");
+		if (has_ceiling)
+		{
+			ceiling = load_grey_image(model_path / ceiling_map, "ceiling");
+			if (has_bottom && (ceiling.width != bottom.width || ceiling.height != bottom.height))
+				fail(model_path / ceiling_map, "ceiling map: the size differs from the bottom map");
+		}
+		if (!has_bottom && !has_ceiling)
+		{
+			GVL_LOG_INFO(PointCloudFile, "load_height_map: neither a bottom nor a ceiling map is used");
+			return {};
+		}
+		const uint32_t width = has_bottom ? bottom.width : ceiling.width;
+		const uint32_t height = has_bottom ? bottom.height : ceiling.height;
+
+		// The heights of one pixel that give a point: bottom map: value >= h, ceiling map: value <= h, for h in [start, end]. At most two
+		// disjoint ranges (the union of the two sets).
+		const uint64_t start = options.bottom_start_height, end = options.ceiling_end_height;
+		const auto ranges_of = [&](size_t index, HeightRange out[2]) -> int
+		{
+			HeightRange a{ 1, 0 }, b{ 1, 0 };
+			if (has_bottom && start <= end)
+				a = { start, std::min<uint64_t>(end, bottom.pixels[index]) };
+			if (has_ceiling && start <= end)
+				b = { std::max<uint64_t>(start, ceiling.pixels[index]), end };
+			if (a.empty() && b.empty())
+				return 0;
+			if (a.empty() || b.empty())
+			{
+				out[0] = a.empty() ? b : a;
+				return 1;
+			}
+			if (b.first <= a.last + 1) // overlapping or adjacent (a starts at `start`, b ends at `end`)
+			{
+				out[0] = { std::min(a.first, b.first), std::max(a.last, b.last) };
+				return 1;
+			}
+			out[0] = a;
+			out[1] = b;
+			return 2;
+		};
+
+		// Pass 1: total and number of points per height, so that the points can be written in the order of the CUDA loops (height, x, y) without
+		// visiting every pixel for every height.
+		uint64_t total = 0, highest = 0;
+		bool any = false;
+		for (size_t i = 0; i < size_t(width) * height; ++i)
+		{
+			HeightRange r[2];
+			const int n = ranges_of(i, r);
+			for (int k = 0; k < n; ++k)
+			{
+				if (r[k].last - r[k].first >= kMaxHeightMapPoints)
+					throw VulkanError("load_height_map: more than " + std::to_string(kMaxHeightMapPoints) + " points");
+				total += r[k].last - r[k].first + 1;
+				highest = any ? std::max(highest, r[k].last) : r[k].last;
+				any = true;
+			}
+			if (total > kMaxHeightMapPoints)
+				throw VulkanError("load_height_map: more than " + std::to_string(kMaxHeightMapPoints) + " points");
+		}
+		if (!any)
+			return {};
+		std::vector<uint64_t> cursor(highest - start + 1, 0);
+		for (size_t i = 0; i < size_t(width) * height; ++i)
+		{
+			HeightRange r[2];
+			const int n = ranges_of(i, r);
+			for (int k = 0; k < n; ++k)
+				for (uint64_t h = r[k].first; h <= r[k].last; ++h)
+					++cursor[h - start];
+		}
+		uint64_t running = 0;
+		for (uint64_t& c : cursor)
+		{
+			const uint64_t count = c;
+			c = running;
+			running += count;
+		}
+
+		// Pass 2: x outermost, y innermost like CUDA; the point formulas are the CUDA ones (double arithmetic, then float).
+		std::vector<Point3f> points(total);
+		for (uint32_t x = 0; x < width; ++x)
+			for (uint32_t y = 0; y < height; ++y)
+			{
+				HeightRange r[2];
+				const int n = ranges_of(size_t(y) * width + x, r);
+				for (int k = 0; k < n; ++k)
+					for (uint64_t h = r[k].first; h <= r[k].last; ++h)
+					{
+						Point3f p;
+						p.x = float(0.5 + x) * options.meter_per_pixel;
+						p.y = float(0.5 + height - y) * options.meter_per_pixel;
+						p.z = float(0.5 + double(h)) * options.meter_per_greyshade;
+						points[cursor[h - start]++] = { p.x + options.metric_offset.x, p.y + options.metric_offset.y, p.z + options.metric_offset.z };
+					}
+			}
+		GVL_LOG_INFO(PointCloudFile, "load_height_map: " << points.size() << " points from a " << width << "x" << height << " height map");
+		return points;
 	}
 }

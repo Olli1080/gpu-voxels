@@ -1,0 +1,110 @@
+[
+{
+"name": "O1 z offset ignores dim_y",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/include/gpu_voxels/vulkan/VoxelIndex.h",
+"old": "int64_t(offset.z) * int64_t(dimensions.x) * int64_t(dimensions.y)",
+"new": "int64_t(offset.z) * int64_t(dimensions.x)"
+},
+{
+"name": "O2 y offset uses dim_z",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/include/gpu_voxels/vulkan/VoxelIndex.h",
+"old": "int64_t(offset.y) * int64_t(dimensions.x) + int64_t(offset.x)",
+"new": "int64_t(offset.y) * int64_t(dimensions.z) + int64_t(offset.x)"
+},
+{
+"name": "O3 x offset taken unsigned",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/include/gpu_voxels/vulkan/VoxelIndex.h",
+"old": "+ int64_t(offset.x);",
+"new": "+ int64_t(uint32_t(offset.x));"
+},
+{
+"name": "O4 32 bit arithmetic (CUDA int32_t)",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/include/gpu_voxels/vulkan/VoxelIndex.h",
+"old": "return int64_t(offset.z) * int64_t(dimensions.x) * int64_t(dimensions.y) + int64_t(offset.y) * int64_t(dimensions.x) + int64_t(offset.x);",
+"new": "return int32_t(int32_t(offset.z) * int32_t(dimensions.x) * int32_t(dimensions.y) + int32_t(offset.y) * int32_t(dimensions.x) + int32_t(offset.x));"
+},
+{
+"name": "H1 bottom map one level too high",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "a = { start, std::min<uint64_t>(end, bottom.pixels[index]) };",
+"new": "a = { start, std::min<uint64_t>(end, bottom.pixels[index] + 1u) };"
+},
+{
+"name": "H2 ceiling map one level too high",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "b = { std::max<uint64_t>(start, ceiling.pixels[index]), end };",
+"new": "b = { std::max<uint64_t>(start, ceiling.pixels[index] + 1u), end };"
+},
+{
+"name": "H3 ranges merged across a gap",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "if (b.first <= a.last + 1) // overlapping",
+"new": "if (b.first <= a.last + 2) // overlapping"
+},
+{
+"name": "H4 y not flipped",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "p.y = float(0.5 + height - y) * options.meter_per_pixel;",
+"new": "p.y = float(0.5 + y) * options.meter_per_pixel;"
+},
+{
+"name": "H5 ceiling height not compared",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "if (has_bottom && (ceiling.width != bottom.width || ceiling.height != bottom.height))",
+"new": "if (has_bottom && (ceiling.width != bottom.width))"
+},
+{
+"name": "H6 any component count accepted",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "if (components != 1)",
+"new": "if (components < 1)"
+},
+{
+"name": "H7 highest only from the last range",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "highest = any ? std::max(highest, r[k].last) : r[k].last;",
+"new": "highest = r[k].last;"
+},
+{
+"name": "H8 z offset not added",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "p.z + options.metric_offset.z }",
+"new": "p.z }"
+},
+{
+"name": "H9 model path ignored",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "bottom = load_grey_image(model_path / bottom_map, \"bottom\");",
+"new": "bottom = load_grey_image(bottom_map, \"bottom\");"
+},
+{
+"name": "H10 size from the bottom map even without one",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "const uint32_t width = has_bottom ? bottom.width : ceiling.width;",
+"new": "const uint32_t width = bottom.width;"
+},
+{
+"name": "H11 point cap check skipped",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "if (total > kMaxHeightMapPoints)\n\t\t\t\tthrow VulkanError(\"load_height_map: more than \" + std::to_string(kMaxHeightMapPoints) + \" points\");",
+"new": ""
+},
+{
+"name": "H12 length overflow guard skipped",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "if (r[k].last - r[k].first >= kMaxHeightMapPoints)\n\t\t\t\t\tthrow VulkanError(\"load_height_map: more than \" + std::to_string(kMaxHeightMapPoints) + \" points\");",
+"new": ""
+},
+{
+"name": "H13 x not offset by half a pixel",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "p.x = float(0.5 + x) * options.meter_per_pixel;",
+"new": "p.x = float(x) * options.meter_per_pixel;"
+},
+{
+"name": "H14 start height ignored for the bottom map",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudFile.cpp",
+"old": "a = { start, std::min<uint64_t>(end, bottom.pixels[index]) };",
+"new": "a = { 0, std::min<uint64_t>(end, bottom.pixels[index]) };"
+}
+]
