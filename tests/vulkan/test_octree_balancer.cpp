@@ -343,3 +343,31 @@ TEST_F(VulkanTest, BalancerOnLargeTrees)
 		EXPECT_TRUE(sorted(lb_cubes) == sorted(wave_cubes));
 	}
 }
+
+TEST_F(VulkanTest, BalancerWithFewWorkGroupsGivesTheWavefrontVolumeInEveryRun)
+{
+	if (!ctx().info().buffer_device_address)
+		GTEST_SKIP() << "bufferDeviceAddress not supported";
+	// Few work groups run many iterations back to back, and the invocations of a group hand each other the new work items through the stack
+	// buffer. On the NVIDIA GTX 1060 a stack buffer without `coherent` gave a different volume in alternating runs (28, 31, 28, ... instead of 28),
+	// and an extract or a collision with other configurations lost the device (K46). Hence repeated runs, and several group counts.
+	std::mt19937_64 rng(33);
+	Octree a(ctx(), OctreeKind::Deterministic), b(ctx(), OctreeKind::Deterministic);
+	a.build(to_voxels(random_voxels(rng, 2000, 40, 10, 10, 10)));
+	b.build(to_voxels(random_voxels(rng, 2000, 40, 20, 20, 20)));
+	OctreeTreeCollisionOptions options;
+	options.mark_collisions = false;
+	options.use_load_balancer = false;
+	const uint64_t wavefront = a.collide_with(b, options);
+	ASSERT_GT(wavefront, 0u);
+	options.use_load_balancer = true;
+	for (const uint32_t tasks : { 1u, 1u, 1u, 1u, 2u, 3u, 4u, 8u })
+	{
+		a.set_balancer_config({ tasks, 700, 1.0f });
+		EXPECT_EQ(a.collide_with(b, options), wavefront) << tasks << " work groups";
+	}
+	a.set_balancer_config({ 64, 64, 0.5f });
+	EXPECT_EQ(a.collide_with(b, options), wavefront);
+	a.set_balancer_config({ 1, 700, 1.0f });
+	EXPECT_EQ(a.collide_with(b, options), wavefront) << "one group after the tiny stacks";
+}

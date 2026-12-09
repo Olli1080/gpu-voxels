@@ -40,7 +40,7 @@ Runner `tools/mutation/mutate_spec.py` (JSON specs in `tools/mutation/specs/`, l
 The first run of `clone_dilate_match.json` aborted because one anchor no longer matched (a runner bug, fixed: a missing anchor is now reported and the mutant skipped); it was repeated in full.
 
 ## Verification of the whole suite (2026-12-09, GTX 1060, Debug, validation layer on)
-38 new test cases (`test_clone_dilate_match` 27, `test_bit_shift_window` 11), all pass. Full `ctest` in `build/vulkan`: 432 cases, 422 run, 418 pass. The 4 failures (`BalancedExtractEqualsTheWavefront`, `BalancerRedistributesTheWorkWithSmallStacks`, `BalancerStopsTheKernelWhenEnoughWorkGroupsAreIdle`, `BalancerOnLargeTrees`) already failed before these changes on this machine (baseline run at the start of the session): the CUDA-style load balancer kernels of the octree end in `vk::Device::waitForFences: ErrorDeviceLost` on the GTX 1060. Cause not investigated; unrelated to this slice.
+38 new test cases (`test_clone_dilate_match` 27, `test_bit_shift_window` 11), all pass. Full `ctest` in `build/vulkan`: 432 cases, 422 run, 418 pass. The 4 failures (octree load balancer) already failed before these changes; they were fixed afterwards (K46: missing `coherent` on the balancer stack buffer, see [known_issues.md](../known_issues.md)); the full run after the fix: 443 cases, 436 run, all pass.
 
 ## Known limits
 - The dilation expands on the host: the cost grows with 27 x the number of centres (chunked, so memory stays bounded).

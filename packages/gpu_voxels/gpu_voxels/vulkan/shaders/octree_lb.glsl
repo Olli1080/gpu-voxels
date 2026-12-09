@@ -18,7 +18,9 @@ const uint LB_ITEMS = LB_THREADS / LB_LANES;
 const uint LB_WORDS = 6u;                  // words of one work item
 
 layout(local_size_x = 64) in;
-layout(std430, set = 0, binding = 0) buffer Stacks { uint stacks[]; };
+// coherent: the invocations of a work group write items for each other through this buffer. Without the qualifier the NVIDIA driver (GTX 1060)
+// served stale items and the traversal counted wrong results (K46).
+layout(std430, set = 0, binding = 0) coherent buffer Stacks { uint stacks[]; };
 layout(std430, set = 0, binding = 1) buffer StackCounts { uint stack_counts[]; };
 layout(std430, set = 0, binding = 2) buffer Idle { uint idle_count; };
 
@@ -55,6 +57,7 @@ uint lb_pop()
     const uint tid = gl_LocalInvocationID.x;
     const uint items = min(LB_ITEMS, lb_num);
     const uint first = lb_num - items;
+    memoryBarrierBuffer(); // the items were written by other invocations of this work group (lb_commit)
     for (uint w = tid; w < items * LB_WORDS; w += LB_THREADS)
         lb_cache[w] = stacks[lb_base() + first * LB_WORDS + w];
     barrier();
@@ -89,6 +92,7 @@ uint lb_prefix(bool insert, out uint total)
 // Makes `total` items written above the stack top part of the stack.
 void lb_commit(uint total)
 {
+    memoryBarrierBuffer(); // publish the stack items written by this invocation: barrier() orders shared memory only
     barrier();
     if (gl_LocalInvocationID.x == 0u)
         lb_num += total;
