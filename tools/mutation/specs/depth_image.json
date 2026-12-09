@@ -1,0 +1,182 @@
+[
+{
+"name": "D1 round without 0.5",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "p += 0.5f;",
+"new": "p += 0.0f;"
+},
+{
+"name": "D2 round not checked for NaN limit",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(p > -1e6f && p < 1e6f) ? static_cast<int>(p) : -1",
+"new": "static_cast<int>(p)"
+},
+{
+"name": "D3 x range uses height",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "ix >= static_cast<int>(width)",
+"new": "ix >= static_cast<int>(height)"
+},
+{
+"name": "D4 y range uses width",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "iy >= static_cast<int>(height)",
+"new": "iy >= static_cast<int>(width)"
+},
+{
+"name": "D5 negative x accepted",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(ix < 0 || ix >=",
+"new": "(ix < -1 || ix >="
+},
+{
+"name": "D6 index uses height as stride",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "iy * static_cast<int>(width) + ix",
+"new": "iy * static_cast<int>(height) + ix"
+},
+{
+"name": "D7 kr drops k3",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "((params.k3 * r2 + params.k2) * r2 + params.k1) * r2",
+"new": "((params.k2) * r2 + params.k1) * r2"
+},
+{
+"name": "D8 kr drops k2",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "((params.k3 * r2 + params.k2) * r2 + params.k1) * r2",
+"new": "((params.k3 * r2) * r2 + params.k1) * r2"
+},
+{
+"name": "D9 kr drops k1",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "((params.k3 * r2 + params.k2) * r2 + params.k1) * r2",
+"new": "((params.k3 * r2 + params.k2) * r2) * r2"
+},
+{
+"name": "D10 dy uses fx",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(static_cast<float>(y) - cy) / fy;",
+"new": "(static_cast<float>(y) - cy) / fx;"
+},
+{
+"name": "D11 my uses cx",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "+ params.p1 * (r2 + 2.0f * dy * dy) + params.p2 * (2.0f * dx * dy)) + cy;",
+"new": "+ params.p1 * (r2 + 2.0f * dy * dy) + params.p2 * (2.0f * dx * dy)) + cx;"
+},
+{
+"name": "D12 tangential p1/p2 not crossed in x",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "params.p2 * (r2 + 2.0f * dx * dx) + params.p1 * (2.0f * dx * dy)",
+"new": "params.p1 * (r2 + 2.0f * dx * dx) + params.p2 * (2.0f * dx * dy)"
+},
+{
+"name": "D13 tangential p1/p2 not crossed in y",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "params.p1 * (r2 + 2.0f * dy * dy) + params.p2 * (2.0f * dx * dy)) + cy",
+"new": "params.p2 * (r2 + 2.0f * dy * dy) + params.p1 * (2.0f * dx * dy)) + cy"
+},
+{
+"name": "D14 no source gives raw[0]",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "distortion_map_[i] < 0 ? 0.0f :",
+"new": "distortion_map_[i] < 0 ? raw_depth_mm[0] :"
+},
+{
+"name": "D15 undistort reads the pixel itself",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "raw_depth_mm[static_cast<size_t>(distortion_map_[i])]",
+"new": "raw_depth_mm[i]"
+},
+{
+"name": "D16 to metres by 100",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "/ 1000.0f; // millimetres to metres",
+"new": "/ 100.0f; // millimetres to metres"
+},
+{
+"name": "D17 threshold 0.01",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "depth <= 0.001)",
+"new": "depth <= 0.01)"
+},
+{
+"name": "D18 zero depth accepted",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "depth <= 0.001)",
+"new": "depth < 0.0)"
+},
+{
+"name": "D19 NaN not rejected",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "!std::isfinite(depth) ||",
+"new": "std::isinf(depth) ||"
+},
+{
+"name": "D20 pixel corner instead of centre (x)",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(c + 0.5 - cx)",
+"new": "(c - cx)"
+},
+{
+"name": "D21 pixel corner instead of centre (y)",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(r + 0.5 - cy)",
+"new": "(r - cy)"
+},
+{
+"name": "D22 x swapped with y principal point",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(c + 0.5 - cx)",
+"new": "(c + 0.5 - cy)"
+},
+{
+"name": "D23 y uses fx",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "(r + 0.5 - cy) * fy * depth",
+"new": "(r + 0.5 - cy) * fx * depth"
+},
+{
+"name": "D24 y sign flipped",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "static_cast<float>((r + 0.5 - cy) * fy * depth)",
+"new": "static_cast<float>(-(r + 0.5 - cy) * fy * depth)"
+},
+{
+"name": "D25 z not the depth",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "depth });\n",
+"new": "depth * 0.5f });\n"
+},
+{
+"name": "D26 row-major index swapped",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "undistorted_depth_mm[size_t(r) * width_ + c]",
+"new": "undistorted_depth_mm[size_t(c) * height_ + r]"
+},
+{
+"name": "D27 drop_invalid ignored",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "if (!drop_invalid)\n\t\t\t\t\t\tpoints.push_back",
+"new": "if (true)\n\t\t\t\t\t\tpoints.push_back"
+},
+{
+"name": "D28 size check missing in undistort",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "if (raw_depth_mm.size() != distortion_map_.size())\n\t\t\tthrow VulkanError(\"DepthCamera::undistort",
+"new": "if (raw_depth_mm.size() < 1)\n\t\t\tthrow VulkanError(\"DepthCamera::undistort"
+},
+{
+"name": "D29 pixel limit too high",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "uint64_t(1) << 26",
+"new": "uint64_t(1) << 40"
+},
+{
+"name": "D30 zero focal length accepted",
+"file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DepthImage.cpp",
+"old": "params.fx == 0.0f || params.fy == 0.0f",
+"new": "params.fx == 1.0f && params.fy == 0.5f"
+}
+]

@@ -15,6 +15,8 @@
 #include <vector>
 
 #include <gpu_voxels/vulkan/GpuVoxels.h>
+#include <gpu_voxels/vulkan/DepthImage.h>
+#include <gpu_voxels/vulkan/MetaPointCloud.h>
 #include <gpu_voxels/vulkan/PointCloudFile.h>
 
 #include "../reference/octree_reference.h"
@@ -736,4 +738,167 @@ TEST_F(ExampleTest, HeightmapLoader)
 	for (size_t i = 0; i < ids.size(); ++i)
 		EXPECT_EQ(found[i].occupancy >= 10, expected_occupied[i]) << "voxel " << i;
 	EXPECT_EQ(found[7].occupancy, -128) << "no point near (0, 908, 0): unknown space";
+}
+
+// DistanceKinectDemo.cpp: a Kinect cloud (now a depth frame of a Kinect v2 style camera, here synthetic frames instead of a device) is moved into the world
+// frame with `Matrix3f::createFromRPY(-3.14 / 2, 0, 0)` and the translation (2, 0, 1), inserted into a distance map of 256^3 voxels of 1 cm, the distances are
+// computed with parallel banding (m1 = 1, m2 = 1, m3 = 4), the map is cloned for the visualisation and the clearance at two measurement points is read. Two
+// frames: a "person" (a block of pixels with a slanted depth) that moves. Expectations: the cloud equals the host transform (double precision) within 1e-5, the
+// map holds exactly the voxels of the transformed cloud (the shader's voxel formula in float), every sampled distance equals a brute force minimum over those
+// obstacles, the two measurement points likewise, the clone equals the original, and the coordinates stay inside hand-calculated bounds (the person is about
+// 1.5 m in front of the camera; after the transform it stands at x = 2 + camera x, y = camera z, z = 1 - camera y). The NaN points of the invalid pixels are
+// counted as outside by the insert, as with the old Kinect class.
+TEST_F(ExampleTest, DistanceKinectDemo)
+{
+	GpuVoxels gvl(ctx());
+	gvl.initialize({ 256, 256, 256 }, 0.01f);
+	const GpuVoxelsMapSharedPtr pba_map = gvl.add_map(MT_DISTANCE_VOXELMAP, "pbaDistanceVoxmap");
+	const GpuVoxelsMapSharedPtr visual_map = gvl.add_map(MT_DISTANCE_VOXELMAP, "pbaDistanceVoxmapVisual");
+	ASSERT_NE(pba_map, nullptr);
+	ASSERT_NE(visual_map, nullptr);
+	DistanceVoxelMap& pba = *pba_map->as<DistanceVoxelMap>();
+	DistanceVoxelMap& visual = *visual_map->as<DistanceVoxelMap>();
+	visual.clear_map();
+
+	// Typical Kinect v2 parameters as test input (see test_depth_image.cpp); the program takes them from the device.
+	const DepthCamera camera({ 365.456f, 365.456f, 254.878f, 205.395f, 0.0905474f, -0.26819f, 0.0950862f, 0.0f, 0.0f });
+
+	// createFromRPY(-3.14 / 2, 0, 0) is a rotation about x by the angle a = -1.57 (the program writes 3.14 instead of pi); p' = R p + t.
+	const double angle = -3.14 / 2.0;
+	const double rot[3][3] = { { 1, 0, 0 }, { 0, std::cos(angle), -std::sin(angle) }, { 0, std::sin(angle), std::cos(angle) } };
+	const double shift[3] = { 2.0, 0.0, 1.0 };
+	Matrix4f tf = Matrix4f::identity();
+	for (int r = 0; r < 3; ++r)
+	{
+		for (int k = 0; k < 3; ++k)
+			tf(r, k) = static_cast<float>(rot[r][k]);
+		tf(r, 3) = static_cast<float>(shift[r]);
+	}
+
+	const std::vector<Coord3ui> measurement_points = { { 40, 100, 50 }, { 160, 100, 50 } };
+	uint64_t previous_obstacles = 0;
+	for (int frame = 0; frame < 2; ++frame)
+	{
+		// The person: 130 x 200 pixels, depth 1500 mm + (column - 256) mm (a slanted wall), moving 40 pixels to the right in the second frame.
+		std::vector<float> raw(size_t(kKinectV2DepthWidth) * kKinectV2DepthHeight, 0.0f);
+		const uint32_t first_column = 200 + 40 * frame;
+		for (uint32_t r = 100; r < 300; ++r)
+			for (uint32_t c = first_column; c < first_column + 130; ++c)
+				raw[size_t(r) * kKinectV2DepthWidth + c] = 1500.0f + (static_cast<float>(c) - 256.0f);
+		const std::vector<Point3f> camera_points = camera.point_cloud(raw);
+		uint32_t invalid = 0;
+		for (const Point3f& p : camera_points)
+			invalid += std::isnan(p.x) ? 1 : 0;
+		ASSERT_GT(invalid, 0u);
+		ASSERT_LT(invalid, camera_points.size());
+
+		pba.clear_map();
+		const std::vector<std::vector<Point3f>> clouds = { camera_points };
+		MetaPointCloud cloud(ctx(), clouds);
+		cloud.transform_self(tf);
+		const std::vector<Point3f> world = cloud.download();
+		ASSERT_EQ(world.size(), camera_points.size());
+		EXPECT_EQ(pba.insert_meta_point_cloud(cloud, eBVM_OCCUPIED), invalid) << "frame " << frame << ": the NaN points are outside, the others inside the map";
+
+		// The transformed cloud against the host transform in double precision; the obstacle voxels from the cloud as the GPU sees it (float).
+		std::set<std::array<uint32_t, 3>> expected_voxels, allowed_voxels; // sure voxels, and those a border point may add
+		size_t border_points = 0;
+		for (size_t i = 0; i < world.size(); ++i)
+		{
+			const Point3f& q = camera_points[i];
+			if (std::isnan(q.x))
+			{
+				ASSERT_TRUE(std::isnan(world[i].x)) << "point " << i;
+				continue;
+			}
+			const double host[3] = { rot[0][0] * q.x + rot[0][1] * q.y + rot[0][2] * q.z + shift[0], rot[1][0] * q.x + rot[1][1] * q.y + rot[1][2] * q.z + shift[1],
+				rot[2][0] * q.x + rot[2][1] * q.y + rot[2][2] * q.z + shift[2] };
+			ASSERT_NEAR(world[i].x, host[0], 1e-5) << "point " << i;
+			ASSERT_NEAR(world[i].y, host[1], 1e-5) << "point " << i;
+			ASSERT_NEAR(world[i].z, host[2], 1e-5) << "point " << i;
+			// The GPU divides by the voxel side with a precision the Vulkan spec leaves open (2.5 ULP): a point within 1e-4 voxels of a voxel border may land
+			// on either side. Such points allow both voxels, all others must give exactly their voxel.
+			double lower[3], upper[3];
+			bool ambiguous = false;
+			for (int a = 0; a < 3; ++a)
+			{
+				const double v = static_cast<double>(world[i].x * (a == 0) + world[i].y * (a == 1) + world[i].z * (a == 2)) / 0.01;
+				lower[a] = std::floor(v - 1e-4);
+				upper[a] = std::floor(v + 1e-4);
+				ambiguous = ambiguous || lower[a] != upper[a];
+			}
+			allowed_voxels.insert({ static_cast<uint32_t>(lower[0]), static_cast<uint32_t>(lower[1]), static_cast<uint32_t>(lower[2]) });
+			allowed_voxels.insert({ static_cast<uint32_t>(upper[0]), static_cast<uint32_t>(upper[1]), static_cast<uint32_t>(upper[2]) });
+			if (ambiguous)
+				++border_points;
+			else
+				expected_voxels.insert({ static_cast<uint32_t>(upper[0]), static_cast<uint32_t>(upper[1]), static_cast<uint32_t>(upper[2]) });
+		}
+		pba.compute_distances(DistanceAlgorithm::ParallelBanding, { 1, 1, 4 });
+
+		const Dim3ui dims = pba.dimensions();
+		std::vector<std::array<int, 3>> obstacles;
+		const auto nearest = pba.download_obstacles();
+		for (uint32_t z = 0; z < dims.z; ++z)
+			for (uint32_t y = 0; y < dims.y; ++y)
+				for (uint32_t x = 0; x < dims.x; ++x)
+				{
+					const Coord3ui n = nearest[DistanceVoxelMap::voxel_index(dims, { x, y, z })];
+					if (n.x == x && n.y == y && n.z == z)
+						obstacles.push_back({ int(x), int(y), int(z) });
+				}
+		EXPECT_LE(border_points, 60u) << "about 26000 points x 3 axes x 2e-4: roughly 15 points are expected on a voxel border";
+		EXPECT_GE(obstacles.size(), expected_voxels.size()) << "frame " << frame;
+		EXPECT_LE(obstacles.size(), allowed_voxels.size()) << "frame " << frame;
+		std::set<std::array<uint32_t, 3>> found;
+		for (const auto& o : obstacles)
+			found.insert({ uint32_t(o[0]), uint32_t(o[1]), uint32_t(o[2]) });
+		for (const auto& v : expected_voxels)
+			EXPECT_TRUE(found.count(v)) << "missing voxel " << v[0] << "," << v[1] << "," << v[2] << ", frame " << frame;
+		int lo[3] = { 1000, 1000, 1000 }, hi[3] = { -1, -1, -1 };
+		for (const auto& o : obstacles)
+		{
+			EXPECT_TRUE(allowed_voxels.count({ uint32_t(o[0]), uint32_t(o[1]), uint32_t(o[2]) })) << o[0] << "," << o[1] << "," << o[2];
+			for (int a = 0; a < 3; ++a)
+			{
+				lo[a] = std::min(lo[a], o[a]);
+				hi[a] = std::max(hi[a], o[a]);
+			}
+		}
+		EXPECT_GT(obstacles.size(), 3000u) << "about 26000 pixels, 4 mm apart, 1 cm voxels";
+		EXPECT_NE(obstacles.size(), previous_obstacles) << "the second frame is another cloud";
+		previous_obstacles = obstacles.size();
+		// Hand-calculated bounds: x = 2 + camera x (the block spans about -0.2 .. +0.4 m), y = camera z (1.44 .. 1.65 m), z = 1 - camera y (about 0.55 .. 1.45 m).
+		EXPECT_GE(lo[0], 170) << "frame " << frame;
+		EXPECT_LE(hi[0], 250) << "frame " << frame;
+		EXPECT_GE(lo[1], 140) << "frame " << frame;
+		EXPECT_LE(hi[1], 168) << "frame " << frame;
+		EXPECT_GE(lo[2], 50) << "frame " << frame;
+		EXPECT_LE(hi[2], 150) << "frame " << frame;
+
+		const auto brute_force = [&](int x, int y, int z)
+		{
+			int64_t best = std::numeric_limits<int64_t>::max();
+			for (const auto& o : obstacles)
+				best = std::min<int64_t>(best, int64_t(o[0] - x) * (o[0] - x) + int64_t(o[1] - y) * (o[1] - y) + int64_t(o[2] - z) * (o[2] - z));
+			return best;
+		};
+		std::vector<uint32_t> indices;
+		for (uint64_t i = 12345; i < dims.voxel_count(); i += 170003)
+			indices.push_back(static_cast<uint32_t>(i));
+		const auto distances = pba.squared_distances(indices);
+		for (size_t k = 0; k < indices.size(); ++k)
+			ASSERT_EQ(distances[k], brute_force(indices[k] % dims.x, (indices[k] / dims.x) % dims.y, indices[k] / dims.x / dims.y)) << "voxel index " << indices[k] << ", frame " << frame;
+
+		// The clone for the visualisation, then the clearance of the two measurement points.
+		ASSERT_TRUE(visual.clone(pba));
+		EXPECT_EQ(visual.download_words(), pba.download_words());
+		for (const Coord3ui& m : measurement_points)
+		{
+			const int64_t expected = brute_force(int(m.x), int(m.y), int(m.z));
+			EXPECT_EQ(pba.squared_obstacle_distance(m), expected) << "measurement point " << m.x << "," << m.y << "," << m.z << ", frame " << frame;
+			EXPECT_EQ(visual.squared_obstacle_distance(m), expected);
+			EXPECT_GT(expected, 0) << "the points are in free space";
+		}
+	}
 }
