@@ -56,6 +56,10 @@ gvl_add_test(test_vulkan
     "GVL_TEST_MODEL_DIR=\"${CMAKE_SOURCE_DIR}/packages/gpu_voxels/models\""
     "GVL_TEST_PARITY_DIR=\"${CMAKE_SOURCE_DIR}/tests/cuda_parity/golden\"")
 
+if(GVL_WITH_KINECT)
+  target_sources(test_vulkan PRIVATE test_kinect_v2.cpp)
+endif()
+
 gvl_add_shaders(test_vulkan
   OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/shaders"
   INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/packages/gpu_voxels/gpu_voxels/vulkan/shaders"

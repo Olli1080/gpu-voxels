@@ -42,6 +42,12 @@
                 "cppunit"
             ]
         },
+        "kinect": {
+            "description": "Kinect v2 device class (GVL_WITH_KINECT): the Olli1080 fork of libfreenect2 from overlay-ports/ (CPU depth pipeline only; libusb, libjpeg-turbo, spdlog)",
+            "dependencies": [
+                "libfreenect2"
+            ]
+        },
         "viewer": {
             "description": "Legacy OpenGL viewer and its Boost.Interprocess provider interface (packages/gpu_visualization, vis_interface) - currently not part of the CMake build",
             "dependencies": [

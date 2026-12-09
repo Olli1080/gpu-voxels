@@ -73,6 +73,14 @@ target_link_libraries(${PROJECT_NAME}
 find_path(STB_INCLUDE_DIR stb_image.h REQUIRED)
 target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${STB_INCLUDE_DIR})
 
+# Kinect v2 device class (option GVL_WITH_KINECT): libfreenect2 stays an implementation detail (no freenect2 header in KinectV2.h).
+if(GVL_WITH_KINECT)
+  target_sources(${PROJECT_NAME} PRIVATE src/KinectV2.cpp)
+  target_sources(${PROJECT_NAME} PUBLIC FILE_SET HEADERS BASE_DIRS ${INCLUDE_DIR} FILES ${INCLUDE_DIR}/KinectV2.h)
+  target_link_libraries(${PROJECT_NAME} PRIVATE freenect2::freenect2)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC GVL_WITH_KINECT)
+endif()
+
 # .pcd files are read with PCL (option GVL_WITH_PCL, the same switch and macro as the CUDA helpers). Without it read_pcd_file refuses .pcd files.
 if(GVL_WITH_PCL)
   target_include_directories(${PROJECT_NAME} PRIVATE ${PCL_INCLUDE_DIRS})

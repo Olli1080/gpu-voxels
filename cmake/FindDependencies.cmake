@@ -19,6 +19,11 @@ if(GVL_WITH_PCL AND (GVL_BACKEND_CUDA OR GVL_BACKEND_VULKAN))
   find_package(PCL REQUIRED COMPONENTS io)
 endif()
 
+# ---- Kinect v2 (KinectV2 of the Vulkan backend): the Olli1080 fork of libfreenect2, overlay port in overlay-ports/ -------
+if(GVL_WITH_KINECT)
+  find_package(freenect2 CONFIG REQUIRED)
+endif()
+
 # ---- Vulkan backend (dependencies only; no runtime yet) -----------------------
 if(GVL_BACKEND_VULKAN)
   find_package(Vulkan REQUIRED)

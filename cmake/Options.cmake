@@ -19,6 +19,11 @@ endif()
 # ---- Optional third-party features of the CUDA backend ---------------------
 option(GVL_WITH_PCL "Read .pcd files with PCL (CUDA backend: gpu_voxels_helpers, Vulkan backend: gpu_voxels_vulkan)" ON)
 
+option(GVL_WITH_KINECT "Kinect v2 device class KinectV2 (Vulkan backend) through the Olli1080 fork of libfreenect2 (vcpkg feature kinect, overlay-ports/libfreenect2); needs a download and, on Windows, a libusb driver for the device" OFF)
+if(GVL_WITH_KINECT AND NOT GVL_BACKEND_VULKAN)
+  message(FATAL_ERROR "GVL_WITH_KINECT is the Vulkan backend's KinectV2 class: switch GVL_BACKEND_VULKAN on (the CUDA Kinect class was removed)")
+endif()
+
 # ---- Tests ------------------------------------------------------------------
 option(BUILD_TESTS "Build the unit tests (GoogleTest; with the CUDA backend also the Boost.Test suites of icl_core)" ON)
 
@@ -34,6 +39,9 @@ if(GVL_BACKEND_VULKAN)
   if(GVL_VULKAN_VIEWER)
     list(APPEND VCPKG_MANIFEST_FEATURES "vulkan-viewer")
   endif()
+endif()
+if(GVL_WITH_KINECT)
+  list(APPEND VCPKG_MANIFEST_FEATURES "kinect")
 endif()
 if(BUILD_TESTS)
   list(APPEND VCPKG_MANIFEST_FEATURES "tests")
