@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cmath>
 #include <cstdint>
 #include <random>
 #include <map>
@@ -15,6 +16,7 @@
 #include <gpu_voxels/vulkan/BitVoxelMap.h>
 #include <gpu_voxels/vulkan/CoordinateDilation.h>
 #include <gpu_voxels/vulkan/DistanceVoxelMap.h>
+#include <gpu_voxels/vulkan/MetaPointCloud.h>
 #include <gpu_voxels/vulkan/ProbVoxelMap.h>
 #include <gpu_voxels/vulkan/VoxelList.h>
 
@@ -650,4 +652,121 @@ TEST_F(VulkanTest, ProbMapClosedInsertReplacesTheOldContentAndCountsCentresOutsi
 	const auto expected = erode_reference(kDims, dilated, 0.25f, 0.0f);
 	EXPECT_TRUE(occupancy_equals(map, expected));
 	EXPECT_NE(std::count_if(expected.begin(), expected.end(), [](int8_t v) { return v != ProbVoxelMap::kUnknown; }), 0);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// collideCountingPerMeaning (testing_voxellist.cu: bitvoxellist_findMatchingVoxels, collide_bitvoxellist_with_countingpermeaning_bitvoxellist)
+// ---------------------------------------------------------------------------------------------------------------------
+
+TEST_F(VulkanTest, CountingPerMeaningOfTheMatchingScenarioInBothOrders)
+{
+	const MatchingScenario s;
+	BitVoxelList list1(ctx(), kBig, kBigSide), list2(ctx(), kBig, kBigSide);
+	list1.insert_coordinate_list(s.box1, 10);
+	list1.insert_coordinate_list(s.line1, 11);
+	list1.insert_coordinate_list(s.line2, 12);
+	list1.insert_coordinate_list(s.line3, 13);
+	list2.insert_coordinate_list(s.box2, 20);
+	list2.insert_coordinate_list(s.line1, 21);
+	list2.insert_coordinate_list(s.line2, 22);
+	list2.insert_coordinate_list(s.line3, 23);
+
+	const auto first = list1.collide_counting_per_meaning(list2);
+	EXPECT_EQ(first.total, 90u);
+	EXPECT_EQ(first.per_meaning[11], 40u);
+	EXPECT_EQ(first.per_meaning[12], 30u);
+	EXPECT_EQ(first.per_meaning[13], 20u);
+	EXPECT_EQ(first.per_meaning[21] + first.per_meaning[22] + first.per_meaning[23], 0u);
+	EXPECT_EQ(first.per_meaning[10] + first.per_meaning[20], 0u);
+
+	const auto second = list2.collide_counting_per_meaning(list1);
+	EXPECT_EQ(second.total, 90u);
+	EXPECT_EQ(second.per_meaning[21], 40u);
+	EXPECT_EQ(second.per_meaning[22], 30u);
+	EXPECT_EQ(second.per_meaning[23], 20u);
+	EXPECT_EQ(second.per_meaning[11] + second.per_meaning[12] + second.per_meaning[13], 0u);
+	EXPECT_EQ(second.per_meaning[10] + second.per_meaning[20], 0u);
+
+	// total is the sum of the per meaning counts, and nothing is changed
+	for (const auto& r : { first, second })
+	{
+		uint64_t sum = 0;
+		for (const uint32_t c : r.per_meaning)
+			sum += c;
+		EXPECT_EQ(sum, r.total);
+	}
+	EXPECT_EQ(list1.size(), s.box1.size() + 90u);
+}
+
+TEST_F(VulkanTest, CountingPerMeaningAgainstACountingListAndForEntriesWithSeveralMeanings)
+{
+	BitVoxelList bits(ctx(), kDims, kSide);
+	CountingVoxelList counts(ctx(), kDims, kSide);
+	bits.insert_coordinate_list(box({ 0, 0, 0 }, { 3, 0, 0 }), 5);   // 4 voxels with meaning 5
+	bits.insert_coordinate_list(box({ 2, 0, 0 }, { 5, 0, 0 }), 200); // 2, 3 carry 5 and 200
+	bits.insert_coordinate_list(box({ 4, 0, 0 }, { 5, 0, 0 }), 255); // the last meaning
+	counts.insert_coordinate_list(box({ 3, 0, 0 }, { 8, 0, 0 }), 1);
+	const auto r = bits.collide_counting_per_meaning(counts); // common: x = 3, 4, 5
+	EXPECT_EQ(r.per_meaning[5], 1u);                           // x = 3 only
+	EXPECT_EQ(r.per_meaning[200], 3u);
+	EXPECT_EQ(r.per_meaning[255], 2u);                         // x = 4, 5
+	EXPECT_EQ(r.total, 6u);
+	BitVoxelList other_dims(ctx(), Dim3ui{ 16, 16, 15 }, kSide);
+	EXPECT_THROW((void)bits.collide_counting_per_meaning(other_dims), VulkanError);
+}
+
+TEST_F(VulkanTest, CountingPerMeaningOfSweptVolumesAgainstAnObstacleMatchesTheLegacyExpectations)
+{
+	// testing_voxellist.cu: 3x3x3-ish obstacle, 50 swept volume boxes (meaning 4 + i) on the diagonal, side length 1
+	const Dim3ui dims{ 89, 123, 74 };
+	const auto box_points = [](Point3f lo, Point3f hi, float delta)
+	{
+		std::vector<Point3f> points;
+		for (float x = lo.x; x <= hi.x; x += delta)
+			for (float y = lo.y; y <= hi.y; y += delta)
+				for (float z = lo.z; z <= hi.z; z += delta)
+					points.push_back({ x, y, z });
+		return points;
+	};
+	const std::vector<std::vector<Point3f>> obstacle_cloud{ box_points({ 8, 8, 8 }, { 11, 11, 11 }, 0.1f) };
+	std::vector<std::vector<Point3f>> swept_clouds;
+	std::vector<uint8_t> swept_meanings;
+	for (int i = 0; i < 50; ++i)
+	{
+		const float p = (30 - 0) * 0.02f * i + 0;
+		swept_clouds.push_back(box_points({ p, p, p }, { p + 2.5f, p + 2.5f, p + 2.5f }, 0.1f));
+		swept_meanings.push_back(static_cast<uint8_t>(eBVM_SWEPT_VOLUME_START + i));
+	}
+	MetaPointCloud obstacle_meta(ctx(), obstacle_cloud);
+	MetaPointCloud swept_meta(ctx(), swept_clouds);
+	BitVoxelList obstacle(ctx(), dims, 1.0f), swept(ctx(), dims, 1.0f);
+	obstacle.insert_meta_point_cloud(obstacle_meta, eBVM_OCCUPIED);
+	swept.insert_meta_point_cloud(swept_meta, swept_meanings);
+
+	const auto result = swept.collide_counting_per_meaning(obstacle);
+
+	// legacy: "(Meaning|Collisions) (14|1) (15|8) (16|8) (17|27) (18|27) (19|27) (20|8) (21|1) (22|1)", 108 collisions
+	std::map<uint32_t, uint32_t> hit;
+	for (uint32_t m = 0; m < 256; ++m)
+		if (result.per_meaning[m] > 0)
+			hit[m] = result.per_meaning[m];
+	const std::map<uint32_t, uint32_t> legacy{ { 14, 1 }, { 15, 8 }, { 16, 8 }, { 17, 27 }, { 18, 27 }, { 19, 27 }, { 20, 8 }, { 21, 1 }, { 22, 1 } };
+	EXPECT_EQ(hit, legacy);
+	EXPECT_EQ(result.total, 108u);
+
+	// independent reference: voxel sets of the points, intersected on the host
+	const auto voxels_of = [&](const std::vector<Point3f>& pts)
+	{
+		std::set<uint64_t> v;
+		for (const Point3f& p : pts)
+			v.insert(index_of(dims, { uint32_t(std::floor(p.x)), uint32_t(std::floor(p.y)), uint32_t(std::floor(p.z)) }));
+		return v;
+	};
+	const auto obstacle_voxels = voxels_of(obstacle_cloud[0]);
+	std::map<uint32_t, uint32_t> expected;
+	for (int i = 0; i < 50; ++i)
+		for (const uint64_t v : voxels_of(swept_clouds[i]))
+			if (obstacle_voxels.count(v))
+				++expected[eBVM_SWEPT_VOLUME_START + i];
+	EXPECT_EQ(hit, expected);
 }

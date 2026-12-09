@@ -17,6 +17,7 @@
 #ifndef GPU_VOXELS_VULKAN_VOXEL_LIST_H_INCLUDED
 #define GPU_VOXELS_VULKAN_VOXEL_LIST_H_INCLUDED
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -192,8 +193,21 @@ uint32_t count_common_entries(const VoxelListBase& other, const int8_t* threshol
 		/// `omit_coords` does not exist either: the entries of a Vulkan list always carry their coordinates.
 		/// \throws VulkanError for another context or reference dimensions, or if an output list is this list, `other` or the other output
 		void find_matching_voxels(const BitVoxelList& other, BitVoxelList& matching_this, BitVoxelList& matching_other) const;
-		/// Same for a counting list: `matching` receives the entries of this list whose id occurs in `other`.
+/// Same for a counting list: `matching` receives the entries of this list whose id occurs in `other`.
 		void find_matching_voxels(const CountingVoxelList& other, BitVoxelList& matching) const;
+
+		/// Result of collide_counting_per_meaning().
+		struct MeaningCollisions
+		{
+			uint64_t total = 0;					   ///< sum over all colliding entries of the number of set bits (CUDA: the return value)
+			std::array<uint32_t, 256> per_meaning{};  ///< for every meaning: number of colliding entries of this list that carry it
+		};
+		/// CUDA collideCountingPerMeaning (zero offset): the entries of this list whose id occurs in `other` collide; every set bit of such an entry
+		/// counts for its meaning. Deviations: the counts are returned in a fresh struct (CUDA adds to a caller's vector), there is no `offset`
+		/// (CUDA: error and an undefined result unless zero), and other map types are not accepted (CUDA: error, returns SIZE_MAX).
+		/// Marks nothing. \throws VulkanError for another context or reference dimensions
+		[[nodiscard]] MeaningCollisions collide_counting_per_meaning(const BitVoxelList& other) const;
+		[[nodiscard]] MeaningCollisions collide_counting_per_meaning(const CountingVoxelList& other) const;
 		/// Collision with a bit map of the reference dimensions (CUDA collideWith(BitVoxelMap) with the DefaultCollider): the entry's voxel has a
 		/// bit besides eBVM_FREE and so does the map voxel at the entry's coordinates + `offset`. Side effect (as in CUDA): colliding entries
 		/// get the eBVM_COLLISION bit. An offset moves the coordinates in three dimensions, an entry that would leave the map does not collide

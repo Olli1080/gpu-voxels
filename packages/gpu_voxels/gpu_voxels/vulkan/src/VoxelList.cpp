@@ -745,7 +745,23 @@ uint32_t VoxelListBase::count_bit_collisions(const VoxelListBase& other, uint32_
 		impl_->entries = std::move(fresh);
 	}
 
-	// ---- BitVoxelList ----
+// ---- BitVoxelList ----
+
+	namespace
+	{
+		BitVoxelList::MeaningCollisions count_meanings(const std::vector<BitVector256>& vectors)
+		{
+			BitVoxelList::MeaningCollisions result;
+			for (const BitVector256& v : vectors)
+				for (uint32_t bit = 0; bit < 256; ++bit)
+					if ((v[bit >> 5] >> (bit & 31)) & 1u)
+					{
+						++result.per_meaning[bit];
+						++result.total;
+					}
+			return result;
+		}
+	}
 
 	BitVoxelList::BitVoxelList(Context& context, Dim3ui reference_dimensions, float voxel_side_length)
 		: VoxelListBase(context, reference_dimensions, voxel_side_length, Kind::Bit)
@@ -779,6 +795,20 @@ uint32_t BitVoxelList::collide_with_bitcheck(const BitVoxelList& other, uint32_t
 			throw VulkanError("BitVoxelList::find_matching_voxels: the two result lists must be different lists");
 		extract_common_entries(other, matching_this);
 		other.extract_common_entries(*this, matching_other);
+	}
+
+BitVoxelList::MeaningCollisions BitVoxelList::collide_counting_per_meaning(const BitVoxelList& other) const
+	{
+		BitVoxelList matching(context(), reference_dimensions(), voxel_side_length());
+		extract_common_entries(other, matching);
+		return count_meanings(matching.download_bit_vectors());
+	}
+
+	BitVoxelList::MeaningCollisions BitVoxelList::collide_counting_per_meaning(const CountingVoxelList& other) const
+	{
+		BitVoxelList matching(context(), reference_dimensions(), voxel_side_length());
+		extract_common_entries(other, matching);
+		return count_meanings(matching.download_bit_vectors());
 	}
 
 	void BitVoxelList::find_matching_voxels(const CountingVoxelList& other, BitVoxelList& matching) const
