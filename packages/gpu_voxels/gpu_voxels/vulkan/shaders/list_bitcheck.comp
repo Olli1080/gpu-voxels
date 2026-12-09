@@ -1,0 +1,57 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "bit_margin.glsl"
+// CUDA BitVoxelList::collideWithBitcheck without offset: the number of entries of this list whose id also occurs in the (sorted) other
+// list and whose two bit vectors collide. margin == 0: any common bit (CUDA BitvectorCollision, all 256 bits); margin > 0: the windowed
+// check of bit_margin.glsl (CUDA BitvectorCollisionWithBitshift). Neither list is changed.
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer ThisIds { uint this_ids[]; };
+layout(std430, set = 0, binding = 1) readonly buffer OtherIds { uint other_ids[]; };
+layout(std430, set = 0, binding = 2) readonly buffer ThisVox { uint this_vox[]; };
+layout(std430, set = 0, binding = 3) readonly buffer OtherVox { uint other_vox[]; };
+layout(std430, set = 0, binding = 4) buffer Counter { uint counter; };
+layout(push_constant) uniform Push { uint n; uint other_n; uint margin; } pc;
+
+void main()
+{
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    uint local_count = 0u;
+    for (uint i = gl_GlobalInvocationID.x; i < pc.n; i += stride)
+    {
+        const uint id = this_ids[i];
+        uint lo = 0u;
+        uint hi = pc.other_n;
+        while (lo < hi)
+        {
+            const uint mid = (lo + hi) >> 1u;
+            if (other_ids[mid] < id)
+                lo = mid + 1u;
+            else
+                hi = mid;
+        }
+        if (lo >= pc.other_n || other_ids[lo] != id)
+            continue;
+        uint a[8];
+        uint b[8];
+        for (uint w = 0u; w < 8u; ++w)
+        {
+            a[w] = this_vox[i * 8u + w];
+            b[w] = other_vox[lo * 8u + w];
+        }
+        bool collides = false;
+        if (pc.margin == 0u)
+        {
+            for (uint w = 0u; w < 8u; ++w)
+                collides = collides || (a[w] & b[w]) != 0u;
+        }
+        else
+        {
+            uint collided[8];
+            collides = bit_margin_collision(a, b, pc.margin, collided);
+        }
+        if (collides)
+            ++local_count;
+    }
+    if (local_count != 0u)
+        atomicAdd(counter, local_count);
+}

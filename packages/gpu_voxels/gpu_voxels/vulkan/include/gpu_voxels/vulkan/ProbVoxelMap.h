@@ -95,6 +95,10 @@ namespace gpu_voxels::vulkan
 
 		/// Sets every voxel to unknown.
 		void clear_map();
+		/// CUDA clone: copies the occupancy of all voxels of `other` into this map (device to device).
+		/// \return false (error logged, this map unchanged, as in CUDA) if the dimensions or the voxel side length differ
+		/// \throws VulkanError if `other` belongs to another context
+		bool clone(const ProbVoxelMap& other);
 		/// CUDA only supports eBVM_OCCUPIED (clears the whole map). \throws VulkanError for every other meaning.
 		void clear_bit_voxel_meaning(uint8_t meaning);
 
@@ -105,6 +109,25 @@ namespace gpu_voxels::vulkan
 		uint32_t insert_point_cloud(std::span<const Point3f> points, uint8_t meaning, const UpdateOptions& options = {});
 		/// \return number of coordinates outside the map
 		uint32_t insert_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, const UpdateOptions& options = {});
+		/// CUDA insertDilatedCoordinateList: updates the 3x3x3 neighbourhood (inside the map) of every coordinate with the update
+		/// of `meaning`, one update per coordinate and neighbour (see CoordinateDilation.h; unlike CUDA no update is lost).
+		/// \return number of coordinates outside the map (their neighbourhood is skipped)
+		uint32_t insert_dilated_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, const UpdateOptions& options = {});
+
+		/// CUDA erodeInto: writes into `dest` (replacing all its voxels) a copy of this map in which every voxel is unknown whose share of
+		/// occupied neighbours is below `erode_threshold`. The neighbours are the 26 voxels around it inside the map (fewer at the borders);
+		/// a neighbour is occupied if its occupancy is >= `occupied_threshold` (CUDA ProbabilisticVoxel::isOccupied: the raw int8 value,
+		/// so with the default 0 every voxel with a positive log-odds value counts and unknown voxels never do). 0.0 erodes nothing, 1.0
+		/// erodes every voxel with a free or unknown neighbour. A voxel without neighbours (1x1x1 map) is kept. Other voxels are copied.
+		/// \throws VulkanError if `dest` is this map, belongs to another context or has other dimensions
+		void erode_into(ProbVoxelMap& dest, float erode_threshold, float occupied_threshold = 0.0f) const;
+		/// CUDA erodeLonelyInto: erode_into(dest, FLT_EPSILON, occupied_threshold), i.e. only voxels without occupied neighbours go.
+		void erode_lonely_into(ProbVoxelMap& dest, float occupied_threshold = 0.0f) const;
+		/// CUDA insertClosedCoordinateList: dilates the coordinates into a fresh unknown buffer map (insert_dilated_coordinate_list) and
+		/// erodes that buffer INTO THIS MAP. As in CUDA this replaces all voxels of this map (the old contents are lost, nothing is merged).
+		/// \return number of coordinates outside the map
+		uint32_t insert_closed_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, float erode_threshold,
+			float occupied_threshold = 0.0f, const UpdateOptions& options = {});
 		/// All sub clouds with the same meaning. \return number of points outside the map.
 		uint32_t insert_meta_point_cloud(const MetaPointCloud& cloud, uint8_t meaning, const UpdateOptions& options = {});
 		/// Sub cloud k with meanings[k]; sub clouds are applied one after the other in this order (matters for UNKNOWN).

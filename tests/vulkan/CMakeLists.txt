@@ -7,6 +7,8 @@ gvl_add_test(test_vulkan
     test_context.cpp
     test_cuda_parity.cpp
     test_bit_voxel_map.cpp
+    test_clone_dilate_match.cpp
+    test_bit_shift_window.cpp
     test_buffer.cpp
     test_device_address.cpp
     test_device_address_faults.cpp

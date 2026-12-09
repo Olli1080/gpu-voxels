@@ -7,11 +7,14 @@
 
 #include <algorithm>
 #include <bit>
+#include <cfloat>
+#include <cmath>
 
 #include <gpu_voxels/vulkan/Log.h>
 #include <gpu_voxels/vulkan/BitVoxelMap.h>
 #include <gpu_voxels/vulkan/CommandBatch.h>
 #include <gpu_voxels/vulkan/ComputePipeline.h>
+#include <gpu_voxels/vulkan/CoordinateDilation.h>
 #include <gpu_voxels/vulkan/Primitives.h>
 
 #include "Shaders.h"
@@ -38,6 +41,7 @@ namespace gpu_voxels::vulkan
 		};
 		struct CountPush { uint32_t n; };
 		struct CollidePush { uint32_t voxel_count, other_is_bit; int32_t threshold_this, threshold_other, mark_increment; };
+		struct ErodePush { uint32_t dim_x, dim_y, dim_z, voxel_count; int32_t occ_min; };
 
 		uint32_t group_count(const Context& context, uint64_t items)
 		{
@@ -89,7 +93,8 @@ namespace gpu_voxels::vulkan
 			  events_write(context, GVL_SHADER_SPAN(prob_events_write_comp), 5, sizeof(EventsPush)),
 			  events_fold(context, GVL_SHADER_SPAN(prob_events_fold_comp), 3, sizeof(CountPush)),
 			  apply_accumulated(context, GVL_SHADER_SPAN(prob_apply_accumulated_comp), 3, sizeof(CountPush)),
-			  collide(context, GVL_SHADER_SPAN(prob_collide_comp), 3, sizeof(CollidePush))
+			  collide(context, GVL_SHADER_SPAN(prob_collide_comp), 3, sizeof(CollidePush)),
+			  erode(context, GVL_SHADER_SPAN(prob_erode_comp), 3, sizeof(ErodePush))
 		{
 		}
 
@@ -99,6 +104,7 @@ namespace gpu_voxels::vulkan
 		ComputePipeline events_fold;
 		ComputePipeline apply_accumulated;
 		ComputePipeline collide;
+		ComputePipeline erode;
 	};
 
 	/// A range of measurements inside a device buffer.
@@ -169,6 +175,23 @@ namespace gpu_voxels::vulkan
 	void ProbVoxelMap::clear_map()
 	{
 		voxels_.fill(kUnknownWord);
+	}
+
+	bool ProbVoxelMap::clone(const ProbVoxelMap& other)
+	{
+		if (&other.context() != context_)
+			throw VulkanError("ProbVoxelMap::clone: different contexts");
+		if (!(other.dimensions_ == dimensions_) || other.voxel_side_length_ != voxel_side_length_)
+		{
+			GVL_LOG_ERROR(ProbVoxelMap, "Voxelmap cannot be cloned since map reference dimensions or voxel side length are not equal");
+			return false;
+		}
+		if (&other == this)
+			return true;
+		CommandBatch batch(*context_);
+		batch.copy(other.voxels_, voxels_, voxels_.size());
+		batch.submit_and_wait();
+		return true;
 	}
 
 	void ProbVoxelMap::clear_bit_voxel_meaning(uint8_t meaning)
@@ -399,6 +422,24 @@ namespace gpu_voxels::vulkan
 		return outside;
 	}
 
+	uint32_t ProbVoxelMap::insert_dilated_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, const UpdateOptions& options)
+	{
+		check_model(options.model);
+		uint32_t outside = 0;
+		std::vector<Coord3ui> expanded;
+		for (std::size_t first = 0; first < coordinates.size(); first += kDilationChunkCentres)
+		{
+			expanded.clear();
+			const auto chunk = coordinates.subspan(first, std::min(kDilationChunkCentres, coordinates.size() - first));
+			outside += dilate_coordinates(dimensions_, chunk, expanded);
+			if (!expanded.empty())
+				insert_coordinate_list(expanded, meaning, options);
+		}
+		if (outside > 0)
+			GVL_LOG_WARNING(ProbVoxelMap, outside << " coordinate(s) lie outside the map dimensions!");
+		return outside;
+	}
+
 	uint32_t ProbVoxelMap::insert_meta_point_cloud(const MetaPointCloud& cloud, uint8_t meaning, const UpdateOptions& options)
 	{
 		const std::vector<uint8_t> meanings(cloud.num_clouds(), meaning);
@@ -468,6 +509,51 @@ namespace gpu_voxels::vulkan
 		if (total.outside > 0)
 			GVL_LOG_WARNING(ProbVoxelMap, total.outside << " measurement(s) were dropped: hit or sensor outside the map dimensions!");
 		return total;
+	}
+
+	void ProbVoxelMap::erode_into(ProbVoxelMap& dest, float erode_threshold, float occupied_threshold) const
+	{
+		if (&dest.context() != context_)
+			throw VulkanError("ProbVoxelMap::erode_into: different contexts");
+		if (&dest == this)
+			throw VulkanError("ProbVoxelMap::erode_into: the destination must be another map");
+		if (!(dest.dimensions_ == dimensions_))
+			throw VulkanError("ProbVoxelMap::erode_into: dimensions differ");
+
+		// CUDA keeps a voxel unless float(occupied) / total < erode_threshold; kmin[total] = smallest occupied count that keeps it.
+		std::vector<uint32_t> kmin(27);
+		for (uint32_t total = 0; total <= 26; ++total)
+		{
+			uint32_t k = 0;
+			while (k <= total && static_cast<float>(k) / total < erode_threshold)
+				++k;
+			kmin[total] = k; // total + 1 if no count keeps the voxel
+		}
+		// isOccupied(float): float(occupancy) >= occupied_threshold, in integer form for the integers -128 .. 127
+		int32_t occ_min = 128; // NaN: nothing is occupied
+		if (!std::isnan(occupied_threshold))
+			occ_min = static_cast<int32_t>(std::clamp(std::ceil(occupied_threshold), -129.0f, 128.0f));
+
+		DeviceBuffer kmin_buffer(*context_, kmin.size() * sizeof(uint32_t));
+		kmin_buffer.upload(kmin.data(), kmin.size() * sizeof(uint32_t));
+		const ErodePush push{ dimensions_.x, dimensions_.y, dimensions_.z, static_cast<uint32_t>(voxel_count()), occ_min };
+		CommandBatch batch(*context_);
+		batch.dispatch(kernels_->erode, { &voxels_, &dest.voxels_, &kmin_buffer }, group_count(*context_, voxel_count()), push);
+		batch.submit_and_wait();
+	}
+
+	void ProbVoxelMap::erode_lonely_into(ProbVoxelMap& dest, float occupied_threshold) const
+	{
+		erode_into(dest, FLT_EPSILON, occupied_threshold);
+	}
+
+	uint32_t ProbVoxelMap::insert_closed_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, float erode_threshold,
+		float occupied_threshold, const UpdateOptions& options)
+	{
+		ProbVoxelMap buffer(*context_, dimensions_, voxel_side_length_);
+		const uint32_t outside = buffer.insert_dilated_coordinate_list(coordinates, meaning, options);
+		buffer.erode_into(*this, erode_threshold, occupied_threshold);
+		return outside;
 	}
 
 	uint32_t ProbVoxelMap::collide(const DeviceBuffer& other, bool other_is_bit, float threshold, const SensorModel& model)

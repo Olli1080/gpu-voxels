@@ -7,6 +7,7 @@
 
 #include <algorithm>
 
+#include <gpu_voxels/vulkan/CoordinateDilation.h>
 #include <gpu_voxels/vulkan/Log.h>
 #include <gpu_voxels/vulkan/ProbVoxelMap.h>
 #include <gpu_voxels/vulkan/VoxelList.h>
@@ -25,6 +26,8 @@ namespace gpu_voxels::vulkan
 		struct InsertCoordsPush { uint32_t dim_x, dim_y, dim_z, count, meaning; };
 		struct ClearMeaningPush { uint32_t voxel_count, meaning; };
 		struct CollidePush { uint32_t voxel_count; };
+		struct CollideTypesPush { uint32_t voxel_count, window; };
+		struct ShiftPush { uint32_t voxel_count, shift; };
 		struct CollideProbPush { uint32_t voxel_count; int32_t threshold; };
 		struct InsertMetaPush { uint32_t dim_x, dim_y, dim_z, point_count, sub_cloud_count; float voxel_side_length; };
 		struct SelfCollPush { uint32_t dim_x, dim_y, dim_z, first_point, point_count, sub_cloud, meaning; float voxel_side_length; };
@@ -45,7 +48,8 @@ namespace gpu_voxels::vulkan
 			  insert_coords(context, GVL_SHADER_SPAN(bit_voxel_insert_coords_comp), 3, sizeof(InsertCoordsPush)),
 			  clear_meaning(context, GVL_SHADER_SPAN(bit_voxel_clear_meaning_comp), 1, sizeof(ClearMeaningPush)),
 			  collide(context, GVL_SHADER_SPAN(bit_voxel_collide_comp), 3, sizeof(CollidePush)),
-			  collide_types(context, GVL_SHADER_SPAN(bit_voxel_collide_types_comp), 3, sizeof(CollidePush)),
+			  collide_types(context, GVL_SHADER_SPAN(bit_voxel_collide_types_comp), 3, sizeof(CollideTypesPush)),
+			  shift_ids(context, GVL_SHADER_SPAN(bit_voxel_shift_comp), 1, sizeof(ShiftPush)),
 			  collide_prob(context, GVL_SHADER_SPAN(bit_voxel_collide_prob_comp), 3, sizeof(CollideProbPush)),
 			  insert_meta(context, GVL_SHADER_SPAN(bit_voxel_insert_meta_comp), 5, sizeof(InsertMetaPush)),
 			  insert_meta_selfcoll(context, GVL_SHADER_SPAN(bit_voxel_insert_meta_selfcoll_comp), 5, sizeof(SelfCollPush))
@@ -57,6 +61,7 @@ namespace gpu_voxels::vulkan
 		ComputePipeline clear_meaning;
 		ComputePipeline collide;
 		ComputePipeline collide_types;
+		ComputePipeline shift_ids;
 		ComputePipeline collide_prob;
 		ComputePipeline insert_meta;
 		ComputePipeline insert_meta_selfcoll;
@@ -86,6 +91,23 @@ namespace gpu_voxels::vulkan
 	void BitVoxelMap::clear_map()
 	{
 		voxels_.fill(0);
+	}
+
+	bool BitVoxelMap::clone(const BitVoxelMap& other)
+	{
+		if (&other.context_ != &context_)
+			throw VulkanError("BitVoxelMap::clone: different contexts");
+		if (!(other.dimensions_ == dimensions_) || other.voxel_side_length_ != voxel_side_length_)
+		{
+			GVL_LOG_ERROR(BitVoxelMap, "Voxelmap cannot be cloned since map reference dimensions or voxel side length are not equal");
+			return false;
+		}
+		if (&other == this)
+			return true;
+		CommandBatch batch(context_);
+		batch.copy(other.voxels_, voxels_, voxels_.size());
+		batch.submit_and_wait();
+		return true;
 	}
 
 	void BitVoxelMap::clear_bit_voxel_meaning(uint8_t meaning)
@@ -138,6 +160,23 @@ namespace gpu_voxels::vulkan
 				group_count(context_, chunk.size()), push);
 			batch.submit_and_wait();
 			outside += scratch_counter_.download_vector<uint32_t>(1).front();
+		}
+		if (outside > 0)
+			GVL_LOG_WARNING(BitVoxelMap, outside << " coordinate(s) lie outside the map dimensions!");
+		return outside;
+	}
+
+	uint32_t BitVoxelMap::insert_dilated_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning)
+	{
+		uint32_t outside = 0;
+		std::vector<Coord3ui> expanded;
+		for (std::size_t first = 0; first < coordinates.size(); first += kDilationChunkCentres)
+		{
+			expanded.clear();
+			const auto chunk = coordinates.subspan(first, std::min(kDilationChunkCentres, coordinates.size() - first));
+			outside += dilate_coordinates(dimensions_, chunk, expanded);
+			if (!expanded.empty())
+				insert_coordinate_list(expanded, meaning);
 		}
 		if (outside > 0)
 			GVL_LOG_WARNING(BitVoxelMap, outside << " coordinate(s) lie outside the map dimensions!");
@@ -296,13 +335,34 @@ namespace gpu_voxels::vulkan
 
 	BitVoxelMap::TypeCollision BitVoxelMap::collide_with_types(const BitVoxelMap& other)
 	{
+		return collide_with_types(other, 0);
+	}
+
+	bool BitVoxelMap::shift_left_sweptvolume_ids(uint8_t shift_size)
+	{
+		if (shift_size > 56) // restriction due to the internal buffer of CUDA
+		{
+			GVL_LOG_ERROR(BitVoxelMap, "Maximum shift size is 56! Higher shift number requested. Not performing shift operation.");
+			return false;
+		}
+		const ShiftPush push{ static_cast<uint32_t>(voxel_count()), shift_size };
+		CommandBatch batch(context_);
+		batch.dispatch(kernels_->shift_ids, { &voxels_ }, group_count(context_, voxel_count()), push);
+		batch.submit_and_wait();
+		return true;
+	}
+
+	BitVoxelMap::TypeCollision BitVoxelMap::collide_with_types(const BitVoxelMap& other, uint32_t window)
+	{
+		if (window > 32)
+			throw VulkanError("BitVoxelMap::collide_with_types: the window size must not exceed 32");
 		if (&other == this)
 			throw VulkanError("BitVoxelMap::collide_with_types: a map cannot be collided with itself");
 		if (!(other.dimensions_ == dimensions_))
 			throw VulkanError("BitVoxelMap::collide_with_types: dimensions differ");
 
 		DeviceBuffer result(context_, (1 + kWordsPerVoxel) * sizeof(uint32_t));
-		const CollidePush push{ static_cast<uint32_t>(voxel_count()) };
+		const CollideTypesPush push{ static_cast<uint32_t>(voxel_count()), window };
 		CommandBatch batch(context_);
 		batch.fill(result, 0);
 		batch.dispatch(kernels_->collide_types, { &voxels_, &other.voxels_, &result },

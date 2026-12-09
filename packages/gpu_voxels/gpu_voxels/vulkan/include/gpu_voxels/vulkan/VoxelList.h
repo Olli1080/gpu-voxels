@@ -70,6 +70,15 @@ namespace gpu_voxels::vulkan
 		/// Removes all entries.
 		void clear();
 
+		/// CUDA clone: replaces the entries of this list by those of `other` (device to device).
+		/// \return false (error logged, this list unchanged, as in CUDA) if the reference dimensions or the voxel side length differ
+		/// \throws VulkanError if `other` belongs to another context or is a list of another kind (a compile error in CUDA)
+		bool clone(const VoxelListBase& other);
+
+		/// CUDA equals: both lists are of the same kind, have the same reference dimensions and voxel side length, and hold the
+		/// same entries (ids, coordinates, payload). Compares on the host and downloads only when the sizes match.
+		[[nodiscard]] bool equals(const VoxelListBase& other) const;
+
 		/// Sorts the entries by id and merges entries with equal ids (done by every insert_*; public for completeness).
 		void make_unique();
 
@@ -110,9 +119,18 @@ namespace gpu_voxels::vulkan
 
 		/// Removes the entries whose id is contained in `other` (same reference dimensions required).
 		void subtract_entries_of(const VoxelListBase& other);
+		/// Replaces the entries of `result` by the entries of this list whose id is contained in `other` (ids, coordinates and payload of
+		/// this list). `result` must have the kind of this list and the same reference dimensions.
+		/// \throws VulkanError for another context, other reference dimensions or kind, or if `result` is this list or `other`
+		void extract_common_entries(const VoxelListBase& other, VoxelListBase& result) const;
 		/// Entries of this list whose id is in `other`; if `threshold` is set only counting voxels >= *threshold count.
 		/// Marks nothing. \return number of such entries
-		uint32_t count_common_entries(const VoxelListBase& other, const int8_t* threshold) const;
+uint32_t count_common_entries(const VoxelListBase& other, const int8_t* threshold) const;
+		/// Number of entries of this (bit) list whose id is in `other` (a bit list) and whose bit vectors collide: margin 0 any common bit, otherwise
+		/// the windowed check of shaders/bit_margin.glsl. Marks nothing.
+		uint32_t count_bit_collisions(const VoxelListBase& other, uint32_t margin) const;
+		/// shaders/bit_voxel_shift.comp on the bit vectors of all entries (shift <= 56, checked by the callers).
+		void shift_bit_vectors(uint32_t shift);
 		/// Removes the entries of a Counting list with count < threshold.
 		void remove_counts_below(int8_t threshold);
 		/// The three collisions of a bit list with a map (shader list_collide.comp); `map_voxels` is the voxel buffer of a BitVoxelMap
@@ -156,7 +174,26 @@ namespace gpu_voxels::vulkan
 		BitVoxelList(Context& context, Dim3ui reference_dimensions, float voxel_side_length);
 
 		/// Number of entries whose id also occurs in `other` (CUDA collideWith(list), no offset).
-		[[nodiscard]] uint32_t collide_with(const BitVoxelList& other) const;
+[[nodiscard]] uint32_t collide_with(const BitVoxelList& other) const;
+
+		/// CUDA collideWithBitcheck (zero offset): number of entries whose id occurs in `other` and whose two bit vectors collide. `margin` 0: any
+		/// common bit (CUDA BitvectorCollision, all 256 bits); margin > 0: a bit collides with the bits of `other` >= 4 within `margin` ids
+		/// (CUDA bitMarginCollisionCheck, see shaders/bit_margin.glsl; the bits 0..3 of this list's entries take part). Marks nothing.
+		/// Deviation: the CUDA `offset` parameter does not exist.
+		/// \throws VulkanError for another context or reference dimensions, or margin > 32
+		[[nodiscard]] uint32_t collide_with_bitcheck(const BitVoxelList& other, uint32_t margin = 0) const;
+		/// CUDA shiftLeftSweptVolumeIDs for the entries of the list (bit g becomes bit g + shift_size, bits 0..3 cleared; see BitVoxelMap).
+		/// A shift above 56: error log, nothing changes, returns false.
+		bool shift_left_sweptvolume_ids(uint8_t shift_size);
+
+		/// CUDA findMatchingVoxels (zero offset): `matching_this` receives the entries of this list whose id occurs in `other`,
+		/// `matching_other` the entries of `other` whose id occurs in this list; every entry keeps the payload of its source list.
+		/// Deviations from CUDA: the parameters `margin` (ignored there) and `offset` (an error there unless zero) do not exist, and
+		/// `omit_coords` does not exist either: the entries of a Vulkan list always carry their coordinates.
+		/// \throws VulkanError for another context or reference dimensions, or if an output list is this list, `other` or the other output
+		void find_matching_voxels(const BitVoxelList& other, BitVoxelList& matching_this, BitVoxelList& matching_other) const;
+		/// Same for a counting list: `matching` receives the entries of this list whose id occurs in `other`.
+		void find_matching_voxels(const CountingVoxelList& other, BitVoxelList& matching) const;
 		/// Collision with a bit map of the reference dimensions (CUDA collideWith(BitVoxelMap) with the DefaultCollider): the entry's voxel has a
 		/// bit besides eBVM_FREE and so does the map voxel at the entry's coordinates + `offset`. Side effect (as in CUDA): colliding entries
 		/// get the eBVM_COLLISION bit. An offset moves the coordinates in three dimensions, an entry that would leave the map does not collide

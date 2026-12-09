@@ -1,16 +1,18 @@
 #version 450
 #extension GL_GOOGLE_include_directive : enable
 #include "bit_voxel_common.glsl"
+#include "bit_margin.glsl"
 // Type-aware collision of two maps of identical size (CUDA: SVCollider with window 0 / sv_offset 0, as used by
 // BitVoxelMap::collideWithTypes). The colliding bits of a voxel pair are (a & b) without bits 0..3 (FREE, OCCUPIED,
-// COLLISION, UNKNOWN); the voxels collide when that is non-zero. Colliding voxels of the first map get the
+// COLLISION, UNKNOWN); the voxels collide when that is non-zero. With window > 0 (SVCollider window size) the windowed check of
+// bit_margin.glsl replaces the AND (CUDA bitMarginCollisionCheck; the colliding bits are bits of the first map). Colliding voxels of the first map get the
 // eBVM_COLLISION bit, the number of collisions and the OR of all colliding bits are returned in result:
 // result[0] = count, result[1 .. 8] = the 8 words of the colliding-bits vector.
 layout(local_size_x = 64) in;
 layout(std430, set = 0, binding = 0) buffer Mine { uint mine[]; };
 layout(std430, set = 0, binding = 1) readonly buffer Other { uint other[]; };
 layout(std430, set = 0, binding = 2) buffer Result { uint result[9]; };
-layout(push_constant) uniform Push { uint voxel_count; } pc;
+layout(push_constant) uniform Push { uint voxel_count; uint window; } pc;
 
 shared uint group_count;
 shared uint group_types[WORDS_PER_VOXEL];
@@ -30,13 +32,28 @@ void main()
         const uint base = i * WORDS_PER_VOXEL;
         uint collided[WORDS_PER_VOXEL];
         uint any_bit = 0u;
-        for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)
+        if (pc.window == 0u)
         {
-            uint c = mine[base + w] & other[base + w];
-            if (w == 0u)
-                c &= 0xFFFFFFF0u;
-            collided[w] = c;
-            any_bit |= c;
+            for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)
+            {
+                uint c = mine[base + w] & other[base + w];
+                if (w == 0u)
+                    c &= 0xFFFFFFF0u;
+                collided[w] = c;
+                any_bit |= c;
+            }
+        }
+        else
+        {
+            uint a[WORDS_PER_VOXEL];
+            uint b[WORDS_PER_VOXEL];
+            for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)
+            {
+                a[w] = mine[base + w];
+                b[w] = other[base + w];
+            }
+            if (bit_margin_collision(a, b, pc.window, collided))
+                any_bit = 1u;
         }
         if (any_bit != 0u)
         {

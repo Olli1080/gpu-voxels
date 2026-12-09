@@ -84,6 +84,7 @@ gvl_embed_shaders(${PROJECT_NAME}
     shaders/bit_voxel_collide.comp
     shaders/bit_voxel_collide_prob.comp
     shaders/bit_voxel_collide_types.comp
+    shaders/bit_voxel_shift.comp
     shaders/bit_voxel_insert_coords.comp
     shaders/bit_voxel_insert_meta.comp
     shaders/bit_voxel_insert_meta_selfcoll.comp
@@ -95,6 +96,7 @@ gvl_embed_shaders(${PROJECT_NAME}
     shaders/dist_merge_occupied.comp
     shaders/dist_query.comp
     shaders/fill_iota.comp
+    shaders/list_bitcheck.comp
     shaders/list_collide.comp
     shaders/list_compact.comp
     shaders/list_entries_coords.comp
@@ -171,6 +173,7 @@ gvl_embed_shaders(${PROJECT_NAME}
     shaders/pba_transpose.comp
     shaders/prob_apply_accumulated.comp
     shaders/prob_collide.comp
+    shaders/prob_erode.comp
     shaders/prob_events_count.comp
     shaders/prob_events_fold.comp
     shaders/prob_events_write.comp

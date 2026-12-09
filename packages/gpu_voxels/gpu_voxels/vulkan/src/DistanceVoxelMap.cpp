@@ -134,6 +134,23 @@ namespace gpu_voxels::vulkan
 		voxels_.fill(uninitialised_word());
 	}
 
+	bool DistanceVoxelMap::clone(const DistanceVoxelMap& other)
+	{
+		if (&other.context() != context_)
+			throw VulkanError("DistanceVoxelMap::clone: different contexts");
+		if (!(other.dimensions_ == dimensions_) || other.voxel_side_length_ != voxel_side_length_)
+		{
+			GVL_LOG_ERROR(DistanceVoxelMap, "Voxelmap cannot be cloned since map reference dimensions or voxel side length are not equal");
+			return false;
+		}
+		if (&other == this)
+			return true;
+		CommandBatch batch(*context_);
+		batch.copy(other.voxels_, voxels_, voxels_.size());
+		batch.submit_and_wait();
+		return true;
+	}
+
 	uint32_t DistanceVoxelMap::insert_raw(const DeviceBuffer& buffer, uint32_t count, uint32_t input_kind)
 	{
 		const InsertPush push{ dimensions_.x, dimensions_.y, dimensions_.z, count, input_kind, voxel_side_length_ };

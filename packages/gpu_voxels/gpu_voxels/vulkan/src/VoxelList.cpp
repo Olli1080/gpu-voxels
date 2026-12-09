@@ -37,6 +37,8 @@ namespace gpu_voxels::vulkan
 		struct MergePush { uint32_t n, words, mode; };
 		struct MembershipPush { uint32_t n, other_n, use_threshold; int32_t threshold; };
 		struct CountGePush { uint32_t n; int32_t threshold; };
+		struct BitcheckPush { uint32_t n, other_n, margin; };
+		struct ShiftPush { uint32_t count, shift; };
 		struct GatherPush { uint32_t voxel_count, dim_x, dim_y, dim_z, dst_offset; };
 		struct CollidePush
 		{
@@ -113,6 +115,8 @@ namespace gpu_voxels::vulkan
 			  flags_map_occupied(ctx, GVL_SHADER_SPAN(list_flags_map_occupied_comp), 2, sizeof(CountPush)),
 			  gather_map(ctx, GVL_SHADER_SPAN(list_gather_map_comp), 6, sizeof(GatherPush)),
 			  flags_count_ge(ctx, GVL_SHADER_SPAN(list_flags_count_ge_comp), 2, sizeof(CountGePush)),
+			  bitcheck(ctx, GVL_SHADER_SPAN(list_bitcheck_comp), 5, sizeof(BitcheckPush)),
+			  shift_ids(ctx, GVL_SHADER_SPAN(bit_voxel_shift_comp), 1, sizeof(ShiftPush)),
 			  entries(ctx, 0, words),
 			  counter(ctx, sizeof(uint32_t)),
 			  collide_result(ctx, kCollideResultWords * sizeof(uint32_t))
@@ -255,6 +259,8 @@ namespace gpu_voxels::vulkan
 		ComputePipeline flags_map_occupied;
 		ComputePipeline gather_map;
 		ComputePipeline flags_count_ge;
+		ComputePipeline bitcheck;
+		ComputePipeline shift_ids;
 		Entries entries;
 		DeviceBuffer counter; ///< one uint32 scratch counter
 		DeviceBuffer collide_result; ///< kCollideResultWords words
@@ -415,6 +421,121 @@ namespace gpu_voxels::vulkan
 			MembershipPush{ mine.count, theirs.count, threshold ? 1u : 0u, threshold ? static_cast<int32_t>(*threshold) : 0 });
 		batch.submit_and_wait();
 		return impl_->counter.download_vector<uint32_t>(1).front();
+	}
+
+	bool VoxelListBase::clone(const VoxelListBase& other)
+	{
+		if (&other.context() != context_)
+			throw VulkanError("VoxelList::clone: different contexts");
+		if (other.kind_ != kind_)
+			throw VulkanError("VoxelList::clone: lists of different kinds");
+		if (!(other.dimensions_ == dimensions_) || other.voxel_side_length_ != voxel_side_length_)
+		{
+			GVL_LOG_ERROR(VoxelList, "Voxellist cannot be cloned since map reference dimensions or voxel side length are not equal");
+			return false;
+		}
+		if (&other == this)
+			return true;
+		const Entries& source = other.impl_->entries;
+		Entries copy(*context_, source.count, impl_->words);
+		if (source.count > 0)
+		{
+			CommandBatch batch(*context_);
+			batch.copy(source.ids, copy.ids, static_cast<uint64_t>(source.count) * sizeof(uint32_t));
+			batch.copy(source.coords, copy.coords, static_cast<uint64_t>(source.count) * 3 * sizeof(uint32_t));
+			batch.copy(source.voxels, copy.voxels, static_cast<uint64_t>(source.count) * impl_->words * sizeof(uint32_t));
+			batch.submit_and_wait();
+		}
+		impl_->entries = std::move(copy);
+		return true;
+	}
+
+	bool VoxelListBase::equals(const VoxelListBase& other) const
+	{
+		if (other.kind_ != kind_ || !(other.dimensions_ == dimensions_) || other.voxel_side_length_ != voxel_side_length_
+			|| other.size() != size())
+			return false;
+		if (&other == this || size() == 0)
+			return true;
+		if (download_ids() != other.download_ids() || download_voxel_words() != other.download_voxel_words())
+			return false;
+		const auto mine = download_coordinates();
+		const auto theirs = other.download_coordinates();
+		return std::equal(mine.begin(), mine.end(), theirs.begin(),
+			[](const Coord3ui& a, const Coord3ui& b) { return a.x == b.x && a.y == b.y && a.z == b.z; });
+	}
+
+uint32_t VoxelListBase::count_bit_collisions(const VoxelListBase& other, uint32_t margin) const
+	{
+		impl_->check_other(*this, other);
+		if (kind_ != Kind::Bit || other.kind_ != Kind::Bit)
+			throw VulkanError("VoxelList: bit collisions need two bit lists");
+		if (margin > 32)
+			throw VulkanError("VoxelList: the window size must not exceed 32");
+		const Entries& mine = impl_->entries;
+		const Entries& theirs = other.impl_->entries;
+		if (mine.count == 0 || theirs.count == 0)
+			return 0;
+		CommandBatch batch(*context_);
+		batch.fill(impl_->counter, 0);
+		batch.dispatch(impl_->bitcheck, { &mine.ids, &theirs.ids, &mine.voxels, &theirs.voxels, &impl_->counter },
+			group_count(*context_, mine.count), BitcheckPush{ mine.count, theirs.count, margin });
+		batch.submit_and_wait();
+		uint32_t count = 0;
+		impl_->counter.download(&count, sizeof(count));
+		return count;
+	}
+
+	void VoxelListBase::shift_bit_vectors(uint32_t shift)
+	{
+		if (kind_ != Kind::Bit)
+			throw VulkanError("VoxelList: only bit lists have swept volume ids");
+		const Entries& mine = impl_->entries;
+		if (mine.count == 0)
+			return;
+		CommandBatch batch(*context_);
+		batch.dispatch(impl_->shift_ids, { &mine.voxels }, group_count(*context_, mine.count), ShiftPush{ mine.count, shift });
+		batch.submit_and_wait();
+	}
+
+	void VoxelListBase::extract_common_entries(const VoxelListBase& other, VoxelListBase& result) const
+	{
+		impl_->check_other(*this, other);
+		impl_->check_other(*this, result);
+		if (&result == this || &result == &other)
+			throw VulkanError("VoxelList: the result list must be a third list");
+		if (result.kind_ != kind_)
+			throw VulkanError("VoxelList: the result list has another kind");
+		const Entries& mine = impl_->entries;
+		const Entries& theirs = other.impl_->entries;
+		if (mine.count == 0 || theirs.count == 0)
+		{
+			result.clear();
+			return;
+		}
+
+		DeviceBuffer found = make_words(*context_, mine.count);
+		DeviceBuffer keep = make_words(*context_, mine.count);
+		DeviceBuffer pos = make_words(*context_, mine.count);
+		KeepAlive keep_alive;
+		{
+			CommandBatch batch(*context_);
+			batch.fill(impl_->counter, 0);
+			batch.dispatch(impl_->membership, { &mine.ids, &theirs.ids, &mine.voxels, &found, &keep, &impl_->counter },
+				group_count(*context_, mine.count), MembershipPush{ mine.count, theirs.count, 0, 0 });
+			batch.barrier();
+			impl_->primitives.record_exclusive_scan(batch, found, pos, mine.count, keep_alive);
+			batch.submit_and_wait();
+		}
+		const uint32_t kept = total_of_scan(found, pos, mine.count);
+		Entries common(*context_, kept, impl_->words);
+		if (kept > 0)
+		{
+			CommandBatch batch(*context_);
+			impl_->record_compact(batch, mine, found, pos, common, 0);
+			batch.submit_and_wait();
+		}
+		result.impl_->entries = std::move(common);
 	}
 
 	void VoxelListBase::subtract_entries_of(const VoxelListBase& other)
@@ -634,6 +755,35 @@ namespace gpu_voxels::vulkan
 	uint32_t BitVoxelList::collide_with(const BitVoxelList& other) const
 	{
 		return count_common_entries(other, nullptr);
+	}
+
+uint32_t BitVoxelList::collide_with_bitcheck(const BitVoxelList& other, uint32_t margin) const
+	{
+		return count_bit_collisions(other, margin);
+	}
+
+	bool BitVoxelList::shift_left_sweptvolume_ids(uint8_t shift_size)
+	{
+		if (shift_size > 56) // restriction due to the internal buffer of CUDA
+		{
+			GVL_LOG_ERROR(BitVoxelList, "Maximum shift size is 56! Higher shift number requested. Not performing shift operation.");
+			return false;
+		}
+		shift_bit_vectors(shift_size);
+		return true;
+	}
+
+	void BitVoxelList::find_matching_voxels(const BitVoxelList& other, BitVoxelList& matching_this, BitVoxelList& matching_other) const
+	{
+		if (&matching_this == &matching_other)
+			throw VulkanError("BitVoxelList::find_matching_voxels: the two result lists must be different lists");
+		extract_common_entries(other, matching_this);
+		other.extract_common_entries(*this, matching_other);
+	}
+
+	void BitVoxelList::find_matching_voxels(const CountingVoxelList& other, BitVoxelList& matching) const
+	{
+		extract_common_entries(other, matching);
 	}
 
 	namespace

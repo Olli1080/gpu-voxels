@@ -75,6 +75,10 @@ namespace gpu_voxels::vulkan
 
 		/// Sets every voxel to uninitialised.
 		void clear_map();
+		/// CUDA clone: copies all voxels (obstacle coordinates and distances) of `other` into this map (device to device).
+		/// \return false (error logged, this map unchanged, as in CUDA) if the dimensions or the voxel side length differ
+		/// \throws VulkanError if `other` belongs to another context
+		bool clone(const DistanceVoxelMap& other);
 
 		/// Marks the voxel floor(p / voxel_side_length) of every point as obstacle (the voxel stores its own position).
 		/// \param meaning must be eBVM_OCCUPIED; CUDA prints an error and un-marks the voxel for anything else, here other

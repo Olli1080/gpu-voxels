@@ -1,0 +1,33 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "bit_voxel_common.glsl"
+// CUDA BitVoxelMap::shiftLeftSweptVolumeIDs (kernelShiftBitVector + performLeftShift): the swept volume ids of every voxel move
+// down by `shift` ids, i.e. bit g of the result is bit g + shift of the input (0 when that is beyond bit 255), and the bits 0..3
+// (FREE, OCCUPIED, COLLISION, UNKNOWN) are cleared. shift <= 56 (checked on the host).
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) buffer Voxels { uint voxels[]; };
+layout(push_constant) uniform Push { uint voxel_count; uint shift; } pc;
+
+void main()
+{
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    const uint word_shift = pc.shift >> 5u;
+    const uint bit_shift = pc.shift & 31u;
+    for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
+    {
+        const uint base = i * WORDS_PER_VOXEL;
+        uint src[WORDS_PER_VOXEL];
+        for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)
+            src[w] = voxels[base + w];
+        for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)
+        {
+            const uint lo_index = w + word_shift;
+            uint value = lo_index < WORDS_PER_VOXEL ? src[lo_index] >> bit_shift : 0u;
+            if (bit_shift != 0u && lo_index + 1u < WORDS_PER_VOXEL)
+                value |= src[lo_index + 1u] << (32u - bit_shift);
+            if (w == 0u)
+                value &= 0xFFFFFFF0u;
+            voxels[base + w] = value;
+        }
+    }
+}

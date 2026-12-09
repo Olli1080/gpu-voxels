@@ -54,12 +54,20 @@ namespace gpu_voxels::vulkan
 		/// Clears one meaning (bit) in all voxels.
 		void clear_bit_voxel_meaning(uint8_t meaning);
 
+		/// CUDA clone: copies all voxels of `other` into this map (device to device).
+		/// \return false (error logged, this map unchanged, as in CUDA) if the dimensions or the voxel side length differ
+		/// \throws VulkanError if `other` belongs to another context
+		bool clone(const BitVoxelMap& other);
+
 		/// Inserts each point into voxel floor(p / voxel_side_length) with the given meaning.
 		/// \return number of points that were not inserted because they lie outside the map
 		///         (negative or too large coordinates, NaN, inf)
 		uint32_t insert_point_cloud(std::span<const Point3f> points, uint8_t meaning);
 		/// Inserts voxel coordinates. \return number of coordinates outside the map.
 		uint32_t insert_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning);
+		/// CUDA insertDilatedCoordinateList: inserts the meaning into the 3x3x3 neighbourhood (inside the map) of every
+		/// coordinate (see CoordinateDilation.h). \return number of coordinates outside the map (their neighbourhood is skipped).
+		uint32_t insert_dilated_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning);
 
 		/// Inserts all sub clouds of a MetaPointCloud with the same meaning. \return number of points outside the map.
 		uint32_t insert_meta_point_cloud(const MetaPointCloud& cloud, uint8_t meaning);
@@ -100,8 +108,17 @@ namespace gpu_voxels::vulkan
 		/// Type-aware collision (CUDA collideWithTypes with SVCollider, window 0): two voxels collide when they share
 		/// a bit >= 4, i.e. any meaning except FREE / OCCUPIED / COLLISION / UNKNOWN; `types` aggregates the shared bits.
 		/// Side effect (as in CUDA): colliding voxels of *this* map get the eBVM_COLLISION bit.
-		/// Not implemented: SVCollider window size > 0 and sv_offset (not reachable through the CUDA public API).
+/// Not implemented: sv_offset (not reachable through the CUDA public API).
 		TypeCollision collide_with_types(const BitVoxelMap& other);
+		/// The same with an SVCollider window size (CUDA collisionCheckBitvector with SVCollider(threshold, window)): a bit of this map collides if
+		/// a bit >= 4 of the other voxel lies within `window` ids of it (see shaders/bit_margin.glsl for the exact rule, including the quirk
+		/// that the bits 0..3 of this voxel take part when window > 0); `types` holds the colliding bits of THIS map. window 0 = the overload above.
+		/// \throws VulkanError if window > 32 (the 64-bit buffer of CUDA; undefined there)
+		TypeCollision collide_with_types(const BitVoxelMap& other, uint32_t window);
+
+		/// CUDA shiftLeftSweptVolumeIDs: in every voxel the swept volume ids move down by `shift_size` (bit g becomes bit g + shift_size, 0 beyond
+		/// bit 255) and the bits 0..3 are cleared. A shift above 56 is refused as in CUDA: error log, nothing changes, returns false.
+		bool shift_left_sweptvolume_ids(uint8_t shift_size);
 
 		/// CUDA merge(VoxelList) without offset: inserts the coordinates of every list entry with eBVM_OCCUPIED (the payload
 		/// of the list is ignored, as in CUDA). \return number of coordinates outside this map
