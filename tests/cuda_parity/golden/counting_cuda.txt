@@ -1,0 +1,45 @@
+count first_insert size=449 sum=240 min=-128 max=126 hash=9c729f88ea9c4047
+count second_insert size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count coordinate_insert size=896 sum=890 min=-128 max=127 hash=290c557f5de6d8df
+count underpopulated t=-128 size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count collide t=-128 collisions=126
+count underpopulated t=-1 size=666 sum=978 min=0 max=127 hash=674d0f9c2ebb4c57
+count collide t=-1 collisions=126
+count underpopulated t=0 size=666 sum=978 min=0 max=127 hash=674d0f9c2ebb4c57
+count collide t=0 collisions=126
+count underpopulated t=1 size=664 sum=978 min=0 max=127 hash=7b69cbc8fa3ef9f9
+count collide t=1 collisions=125
+count underpopulated t=2 size=119 sum=433 min=0 max=127 hash=87afb9e48c9e57ca
+count collide t=2 collisions=30
+count underpopulated t=3 size=26 sum=247 min=0 max=127 hash=6fab132826d6b12d
+count collide t=3 collisions=8
+count underpopulated t=100 size=1 sum=127 min=0 max=127 hash=591c842308985b32
+count collide t=100 collisions=0
+count underpopulated t=127 size=1 sum=127 min=0 max=127 hash=591c842308985b32
+count collide t=127 collisions=0
+count merge_counting off=0,0,0 ok=1 size=896 sum=890 min=-128 max=127 hash=290c557f5de6d8df
+count merge_bits off=0,0,0 ok=1 size=910 sum=540 min=-128 max=127 hash=15310355c503609c
+count merge_counting off=1,0,0 ok=1 size=870 sum=865 min=-128 max=127 hash=1bcea207f854cf26
+count merge_bits off=1,0,0 ok=1 size=904 sum=540 min=-128 max=127 hash=2f7eeef707d172f9
+count merge_counting off=-3,2,5 ok=1 size=726 sum=375 min=-128 max=44 hash=b4724563dbb1d40c
+count merge_bits off=-3,2,5 ok=1 size=747 sum=540 min=-128 max=127 hash=9795a3ba2f238b90
+count merge_counting off=20,0,0 ok=1 size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count merge_bits off=20,0,0 ok=1 size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count subtract_counting size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count subtract_bits size=544 sum=335 min=-128 max=127 hash=ee7324942bac3538
+count cloned size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count cloned_then_insert size=671 sum=541 min=-128 max=127 hash=c5c29b2c85c000dc
+count source_afterwards size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count clone_refused size=1 sum=1 min=0 max=1 hash=41ce64b41fd20cc6
+clone bitmap target_before bytes=1048576 nonzero=200 hash=cb63cb9292fee283
+clone bitmap target_cloned bytes=1048576 nonzero=200 hash=e3d57fb4dcca7383
+clone bitmap source bytes=1048576 nonzero=200 hash=e3d57fb4dcca7383
+clone bitmap refused bytes=524288 nonzero=200 hash=30b77d573d418f83
+clone probmap target_before bytes=32768 nonzero=32768 hash=b9c750f14ffb3363
+clone probmap target_cloned bytes=32768 nonzero=32768 hash=7a120664495169f3
+clone probmap source bytes=32768 nonzero=32768 hash=7a120664495169f3
+clone probmap refused bytes=16384 nonzero=16384 hash=fff02ee99e965073
+clone distmap target_before bytes=131072 nonzero=94154 hash=1b94c9b7044a299a
+clone distmap target_cloned bytes=131072 nonzero=95083 hash=4a76cfa82cfbbf5c
+clone distmap source bytes=131072 nonzero=95083 hash=4a76cfa82cfbbf5c
+clone distmap refused bytes=65536 nonzero=45164 hash=b0ab1cc285385de6

@@ -11,6 +11,8 @@ gvl_add_test(test_vulkan
     test_cuda_parity_height.cpp
     test_cuda_parity_sensor.cpp
     test_cuda_parity_distance.cpp
+    test_cuda_parity_counting.cpp
+    test_cuda_parity_rebuild.cpp
     test_bit_voxel_map.cpp
     test_clone_dilate_match.cpp
     test_bit_shift_window.cpp

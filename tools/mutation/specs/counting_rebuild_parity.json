@@ -1,0 +1,80 @@
+[
+ {
+  "name": "C1 remove_underpopulated: threshold exclusive",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/list_flags_count_ge.comp",
+  "old": "flags[i] = int(vox[i]) >= pc.threshold ? 1u : 0u;",
+  "new": "flags[i] = int(vox[i]) > pc.threshold ? 1u : 0u;"
+ },
+ {
+  "name": "C2 counting collision ignores the threshold",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "return count_common_entries(other, &threshold);",
+  "new": "return count_common_entries(other, nullptr);"
+ },
+ {
+  "name": "C3 subtract_from_counting_list keeps everything",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "void CountingVoxelList::subtract_from_counting_list(const BitVoxelList& other)\n\t{\n\t\tsubtract_entries_of(other);",
+  "new": "void CountingVoxelList::subtract_from_counting_list(const BitVoxelList& other)\n\t{\n\t\t(void)other;"
+ },
+ {
+  "name": "C4 merge of a counting list ignores the offset",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "uint32_t CountingVoxelList::merge(const CountingVoxelList& other, Offset3i offset)\n\t{\n\t\treturn merge_entries(other, offset, std::nullopt);",
+  "new": "uint32_t CountingVoxelList::merge(const CountingVoxelList& other, Offset3i offset)\n\t{\n\t\t(void)offset;\n\t\treturn merge_entries(other, Offset3i{}, std::nullopt);"
+ },
+ {
+  "name": "C5 probabilistic map clone does nothing",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/ProbVoxelMap.cpp",
+  "old": "if (&other == this)\n\t\t\treturn true;\n\t\tCommandBatch batch(*context_);\n\t\tbatch.copy(other.voxels_, voxels_, voxels_.size());",
+  "new": "if (&other != nullptr)\n\t\t\treturn true;\n\t\tCommandBatch batch(*context_);\n\t\tbatch.copy(other.voxels_, voxels_, voxels_.size());"
+ },
+ {
+  "name": "O1 coarse lookup stops one level too deep",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_collide.glsl",
+  "old": "while (level > pc.min_level && (node.status & OCT_PART) != 0u && node.child != 0ul)",
+  "new": "while (level + 1u > pc.min_level && level > 0u && (node.status & OCT_PART) != 0u && node.child != 0ul)"
+ },
+ {
+  "name": "O2 coarse lookup ignores the level",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_collide.glsl",
+  "old": "while (level > pc.min_level && (node.status & OCT_PART) != 0u && node.child != 0ul)",
+  "new": "while (level > 0u && (node.status & OCT_PART) != 0u && node.child != 0ul)"
+ },
+ {
+  "name": "O3 no mark on inner nodes",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_collide.glsl",
+  "old": "atomicOr(OctInnerBlock(block).w[OCT_INNER_WORDS * slot], OCT_COLLISION);",
+  "new": "atomicOr(OctInnerBlock(block).w[OCT_INNER_WORDS * slot], 0u);"
+ },
+ {
+  "name": "O4 tree collision ends one level early",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_collide_trees.glsl",
+  "old": "const bool end_here = pc.min_level >= pc.level;",
+  "new": "const bool end_here = pc.min_level + 1u >= pc.level;"
+ },
+ {
+  "name": "O5 tree collision: no mark on inner nodes",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_collide_trees.glsl",
+  "old": "atomicOr(OctInnerBlock(a_active ? a_address : b_address).w[0], OCT_COLLISION);",
+  "new": "atomicOr(OctInnerBlock(a_active ? a_address : b_address).w[0], 0u);"
+ },
+ {
+  "name": "R1 clear_collision_flags leaves the marks",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_clear_collision.comp",
+  "old": "words[i * pc.stride] &= ~pc.mask;",
+  "new": "words[i * pc.stride] &= ~(pc.mask & 0u);"
+ },
+ {
+  "name": "R2 rebuild drops the marks of inner nodes",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_compact_copy.glsl",
+  "old": "    oct_store_inner(to, s, node);",
+  "new": "    node.status &= ~OCT_COLLISION;\n    oct_store_inner(to, s, node);"
+ },
+ {
+  "name": "R3 rebuild copies only the first word of a leaf block",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_compact_copy.glsl",
+  "old": "for (uint w = 0u; w < OCT_LEAF_BLOCK_BYTES / 4u; ++w)",
+  "new": "for (uint w = 0u; w < 1u; ++w)"
+ }
+]

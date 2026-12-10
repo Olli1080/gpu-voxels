@@ -1,0 +1,434 @@
+octcoll det level=0 bitmap off=0,0,0 count=19 types=[]
+octree det level=0 bitmap 0,0,0 sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octcoll det level=0 bitmap_types off=0,0,0 count=19 types=[1,40,130]
+octcoll det level=0 probmap off=0,0,0 count=19 types=[]
+octree det level=0 probmap 0,0,0 sel=marked count=8 levels=2:8, hash=60c3c9ef316faef3
+octcoll det level=0 bitlist off=0,0,0 count=19 types=[]
+octree det level=0 bitlist 0,0,0 sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octcoll det level=0 bitlist_types off=0,0,0 count=19 types=[1,40,130]
+octcoll det level=0 bitmap off=2,-1,3 count=8 types=[]
+octree det level=0 bitmap 2,-1,3 sel=marked count=5 levels=0:1,2:4, hash=1e085af7589ada6c
+octcoll det level=0 bitmap_types off=2,-1,3 count=8 types=[1,130]
+octcoll det level=0 probmap off=2,-1,3 count=10 types=[]
+octree det level=0 probmap 2,-1,3 sel=marked count=1 levels=2:1, hash=f67d2ec206ad7e93
+octcoll det level=0 bitlist off=2,-1,3 count=8 types=[]
+octree det level=0 bitlist 2,-1,3 sel=marked count=5 levels=0:1,2:4, hash=1e085af7589ada6c
+octcoll det level=0 bitlist_types off=2,-1,3 count=8 types=[1,130]
+octcoll det level=0 morton off=0,0,0 count=19 types=[]
+octree det level=0 morton sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octcoll det level=0 tree off=0,0,0 count=65 types=[]
+octree det level=0 tree sel=marked count=2 levels=0:1,2:1, hash=2fd154085fe95b52
+octree det level=0 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=0 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=0 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=0 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=0 morton off=0,0,0 count=19 types=[]
+octcoll det level=1 bitmap off=0,0,0 count=26 types=[]
+octree det level=1 bitmap 0,0,0 sel=marked count=13 levels=1:7,2:6, hash=c45219b3d975dba9
+octcoll det level=1 bitmap_types off=0,0,0 count=26 types=[1,40,130]
+octcoll det level=1 probmap off=0,0,0 count=32 types=[]
+octree det level=1 probmap 0,0,0 sel=marked count=19 levels=1:11,2:8, hash=41c64800b640e2b3
+octcoll det level=1 bitlist off=0,0,0 count=26 types=[]
+octree det level=1 bitlist 0,0,0 sel=marked count=13 levels=1:7,2:6, hash=c45219b3d975dba9
+octcoll det level=1 bitlist_types off=0,0,0 count=26 types=[1,40,130]
+octcoll det level=1 bitmap off=2,-1,3 count=15 types=[]
+octree det level=1 bitmap 2,-1,3 sel=marked count=12 levels=1:8,2:4, hash=2f47d6de18eb1369
+octcoll det level=1 bitmap_types off=2,-1,3 count=15 types=[1,130]
+octcoll det level=1 probmap off=2,-1,3 count=11 types=[]
+octree det level=1 probmap 2,-1,3 sel=marked count=2 levels=1:1,2:1, hash=9c16315d0766b513
+octcoll det level=1 bitlist off=2,-1,3 count=15 types=[]
+octree det level=1 bitlist 2,-1,3 sel=marked count=12 levels=1:8,2:4, hash=2f47d6de18eb1369
+octcoll det level=1 bitlist_types off=2,-1,3 count=15 types=[1,130]
+octcoll det level=1 morton off=0,0,0 count=26 types=[]
+octree det level=1 morton sel=marked count=13 levels=1:7,2:6, hash=c45219b3d975dba9
+octcoll det level=1 tree off=0,0,0 count=120 types=[]
+octree det level=1 tree sel=marked count=8 levels=1:7,2:1, hash=ae128ac58ad52b5f
+octree det level=1 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=1 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=1 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=1 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=1 morton off=0,0,0 count=19 types=[]
+octcoll det level=2 bitmap off=0,0,0 count=94 types=[]
+octree det level=2 bitmap 0,0,0 sel=marked count=61 levels=2:61, hash=a4f3a08e85586af7
+octcoll det level=2 bitmap_types off=0,0,0 count=94 types=[1,40,130]
+octcoll det level=2 probmap off=0,0,0 count=69 types=[]
+octree det level=2 probmap 0,0,0 sel=marked count=47 levels=2:47, hash=aef283fe3ae517f3
+octcoll det level=2 bitlist off=0,0,0 count=94 types=[]
+octree det level=2 bitlist 0,0,0 sel=marked count=61 levels=2:61, hash=a4f3a08e85586af7
+octcoll det level=2 bitlist_types off=0,0,0 count=94 types=[1,40,130]
+octcoll det level=2 bitmap off=2,-1,3 count=75 types=[]
+octree det level=2 bitmap 2,-1,3 sel=marked count=61 levels=2:61, hash=19c8325a8226b393
+octcoll det level=2 bitmap_types off=2,-1,3 count=75 types=[1,130]
+octcoll det level=2 probmap off=2,-1,3 count=30 types=[]
+octree det level=2 probmap 2,-1,3 sel=marked count=21 levels=2:21, hash=bcb56d9ea71abb2f
+octcoll det level=2 bitlist off=2,-1,3 count=75 types=[]
+octree det level=2 bitlist 2,-1,3 sel=marked count=61 levels=2:61, hash=19c8325a8226b393
+octcoll det level=2 bitlist_types off=2,-1,3 count=75 types=[1,130]
+octcoll det level=2 morton off=0,0,0 count=94 types=[]
+octree det level=2 morton sel=marked count=61 levels=2:61, hash=a4f3a08e85586af7
+octcoll det level=2 tree off=0,0,0 count=1856 types=[]
+octree det level=2 tree sel=marked count=29 levels=2:29, hash=28c22195e781a317
+octree det level=2 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=2 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=2 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=2 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=2 morton off=0,0,0 count=19 types=[]
+octcoll det level=3 bitmap off=0,0,0 count=407 types=[]
+octree det level=3 bitmap 0,0,0 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll det level=3 bitmap_types off=0,0,0 count=407 types=[1,40,130]
+octcoll det level=3 probmap off=0,0,0 count=196 types=[]
+octree det level=3 probmap 0,0,0 sel=marked count=53 levels=3:53, hash=91f810e86d73e253
+octcoll det level=3 bitlist off=0,0,0 count=407 types=[]
+octree det level=3 bitlist 0,0,0 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll det level=3 bitlist_types off=0,0,0 count=407 types=[1,40,130]
+octcoll det level=3 bitmap off=2,-1,3 count=349 types=[]
+octree det level=3 bitmap 2,-1,3 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll det level=3 bitmap_types off=2,-1,3 count=349 types=[1,40,130]
+octcoll det level=3 probmap off=2,-1,3 count=155 types=[]
+octree det level=3 probmap 2,-1,3 sel=marked count=48 levels=3:48, hash=8a52c356b184d37b
+octcoll det level=3 bitlist off=2,-1,3 count=349 types=[]
+octree det level=3 bitlist 2,-1,3 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll det level=3 bitlist_types off=2,-1,3 count=349 types=[1,40,130]
+octcoll det level=3 morton off=0,0,0 count=407 types=[]
+octree det level=3 morton sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll det level=3 tree off=0,0,0 count=24576 types=[]
+octree det level=3 tree sel=marked count=48 levels=3:48, hash=d14acfc50ff3d0db
+octree det level=3 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=3 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=3 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=3 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=3 morton off=0,0,0 count=19 types=[]
+octcoll det level=5 bitmap off=0,0,0 count=463 types=[]
+octree det level=5 bitmap 0,0,0 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 bitmap_types off=0,0,0 count=463 types=[1,40,130]
+octcoll det level=5 probmap off=0,0,0 count=216 types=[]
+octree det level=5 probmap 0,0,0 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 bitlist off=0,0,0 count=463 types=[]
+octree det level=5 bitlist 0,0,0 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 bitlist_types off=0,0,0 count=463 types=[1,40,130]
+octcoll det level=5 bitmap off=2,-1,3 count=394 types=[]
+octree det level=5 bitmap 2,-1,3 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 bitmap_types off=2,-1,3 count=394 types=[1,40,130]
+octcoll det level=5 probmap off=2,-1,3 count=179 types=[]
+octree det level=5 probmap 2,-1,3 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 bitlist off=2,-1,3 count=394 types=[]
+octree det level=5 bitlist 2,-1,3 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 bitlist_types off=2,-1,3 count=394 types=[1,40,130]
+octcoll det level=5 morton off=0,0,0 count=463 types=[]
+octree det level=5 morton sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll det level=5 tree off=0,0,0 count=32768 types=[]
+octree det level=5 tree sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octree det level=5 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=5 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=5 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=5 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=5 morton off=0,0,0 count=19 types=[]
+octcoll det level=9 bitmap off=0,0,0 count=463 types=[]
+octree det level=9 bitmap 0,0,0 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 bitmap_types off=0,0,0 count=463 types=[1,40,130]
+octcoll det level=9 probmap off=0,0,0 count=216 types=[]
+octree det level=9 probmap 0,0,0 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 bitlist off=0,0,0 count=463 types=[]
+octree det level=9 bitlist 0,0,0 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 bitlist_types off=0,0,0 count=463 types=[1,40,130]
+octcoll det level=9 bitmap off=2,-1,3 count=453 types=[]
+octree det level=9 bitmap 2,-1,3 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 bitmap_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll det level=9 probmap off=2,-1,3 count=211 types=[]
+octree det level=9 probmap 2,-1,3 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 bitlist off=2,-1,3 count=453 types=[]
+octree det level=9 bitlist 2,-1,3 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 bitlist_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll det level=9 morton off=0,0,0 count=463 types=[]
+octree det level=9 morton sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll det level=9 tree off=0,0,0 count=134217728 types=[]
+octree det level=9 tree sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octree det level=9 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=9 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=9 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=9 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=9 morton off=0,0,0 count=19 types=[]
+octcoll det level=13 bitmap off=0,0,0 count=463 types=[]
+octree det level=13 bitmap 0,0,0 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 bitmap_types off=0,0,0 count=463 types=[1,40,130]
+octcoll det level=13 probmap off=0,0,0 count=216 types=[]
+octree det level=13 probmap 0,0,0 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 bitlist off=0,0,0 count=463 types=[]
+octree det level=13 bitlist 0,0,0 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 bitlist_types off=0,0,0 count=463 types=[1,40,130]
+octcoll det level=13 bitmap off=2,-1,3 count=453 types=[]
+octree det level=13 bitmap 2,-1,3 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 bitmap_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll det level=13 probmap off=2,-1,3 count=211 types=[]
+octree det level=13 probmap 2,-1,3 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 bitlist off=2,-1,3 count=453 types=[]
+octree det level=13 bitlist 2,-1,3 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 bitlist_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll det level=13 morton off=0,0,0 count=463 types=[]
+octree det level=13 morton sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll det level=13 tree off=0,0,0 count=549755813888 types=[]
+octree det level=13 tree sel=marked count=1 levels=13:1, hash=86d551673e345133
+octree det level=13 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll det api level=13 bitmap off=0,0,0 count=19 types=[]
+octcoll det api level=13 probmap off=0,0,0 count=19 types=[]
+octcoll det api level=13 bitlist off=0,0,0 count=19 types=[]
+octcoll det api level=13 morton off=0,0,0 count=19 types=[]
+octcoll prob level=0 bitmap off=0,0,0 count=19 types=[]
+octree prob level=0 bitmap 0,0,0 sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octcoll prob level=0 bitmap_types off=0,0,0 count=19 types=[1,40,130]
+octcoll prob level=0 probmap off=0,0,0 count=19 types=[]
+octree prob level=0 probmap 0,0,0 sel=marked count=8 levels=2:8, hash=60c3c9ef316faef3
+octcoll prob level=0 bitlist off=0,0,0 count=19 types=[]
+octree prob level=0 bitlist 0,0,0 sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octcoll prob level=0 bitlist_types off=0,0,0 count=19 types=[1,40,130]
+octcoll prob level=0 bitmap off=2,-1,3 count=8 types=[]
+octree prob level=0 bitmap 2,-1,3 sel=marked count=5 levels=0:1,2:4, hash=1e085af7589ada6c
+octcoll prob level=0 bitmap_types off=2,-1,3 count=8 types=[1,130]
+octcoll prob level=0 probmap off=2,-1,3 count=10 types=[]
+octree prob level=0 probmap 2,-1,3 sel=marked count=1 levels=2:1, hash=f67d2ec206ad7e93
+octcoll prob level=0 bitlist off=2,-1,3 count=8 types=[]
+octree prob level=0 bitlist 2,-1,3 sel=marked count=5 levels=0:1,2:4, hash=1e085af7589ada6c
+octcoll prob level=0 bitlist_types off=2,-1,3 count=8 types=[1,130]
+octcoll prob level=0 morton off=0,0,0 count=19 types=[]
+octree prob level=0 morton sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octcoll prob level=0 tree off=0,0,0 count=65 types=[]
+octree prob level=0 tree sel=marked count=2 levels=0:1,2:1, hash=2fd154085fe95b52
+octree prob level=0 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=0 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=0 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=0 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=0 morton off=0,0,0 count=19 types=[]
+octcoll prob level=1 bitmap off=0,0,0 count=26 types=[]
+octree prob level=1 bitmap 0,0,0 sel=marked count=13 levels=1:7,2:6, hash=c45219b3d975dba9
+octcoll prob level=1 bitmap_types off=0,0,0 count=26 types=[1,40,130]
+octcoll prob level=1 probmap off=0,0,0 count=32 types=[]
+octree prob level=1 probmap 0,0,0 sel=marked count=19 levels=1:11,2:8, hash=41c64800b640e2b3
+octcoll prob level=1 bitlist off=0,0,0 count=26 types=[]
+octree prob level=1 bitlist 0,0,0 sel=marked count=13 levels=1:7,2:6, hash=c45219b3d975dba9
+octcoll prob level=1 bitlist_types off=0,0,0 count=26 types=[1,40,130]
+octcoll prob level=1 bitmap off=2,-1,3 count=15 types=[]
+octree prob level=1 bitmap 2,-1,3 sel=marked count=12 levels=1:8,2:4, hash=2f47d6de18eb1369
+octcoll prob level=1 bitmap_types off=2,-1,3 count=15 types=[1,130]
+octcoll prob level=1 probmap off=2,-1,3 count=11 types=[]
+octree prob level=1 probmap 2,-1,3 sel=marked count=2 levels=1:1,2:1, hash=9c16315d0766b513
+octcoll prob level=1 bitlist off=2,-1,3 count=15 types=[]
+octree prob level=1 bitlist 2,-1,3 sel=marked count=12 levels=1:8,2:4, hash=2f47d6de18eb1369
+octcoll prob level=1 bitlist_types off=2,-1,3 count=15 types=[1,130]
+octcoll prob level=1 morton off=0,0,0 count=26 types=[]
+octree prob level=1 morton sel=marked count=13 levels=1:7,2:6, hash=c45219b3d975dba9
+octcoll prob level=1 tree off=0,0,0 count=120 types=[]
+octree prob level=1 tree sel=marked count=8 levels=1:7,2:1, hash=ae128ac58ad52b5f
+octree prob level=1 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=1 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=1 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=1 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=1 morton off=0,0,0 count=19 types=[]
+octcoll prob level=2 bitmap off=0,0,0 count=94 types=[]
+octree prob level=2 bitmap 0,0,0 sel=marked count=61 levels=2:61, hash=a4f3a08e85586af7
+octcoll prob level=2 bitmap_types off=0,0,0 count=94 types=[1,40,130]
+octcoll prob level=2 probmap off=0,0,0 count=69 types=[]
+octree prob level=2 probmap 0,0,0 sel=marked count=47 levels=2:47, hash=aef283fe3ae517f3
+octcoll prob level=2 bitlist off=0,0,0 count=94 types=[]
+octree prob level=2 bitlist 0,0,0 sel=marked count=61 levels=2:61, hash=a4f3a08e85586af7
+octcoll prob level=2 bitlist_types off=0,0,0 count=94 types=[1,40,130]
+octcoll prob level=2 bitmap off=2,-1,3 count=75 types=[]
+octree prob level=2 bitmap 2,-1,3 sel=marked count=61 levels=2:61, hash=19c8325a8226b393
+octcoll prob level=2 bitmap_types off=2,-1,3 count=75 types=[1,130]
+octcoll prob level=2 probmap off=2,-1,3 count=30 types=[]
+octree prob level=2 probmap 2,-1,3 sel=marked count=21 levels=2:21, hash=bcb56d9ea71abb2f
+octcoll prob level=2 bitlist off=2,-1,3 count=75 types=[]
+octree prob level=2 bitlist 2,-1,3 sel=marked count=61 levels=2:61, hash=19c8325a8226b393
+octcoll prob level=2 bitlist_types off=2,-1,3 count=75 types=[1,130]
+octcoll prob level=2 morton off=0,0,0 count=94 types=[]
+octree prob level=2 morton sel=marked count=61 levels=2:61, hash=a4f3a08e85586af7
+octcoll prob level=2 tree off=0,0,0 count=1856 types=[]
+octree prob level=2 tree sel=marked count=29 levels=2:29, hash=28c22195e781a317
+octree prob level=2 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=2 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=2 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=2 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=2 morton off=0,0,0 count=19 types=[]
+octcoll prob level=3 bitmap off=0,0,0 count=407 types=[]
+octree prob level=3 bitmap 0,0,0 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll prob level=3 bitmap_types off=0,0,0 count=407 types=[1,40,130]
+octcoll prob level=3 probmap off=0,0,0 count=196 types=[]
+octree prob level=3 probmap 0,0,0 sel=marked count=53 levels=3:53, hash=91f810e86d73e253
+octcoll prob level=3 bitlist off=0,0,0 count=407 types=[]
+octree prob level=3 bitlist 0,0,0 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll prob level=3 bitlist_types off=0,0,0 count=407 types=[1,40,130]
+octcoll prob level=3 bitmap off=2,-1,3 count=349 types=[]
+octree prob level=3 bitmap 2,-1,3 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll prob level=3 bitmap_types off=2,-1,3 count=349 types=[1,40,130]
+octcoll prob level=3 probmap off=2,-1,3 count=155 types=[]
+octree prob level=3 probmap 2,-1,3 sel=marked count=48 levels=3:48, hash=8a52c356b184d37b
+octcoll prob level=3 bitlist off=2,-1,3 count=349 types=[]
+octree prob level=3 bitlist 2,-1,3 sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll prob level=3 bitlist_types off=2,-1,3 count=349 types=[1,40,130]
+octcoll prob level=3 morton off=0,0,0 count=407 types=[]
+octree prob level=3 morton sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octcoll prob level=3 tree off=0,0,0 count=24576 types=[]
+octree prob level=3 tree sel=marked count=48 levels=3:48, hash=d14acfc50ff3d0db
+octree prob level=3 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=3 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=3 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=3 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=3 morton off=0,0,0 count=19 types=[]
+octcoll prob level=5 bitmap off=0,0,0 count=463 types=[]
+octree prob level=5 bitmap 0,0,0 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 bitmap_types off=0,0,0 count=463 types=[1,40,130]
+octcoll prob level=5 probmap off=0,0,0 count=216 types=[]
+octree prob level=5 probmap 0,0,0 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 bitlist off=0,0,0 count=463 types=[]
+octree prob level=5 bitlist 0,0,0 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 bitlist_types off=0,0,0 count=463 types=[1,40,130]
+octcoll prob level=5 bitmap off=2,-1,3 count=394 types=[]
+octree prob level=5 bitmap 2,-1,3 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 bitmap_types off=2,-1,3 count=394 types=[1,40,130]
+octcoll prob level=5 probmap off=2,-1,3 count=179 types=[]
+octree prob level=5 probmap 2,-1,3 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 bitlist off=2,-1,3 count=394 types=[]
+octree prob level=5 bitlist 2,-1,3 sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 bitlist_types off=2,-1,3 count=394 types=[1,40,130]
+octcoll prob level=5 morton off=0,0,0 count=463 types=[]
+octree prob level=5 morton sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octcoll prob level=5 tree off=0,0,0 count=32768 types=[]
+octree prob level=5 tree sel=marked count=1 levels=5:1, hash=30a9c7ab4d59c353
+octree prob level=5 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=5 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=5 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=5 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=5 morton off=0,0,0 count=19 types=[]
+octcoll prob level=9 bitmap off=0,0,0 count=463 types=[]
+octree prob level=9 bitmap 0,0,0 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 bitmap_types off=0,0,0 count=463 types=[1,40,130]
+octcoll prob level=9 probmap off=0,0,0 count=216 types=[]
+octree prob level=9 probmap 0,0,0 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 bitlist off=0,0,0 count=463 types=[]
+octree prob level=9 bitlist 0,0,0 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 bitlist_types off=0,0,0 count=463 types=[1,40,130]
+octcoll prob level=9 bitmap off=2,-1,3 count=453 types=[]
+octree prob level=9 bitmap 2,-1,3 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 bitmap_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll prob level=9 probmap off=2,-1,3 count=211 types=[]
+octree prob level=9 probmap 2,-1,3 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 bitlist off=2,-1,3 count=453 types=[]
+octree prob level=9 bitlist 2,-1,3 sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 bitlist_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll prob level=9 morton off=0,0,0 count=463 types=[]
+octree prob level=9 morton sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octcoll prob level=9 tree off=0,0,0 count=134217728 types=[]
+octree prob level=9 tree sel=marked count=1 levels=9:1, hash=3bfc35f41b290f33
+octree prob level=9 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=9 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=9 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=9 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=9 morton off=0,0,0 count=19 types=[]
+octcoll prob level=13 bitmap off=0,0,0 count=463 types=[]
+octree prob level=13 bitmap 0,0,0 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 bitmap_types off=0,0,0 count=463 types=[1,40,130]
+octcoll prob level=13 probmap off=0,0,0 count=216 types=[]
+octree prob level=13 probmap 0,0,0 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 bitlist off=0,0,0 count=463 types=[]
+octree prob level=13 bitlist 0,0,0 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 bitlist_types off=0,0,0 count=463 types=[1,40,130]
+octcoll prob level=13 bitmap off=2,-1,3 count=453 types=[]
+octree prob level=13 bitmap 2,-1,3 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 bitmap_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll prob level=13 probmap off=2,-1,3 count=211 types=[]
+octree prob level=13 probmap 2,-1,3 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 bitlist off=2,-1,3 count=453 types=[]
+octree prob level=13 bitlist 2,-1,3 sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 bitlist_types off=2,-1,3 count=453 types=[1,40,130]
+octcoll prob level=13 morton off=0,0,0 count=463 types=[]
+octree prob level=13 morton sel=marked count=1 levels=13:1, hash=86d551673e345133
+octcoll prob level=13 tree off=0,0,0 count=549755813888 types=[]
+octree prob level=13 tree sel=marked count=1 levels=13:1, hash=86d551673e345133
+octree prob level=13 tree_other sel=marked count=0 levels= hash=14650fb0739d0383
+octcoll prob api level=13 bitmap off=0,0,0 count=19 types=[]
+octcoll prob api level=13 probmap off=0,0,0 count=19 types=[]
+octcoll prob api level=13 bitlist off=0,0,0 count=19 types=[]
+octcoll prob api level=13 morton off=0,0,0 count=19 types=[]
+octfind rebuild_det inserts before levels=0:1616,1:9200,2:19392,3:2560,5:77824, level=261c8da47e15c933 base=806ec18ac5b86bc5 status=2991585d80474ac5 occ=4f4ed6638b614383 st=66:100675,68:1,82:9200,132:204,196:512, values=0:110592,
+octree rebuild_det inserts before sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det inserts before sel=all count=5342 levels=0:2400,1:1804,2:809,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=f2c54379dee6bc39
+octree rebuild_det inserts before sel=occupied count=306 levels=0:305,3:1, hash=423c8b258fb87b5d
+octfind rebuild_det inserts after levels=0:1616,1:9200,2:19392,3:2560,5:77824, level=261c8da47e15c933 base=806ec18ac5b86bc5 status=2991585d80474ac5 occ=4f4ed6638b614383 st=66:100675,68:1,82:9200,132:204,196:512, values=0:110592,
+octree rebuild_det inserts after sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det inserts after sel=all count=5342 levels=0:2400,1:1804,2:809,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=f2c54379dee6bc39
+octree rebuild_det inserts after sel=occupied count=306 levels=0:305,3:1, hash=423c8b258fb87b5d
+octfind rebuild_det inserts then_insert levels=0:2336,1:13408,2:40576,3:54272, level=2d1d8ee49944c323 base=19ab3bc076333445 status=90a18501d9ec4bc5 occ=4f4ed6638b614383 st=66:96377,68:1,82:13408,132:294,196:512, values=0:110592,
+octree rebuild_det inserts then_insert sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det inserts then_insert sel=all count=7050 levels=0:3120,1:2330,2:1140,3:231,4:76,5:56,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=107dbb59b800b333
+octree rebuild_det inserts then_insert sel=occupied count=396 levels=0:395,3:1, hash=62610b79dcc03638
+octfind rebuild_det marked level=0 before levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=76370acea1c5b8e5 status=3f6916427c3295a5 occ=4f4ed6638b614383 st=66:103921,68:128,82:6040,100:320,132:119,228:64, values=0:110592,
+octfind rebuild_det marked level=0 after levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=76370acea1c5b8e5 status=3f6916427c3295a5 occ=4f4ed6638b614383 st=66:103921,68:128,82:6040,100:320,132:119,228:64, values=0:110592,
+octree rebuild_det marked level=0 after sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octfind rebuild_det marked level=0 after_extraction levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=2fe7e1ef51b354e5 status=c123cdb0b91829a5 occ=4f4ed6638b614383 st=66:103921,68:448,82:6040,132:119,196:64, values=0:110592,
+octcoll rebuild_det marked level=0 collide_again off=0,0,0 count=19 types=[]
+octree rebuild_det marked level=0 collide_again sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octree rebuild_det marked level=0 extracted_twice sel=marked count=0 levels= hash=14650fb0739d0383
+octfind rebuild_det marked level=3 before levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=2fe7e1ef51b354e5 status=c123cdb0b91829a5 occ=4f4ed6638b614383 st=66:103921,68:448,82:6040,132:119,196:64, values=0:110592,
+octfind rebuild_det marked level=3 after levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=2fe7e1ef51b354e5 status=c123cdb0b91829a5 occ=4f4ed6638b614383 st=66:103921,68:448,82:6040,132:119,196:64, values=0:110592,
+octree rebuild_det marked level=3 after sel=marked count=0 levels= hash=14650fb0739d0383
+octfind rebuild_det marked level=3 after_extraction levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=2fe7e1ef51b354e5 status=c123cdb0b91829a5 occ=4f4ed6638b614383 st=66:103921,68:448,82:6040,132:119,196:64, values=0:110592,
+octcoll rebuild_det marked level=3 collide_again off=0,0,0 count=407 types=[]
+octree rebuild_det marked level=3 collide_again sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octree rebuild_det marked level=3 extracted_twice sel=marked count=0 levels= hash=14650fb0739d0383
+octfind rebuild_det few_rays before levels=0:320,1:960,2:4352,3:14848,4:45056,5:45056, level=7ffb89ca13969143 base=5afb57dbc6e344c7 status=045cefdcc88ea987 occ=4f4ed6638b614383 st=129:78,132:5,194:109549,210:960, values=0:110592,
+octree rebuild_det few_rays before sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det few_rays before sel=all count=617 levels=0:320,1:120,2:68,3:29,4:19,5:5,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=ba824db53830c299
+octree rebuild_det few_rays before sel=occupied count=5 levels=0:5, hash=7c58ee89e6987cdf
+octfind rebuild_det few_rays after levels=0:320,1:960,2:4352,3:14848,4:45056,5:45056, level=7ffb89ca13969143 base=5afb57dbc6e344c7 status=045cefdcc88ea987 occ=4f4ed6638b614383 st=129:78,132:5,194:109549,210:960, values=0:110592,
+octree rebuild_det few_rays after sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det few_rays after sel=all count=617 levels=0:320,1:120,2:68,3:29,4:19,5:5,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=ba824db53830c299
+octree rebuild_det few_rays after sel=occupied count=5 levels=0:5, hash=7c58ee89e6987cdf
+octfind rebuild_det cloud before levels=0:8688,1:11728,2:27712,3:58368,5:4096, level=a7cdd4e0b72cd993 base=4d12fb774a608020 status=0ca6e3b529c07ae0 occ=4f4ed6638b614383 st=129:2685,132:200,145:224,194:95979,210:11504, values=0:110592,
+octree rebuild_det cloud before sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det cloud before sel=all count=10788 levels=0:8688,1:1466,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=9aab3e8d18e99cb1
+octree rebuild_det cloud before sel=occupied count=200 levels=0:200, hash=32f926cb64067178
+octfind rebuild_det cloud after levels=0:8688,1:11728,2:27712,3:58368,5:4096, level=a7cdd4e0b72cd993 base=4d12fb774a608020 status=0ca6e3b529c07ae0 occ=4f4ed6638b614383 st=129:2685,132:200,145:224,194:95979,210:11504, values=0:110592,
+octree rebuild_det cloud after sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det cloud after sel=all count=10788 levels=0:8688,1:1466,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=9aab3e8d18e99cb1
+octree rebuild_det cloud after sel=occupied count=200 levels=0:200, hash=32f926cb64067178
+octfind rebuild_det fine_then_coarse before levels=0:7968,1:11296,2:28864,3:58368,5:4096, level=175dcdb83b7a1223 base=90d58f0c4256ee5a status=0febe619bb59bdda occ=4f4ed6638b614383 st=129:2427,132:185,145:200,193:960,194:95340,196:384,210:11096, values=0:110592,
+octree rebuild_det fine_then_coarse before sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det fine_then_coarse before sel=all count=10032 levels=0:7968,1:1412,2:451,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=dcfe403d5d386339
+octree rebuild_det fine_then_coarse before sel=occupied count=191 levels=0:185,2:6, hash=adff2d4802a54d37
+octfind rebuild_det fine_then_coarse after levels=0:7968,1:11296,2:28864,3:58368,5:4096, level=175dcdb83b7a1223 base=90d58f0c4256ee5a status=0febe619bb59bdda occ=4f4ed6638b614383 st=129:2427,132:185,145:200,193:960,194:95340,196:384,210:11096, values=0:110592,
+octree rebuild_det fine_then_coarse after sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_det fine_then_coarse after sel=all count=10032 levels=0:7968,1:1412,2:451,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=dcfe403d5d386339
+octree rebuild_det fine_then_coarse after sel=occupied count=191 levels=0:185,2:6, hash=adff2d4802a54d37
+octfind rebuild_prob inserts before levels=0:1616,1:9200,2:19392,3:2560,5:77824, level=261c8da47e15c933 base=58e020512c643583 status=d29313238d7c3583 occ=b143e3590c4fce7c st=66:78336,130:23056,146:9200, values=-128:109875,127:717,
+octree rebuild_prob inserts before sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_prob inserts before sel=all count=5342 levels=0:2400,1:1804,2:809,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=f2c54379dee6bc39
+octree rebuild_prob inserts before sel=occupied count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob inserts after levels=0:1616,1:9200,2:19392,3:2560,5:77824, level=261c8da47e15c933 base=58e020512c643583 status=d29313238d7c3583 occ=b143e3590c4fce7c st=66:78336,130:23056,146:9200, values=-128:109875,127:717,
+octree rebuild_prob inserts after sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_prob inserts after sel=all count=5342 levels=0:2400,1:1804,2:809,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=f2c54379dee6bc39
+octree rebuild_prob inserts after sel=occupied count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob inserts then_insert levels=0:2336,1:13408,2:40576,3:54272, level=2d1d8ee49944c323 base=1e5e768720e22783 status=fc3cb8fee439ff83 occ=b751251f0391dd8c st=66:512,130:96672,146:13408, values=-128:109785,127:807,
+octree rebuild_prob inserts then_insert sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_prob inserts then_insert sel=all count=7050 levels=0:3120,1:2330,2:1140,3:231,4:76,5:56,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=107dbb59b800b333
+octree rebuild_prob inserts then_insert sel=occupied count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob marked level=0 before levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=f8e048859c5c3883 status=8f5377c382305883 occ=22b5cd12f694043c st=66:80832,98:384,130:23336,146:6040, values=-128:109961,127:631,
+octfind rebuild_prob marked level=0 after levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=f8e048859c5c3883 status=8f5377c382305883 occ=22b5cd12f694043c st=66:80832,98:384,130:23336,146:6040, values=-128:109961,127:631,
+octree rebuild_prob marked level=0 after sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octfind rebuild_prob marked level=0 after_extraction levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=84920de395ef1883 status=1b053d217bc33883 occ=22b5cd12f694043c st=66:81216,130:23336,146:6040, values=-128:109961,127:631,
+octcoll rebuild_prob marked level=0 collide_again off=0,0,0 count=19 types=[]
+octree rebuild_prob marked level=0 collide_again sel=marked count=6 levels=2:6, hash=48b0538eba305b97
+octree rebuild_prob marked level=0 extracted_twice sel=marked count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob marked level=3 before levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=84920de395ef1883 status=1b053d217bc33883 occ=22b5cd12f694043c st=66:81216,130:23336,146:6040, values=-128:109961,127:631,
+octfind rebuild_prob marked level=3 after levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=84920de395ef1883 status=1b053d217bc33883 occ=22b5cd12f694043c st=66:81216,130:23336,146:6040, values=-128:109961,127:631,
+octree rebuild_prob marked level=3 after sel=marked count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob marked level=3 after_extraction levels=0:936,1:6040,2:21696,3:4096,5:77824, level=ede2a2313360df3b base=84920de395ef1883 status=1b053d217bc33883 occ=22b5cd12f694043c st=66:81216,130:23336,146:6040, values=-128:109961,127:631,
+octcoll rebuild_prob marked level=3 collide_again off=0,0,0 count=407 types=[]
+octree rebuild_prob marked level=3 collide_again sel=marked count=56 levels=3:56, hash=37b386939c4fabbb
+octree rebuild_prob marked level=3 extracted_twice sel=marked count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob one_ray before levels=0:80,1:240,2:1216,3:6656,4:24576,5:77824, level=292818f0ef9019f3 base=ef4179adf9510d83 status=601c367ce7075183 occ=dcd29fbeedcfc3e9 st=130:110352,146:240, values=-128:110573,-10:18,90:1,
+octree rebuild_prob one_ray before sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_prob one_ray before sel=all count=211 levels=0:80,1:30,2:19,3:13,4:6,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=c62e4e5ef3e1ea85
+octree rebuild_prob one_ray before sel=occupied count=0 levels= hash=14650fb0739d0383
+octfind rebuild_prob one_ray after levels=0:80,1:240,2:1216,3:6656,4:24576,5:77824, level=292818f0ef9019f3 base=ef4179adf9510d83 status=601c367ce7075183 occ=dcd29fbeedcfc3e9 st=130:110352,146:240, values=-128:110573,-10:18,90:1,
+octree rebuild_prob one_ray after sel=marked count=0 levels= hash=14650fb0739d0383
+octree rebuild_prob one_ray after sel=all count=211 levels=0:80,1:30,2:19,3:13,4:6,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=c62e4e5ef3e1ea85
+octree rebuild_prob one_ray after sel=occupied count=0 levels= hash=14650fb0739d0383

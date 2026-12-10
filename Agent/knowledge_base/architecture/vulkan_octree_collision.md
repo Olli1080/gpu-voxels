@@ -2,6 +2,7 @@
 
 Status: **Tested, not Parity** (no CUDA toolkit here; the semantics come from reading the CUDA kernels). Extends `Octree` ([vulkan_octree_build.md](vulkan_octree_build.md)): collisions with bit maps, probabilistic maps, bit lists and Morton ids, tree against tree, collision flags. **Two implementations of every traversal (decision Q23, "keep both"):** plain GPU kernels (one lookup per probe, one level-synchronous wavefront for tree-vs-tree and extract; the default) and a port of the CUDA persistent-block load balancer (selectable with `use_load_balancer` for tree-vs-tree and extract, see [Load balancer](#load-balancer-second-implementation)). Both give identical results and are tested against the same reference.
 **Update 2026-12-10, parity:** for the deterministic tree at full resolution, the collision counts and type bits with a bit map, a probabilistic map, a bit list, a Morton list (offsets for maps and lists) and a second tree equal CUDA (GTX 1060): [analysis](../../Analysis/2026-12-10_cuda_parity_octree_height.md). Probabilistic tree, `min_level` > 0 and probes that leave the grid stay "not Parity".
+**Update 2026-12-10, coarse levels and rebuild:** counts, type bits and marked nodes of both tree kinds equal CUDA on the levels 0, 1, 2, 3, 5, 9, 13 ([analysis](../../Analysis/2026-12-10_cuda_parity_counting_rebuild.md)); of the sentence above only the probes that leave the grid remain.
 
 ## API (`Octree.h`)
 | Call | CUDA counterpart | Result |
@@ -28,6 +29,8 @@ Options of the probe queries: `min_level`, `offset_{x,y,z}`, `set_collision_flag
 4. **Roots without children:** CUDA starts tree-vs-tree with `root.getChildPtr()` of both trees (null for an empty tree: crash, [K33](../known_issues.md)). Here a root without children is a uniform node that stands for its children; a forged occupied uniform root against another tree counts the other tree's voxels; two uniform occupied roots count 8^14 voxels and mark the first root.
 5. `min_level` >= 14 behaves like 13 (the traversal starts at the level of the root's children).
 6. The unfinished/unused CUDA variants are not ported: `kernel_intersect` for host vectors (`voxelFlags` "not implemented"), `intersect_shared`, `*_wo_stack`, `*_smallStack`.
+7. **Extraction keeps the marks.** CUDA `extractCubes` removes the COLLISION bit of every node it visits; `extract()` here changes nothing, `clear_collision_flags()` removes the marks.
+8. **Rebuild keeps all marks.** CUDA builds the subdivided nodes anew, so their marks are lost (marks of leaves and uniform nodes survive on both sides).
 
 ## Load balancer (second implementation)
 Port of `load_balancer/AbstractLoadBalancer` + `kernel_config/LoadBalance.cuh`, `Intersect.cuh`, `Extract.cuh` (shaders `octree_lb*.glsl`, driver `Octree::Impl::run_balanced`). `OctreeTreeCollisionOptions::use_load_balancer` and `OctreeExtractOptions::use_load_balancer` select it; `set_balancer_config` / `balancer_stats` configure and observe it.
