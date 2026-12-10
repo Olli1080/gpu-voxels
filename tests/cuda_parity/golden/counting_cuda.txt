@@ -25,11 +25,18 @@ count merge_counting off=-3,2,5 ok=1 size=726 sum=375 min=-128 max=44 hash=b4724
 count merge_bits off=-3,2,5 ok=1 size=747 sum=540 min=-128 max=127 hash=9795a3ba2f238b90
 count merge_counting off=20,0,0 ok=1 size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
 count merge_bits off=20,0,0 ok=1 size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
-count subtract_counting size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count subtract_counting size=576 sum=424 min=-128 max=127 hash=e805ea32014523a1
+count subtract_counting_offset size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count subtract_counting_empty size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count subtract_counting_same size=0 sum=0 min=0 max=0 hash=14650fb0739d0383
 count subtract_bits size=544 sum=335 min=-128 max=127 hash=ee7324942bac3538
+count equals before=0
 count cloned size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count equals cloned=1
+count equals other_count=0 size=670
 count cloned_then_insert size=671 sum=541 min=-128 max=127 hash=c5c29b2c85c000dc
 count source_afterwards size=670 sum=540 min=-128 max=127 hash=20a6c2c1a9db7445
+count equals after_insert=0
 count clone_refused size=1 sum=1 min=0 max=1 hash=41ce64b41fd20cc6
 clone bitmap target_before bytes=1048576 nonzero=200 hash=cb63cb9292fee283
 clone bitmap target_cloned bytes=1048576 nonzero=200 hash=e3d57fb4dcca7383

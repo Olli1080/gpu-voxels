@@ -113,6 +113,15 @@ namespace
 			auto difference = filled();
 			difference->subtract(counting(count_other_points()).get(), Vector3i(0, 0, 0));
 			print("subtract_counting", *difference);
+			auto with_offset = filled();
+			with_offset->subtract(counting(count_other_points()).get(), Vector3i(1, 0, 0)); // offsets are rejected: nothing happens
+			print("subtract_counting_offset", *with_offset);
+			auto minus_nothing = filled();
+			minus_nothing->subtract(counting({}).get(), Vector3i(0, 0, 0));
+			print("subtract_counting_empty", *minus_nothing);
+			auto minus_itself = filled();
+			minus_itself->subtract(filled().get(), Vector3i(0, 0, 0));
+			print("subtract_counting_same", *minus_itself);
 			auto minus_bits = filled();
 			minus_bits->subtractFromCountingVoxelList(bit_list.get(), Vector3i(0, 0, 0));
 			print("subtract_bits", *minus_bits);
@@ -121,12 +130,20 @@ namespace
 		{
 			auto source = filled();
 			auto target = counting(count_bit_points());
-			// equals() does not compile for counting lists (CountingVoxel has no operator==), so only the entries are compared
+			std::printf("count equals before=%d\n", target->equals(*source) ? 1 : 0);
 			target->clone(*source);
 			print("cloned", *target);
+			std::printf("count equals cloned=%d\n", target->equals(*source) ? 1 : 0);
+			{
+				// the same voxels, one of them counted once more: only the counts differ
+				auto once_more = filled();
+				once_more->insertPointCloud(to_points({ count_centre(0, 15, 7) }), eBVM_OCCUPIED);
+				std::printf("count equals other_count=%d size=%u\n", once_more->equals(*source) ? 1 : 0, once_more->getDimensions().x());
+			}
 			target->insertPointCloud(to_points({ count_centre(1, 1, 1) }), eBVM_OCCUPIED);
 			print("cloned_then_insert", *target);
 			print("source_afterwards", *source);
+			std::printf("count equals after_insert=%d\n", target->equals(*source) ? 1 : 0);
 			CountingList other_dims(to_dims({ 16, 16, 4 }), 1.0f, MT_COUNTING_VOXELLIST);
 			other_dims.insertPointCloud(to_points({ count_centre(2, 2, 2) }), eBVM_OCCUPIED);
 			other_dims.clone(*source);

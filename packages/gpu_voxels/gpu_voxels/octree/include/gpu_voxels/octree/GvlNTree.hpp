@@ -210,7 +210,7 @@ namespace gpu_voxels {
 				return (std::numeric_limits<size_t>::max)();
 			}
 			std::scoped_lock lock(this->m_mutex, map->m_mutex);
-			return this->template intersect_sparse<true, false, false, BitVectorVoxel>(*map, nullptr, 0, offset, nullptr);
+			return this->template intersect_sparse<true, false, false, BitVectorVoxel>(*map, nullptr, resolution_level, offset, nullptr);
 		}
 
 		template<std::size_t branching_factor, std::size_t level_count, typename InnerNode, typename LeafNode>
@@ -223,7 +223,7 @@ namespace gpu_voxels {
 				return (std::numeric_limits<size_t>::max)();
 			}
 			std::scoped_lock lock(this->m_mutex, map->m_mutex);
-			return this->template intersect_sparse<true, false, false, ProbabilisticVoxel>(*map, nullptr, 0, offset, nullptr);
+			return this->template intersect_sparse<true, false, false, ProbabilisticVoxel>(*map, nullptr, resolution_level, offset, nullptr);
 		}
 
 		template<std::size_t branching_factor, std::size_t level_count, typename InnerNode, typename LeafNode>
@@ -236,7 +236,7 @@ namespace gpu_voxels {
 				return (std::numeric_limits<size_t>::max)();
 			}
 			std::scoped_lock lock(this->m_mutex, map->m_mutex);
-			return this->template intersect_sparse<true, false, false, BitVectorVoxel>(*map, nullptr, 0, offset, nullptr);
+			return this->template intersect_sparse<true, false, false, BitVectorVoxel>(*map, nullptr, resolution_level, offset, nullptr);
 		}
 
 		template<std::size_t branching_factor, std::size_t level_count, typename InnerNode, typename LeafNode>
@@ -291,7 +291,7 @@ namespace gpu_voxels {
 
 			std::scoped_lock lock(this->m_mutex, map->m_mutex);
 			// This previously used "intersect<BIT_VECTOR_LENGTH, true, false>" which itself utilized a more effective kernel.
-			return this->template intersect_morton<true, false, false, BitVectorVoxel>(*map);
+			return this->template intersect_morton<true, false, false, BitVectorVoxel>(*map, nullptr, resolution_level);
 		}
 
 		template<std::size_t branching_factor, std::size_t level_count, typename InnerNode, typename LeafNode>

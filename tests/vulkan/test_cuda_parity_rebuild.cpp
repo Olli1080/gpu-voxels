@@ -192,11 +192,11 @@ namespace
 		const auto marked = [&](const std::string& label, const Octree& tree) {
 			cubes.push_back(gvl_parity::octcubes_line(label + " sel=marked", cubes_of(tree, "marked", marked_level)));
 		};
-		std::array<uint64_t, 4> exact{}; // maps, lists and Morton list on level 0
 		for (const uint32_t level : gvl_parity::coarse_levels())
 		{
 			const std::string name = name_of_kind + " level=" + std::to_string(level) + " ";
 			marked_level = level;
+			std::array<uint64_t, 4> at_level{}; // bit map, probabilistic map, bit list and Morton list without offset
 			for (const auto& o : gvl_parity::coarse_offsets())
 			{
 				const std::string at = " " + std::to_string(o[0]) + "," + std::to_string(o[1]) + "," + std::to_string(o[2]);
@@ -206,8 +206,8 @@ namespace
 					colls.push_back(gvl_parity::octcoll_line(name + probe, o, result.collisions, types ? bits_of(result.voxel_flags) : std::vector<int>{}));
 					if (!types)
 						marked(name + probe + at, *tree);
-					if (level == 0 && !types && o[0] == 0)
-						exact[probe == "bitmap" ? 0 : probe == "probmap" ? 1 : 2] = result.collisions;
+					if (!types && o[0] == 0)
+						at_level[probe == "bitmap" ? 0 : probe == "probmap" ? 1 : 2] = result.collisions;
 				};
 				query("bitmap", *probes.bits, false);
 				query("bitmap_types", *probes.bits, true);
@@ -220,8 +220,7 @@ namespace
 				const uint64_t n = tree->collide_with_ids(probes.morton_ids, probes.morton_flags, options_for(level, { 0, 0, 0 }, false)).collisions;
 				colls.push_back(gvl_parity::octcoll_line(name + "morton", { 0, 0, 0 }, n, {}));
 				marked(name + "morton", *tree);
-				if (level == 0)
-					exact[3] = n;
+				at_level[3] = n;
 			}
 			{
 				auto tree = fresh(0), other = fresh(1);
@@ -231,11 +230,11 @@ namespace
 				marked(name + "tree", *tree);
 				marked(name + "tree_other", *other);
 			}
-			// CUDA's collideWithResolution does not pass the level on for maps and lists (K51): it answers like level 0
+			// CUDA's public call collideWithResolution must give the same counts (it ignored the level for maps and lists until K51 was fixed)
 			const std::string prefix = name_of_kind + " api level=" + std::to_string(level) + " ";
 			const std::array<const char*, 4> probe_names{ "bitmap", "probmap", "bitlist", "morton" };
 			for (std::size_t i = 0; i < probe_names.size(); ++i)
-				api.push_back(gvl_parity::octcoll_line(prefix + probe_names[i], { 0, 0, 0 }, exact[i], {}));
+				api.push_back(gvl_parity::octcoll_line(prefix + probe_names[i], { 0, 0, 0 }, at_level[i], {}));
 		}
 	}
 

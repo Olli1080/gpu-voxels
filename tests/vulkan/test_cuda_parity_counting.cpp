@@ -120,16 +120,16 @@ TEST_F(VulkanTest, CudaParityCountingList)
 	}
 
 	{
-		// CUDA's subtract of two counting lists logs "not supported" and removes nothing; Vulkan removes the shared voxels
 		CountingVoxelList difference = filled();
-		const CountingVoxelList other = counting(gvl_parity::count_other_points());
-		const auto before = difference.download_ids();
-		difference.subtract(other);
-		EXPECT_LT(difference.size(), before.size());
-		const std::vector<std::string> cuda_subtract = read_lines("count subtract_counting ");
-		ASSERT_EQ(cuda_subtract.size(), 1u);
-		EXPECT_EQ(cuda_subtract[0], gvl_parity::count_line("subtract_counting", entries(filled()))) << "CUDA no longer leaves the list unchanged";
-		mine.push_back(cuda_subtract[0]);
+		difference.subtract(counting(gvl_parity::count_other_points()));
+		print("subtract_counting", difference);
+		print("subtract_counting_offset", filled()); // CUDA rejects the offset and removes nothing; Vulkan has no such parameter
+		CountingVoxelList minus_nothing = filled();
+		minus_nothing.subtract(counting({}));
+		print("subtract_counting_empty", minus_nothing);
+		CountingVoxelList minus_itself = filled();
+		minus_itself.subtract(filled());
+		print("subtract_counting_same", minus_itself);
 
 		CountingVoxelList minus_bits = filled();
 		minus_bits.subtract_from_counting_list(bit_list);
@@ -139,14 +139,22 @@ TEST_F(VulkanTest, CudaParityCountingList)
 	{
 		const CountingVoxelList source = filled();
 		CountingVoxelList target = counting(gvl_parity::count_bit_points());
-		EXPECT_FALSE(target.equals(source));
+		const auto equals = [&](const std::string& label, bool value) { mine.push_back("count equals " + label + "=" + (value ? "1" : "0")); };
+		equals("before", target.equals(source));
 		EXPECT_TRUE(target.clone(source));
 		print("cloned", target);
-		EXPECT_TRUE(target.equals(source));
+		equals("cloned", target.equals(source));
+		{
+			// the same voxels, one of them counted once more: only the counts differ
+			CountingVoxelList once_more = filled();
+			once_more.insert_point_cloud(to_points({ gvl_parity::count_centre(0, 15, 7) }), eBVM_OCCUPIED);
+			equals("other_count", once_more.equals(source));
+			mine.back() += " size=" + std::to_string(once_more.size());
+		}
 		target.insert_point_cloud(to_points({ gvl_parity::count_centre(1, 1, 1) }), eBVM_OCCUPIED);
-		EXPECT_FALSE(target.equals(source));
 		print("cloned_then_insert", target);
 		print("source_afterwards", source);
+		equals("after_insert", target.equals(source));
 		CountingVoxelList other_dims(ctx(), { 16, 16, 4 }, 1.0f);
 		other_dims.insert_point_cloud(to_points({ gvl_parity::count_centre(2, 2, 2) }), eBVM_OCCUPIED);
 		EXPECT_FALSE(other_dims.clone(source));

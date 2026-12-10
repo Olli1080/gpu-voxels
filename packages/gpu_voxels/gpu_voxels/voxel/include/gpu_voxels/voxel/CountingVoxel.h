@@ -59,6 +59,12 @@ namespace gpu_voxels {
 		__host__ __device__
 		static CountingVoxel reduce(const CountingVoxel voxel, const CountingVoxel other_voxel);
 
+		__host__ __device__
+		bool operator==(const CountingVoxel& other) const
+		{
+			return m_count == other.m_count;
+		}
+
 		struct reduce_op
 		{
 			__host__ __device__

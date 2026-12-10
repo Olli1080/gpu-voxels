@@ -213,8 +213,19 @@ namespace gpu_voxels
 		size_t TemplateVoxelList<Voxel, VoxelIDType>::collideVoxellists(const TemplateVoxelList<CountingVoxel, VoxelIDType>* other,
 			const Vector3i& offset, thrust::device_vector<bool>& collision_stencil) const
 		{
-			LOGGING_ERROR_C(VoxellistLog, TemplateVoxelList, "colliding any VoxelList with a CountingVoxelList is no supported! Not performing collision check." << endl);
-			return 0;
+			// the voxels of "this" whose id is in "other" (subtract of one counting list from another); the counts play no role
+			if (offset != Vector3i::Zero())
+			{
+				LOGGING_ERROR_C(VoxellistLog, TemplateVoxelList, "Offset for VoxelList collision not supported! Not performing collision check." << endl);
+				return 0;
+			}
+			std::scoped_lock lock(this->m_mutex, other->m_mutex);
+			thrust::binary_search(thrust::device,
+				other->m_dev_id_list.begin(), other->m_dev_id_list.end(),
+				m_dev_id_list.begin(), m_dev_id_list.end(),
+				collision_stencil.begin());
+			HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
+			return thrust::count(collision_stencil.begin(), collision_stencil.end(), true);
 		}
 
 		struct logicalAND {
