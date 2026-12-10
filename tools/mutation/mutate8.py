@@ -3,7 +3,8 @@ import os, re, subprocess
 
 ROOT = os.environ.get('GVL_ROOT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 VK = os.path.join(ROOT, r'packages\gpu_voxels\gpu_voxels\vulkan')
-EXE = os.path.join(ROOT, r'build\verify-vk\tests\vulkan\Debug\test_vulkan.exe')
+BUILD = os.environ.get('GVL_BUILD') or os.path.join(ROOT, 'build', 'verify-vk')
+EXE = os.path.join(BUILD, r'tests\vulkan\Debug\test_vulkan.exe')
 env = dict(os.environ, VULKAN_SDK=os.environ.get('VULKAN_SDK', r'C:\VulkanSDK\1.4.363.0'))
 FILTER = os.environ.get('MUT_FILTER', '--gtest_filter=*Distance*:-*Performance:*LargeMap*')
 
@@ -48,8 +49,8 @@ mutations = [
     ('PU3 update: right distance', S('pba_p1_update.comp'), 'const int d = abs(right.z - (tz_bottom + i));', 'const int d = abs(right.z - tz_bottom);'),
     ('B1 backpointers: tail pointer loses its link', S('pba_p2_backpointers.comp'), 'pba_store(ivec3(PBA_U, last_y, PBA_U));', 'pba_store(ivec3(PBA_U, PBA_U, PBA_U));'),
     ('B2 backpointers: last y', S('pba_p2_backpointers.comp'), 'last_y = ty;', 'last_y = ty + 1;'),
-    ('B3 backpointers: envelope test', S('pba_p2_backpointers.comp'), 'if (intersection1 < intersection2)', 'if (intersection1 > intersection2)'),
-    ('B4 intersection formula', S('pba_common.glsl'), '- float(z0))) / ny;', '- float(z0))) / (2.0 * ny);'),
+    ('B3 backpointers: envelope test', S('pba_p2_backpointers.comp'), 'if (pba_fraction_less(intersection1, intersection2))', 'if (pba_fraction_less(intersection2, intersection1))'),
+    ('B4 intersection formula', S('pba_common.glsl'), '2 * z0), 2 * ny);', '2 * z0), 4 * ny);'),
     ('FW1 forward: top voxel obstacle', S('pba_p2_forward.comp'), 'next_y = ty_top;', 'next_y = ty_top - 1;'),
     ('FW2 forward: head pointer sign', S('pba_p2_forward.comp'), 'forward_ptrs[top_id - (band_size - 1) * row] = -last_y;', 'forward_ptrs[top_id - (band_size - 1) * row] = last_y;'),
     ('FW3 forward: pointer value', S('pba_p2_forward.comp'), 'forward_ptrs[id] = last_y;', 'forward_ptrs[id] = ty;'),
@@ -59,7 +60,7 @@ mutations = [
     ('MG4 merge: head pointer sign', S('pba_p2_merge.comp'), 'forward_ptrs[tz * layer + ty_start_band1 * row + tx] = -ty_start_band2;', 'forward_ptrs[tz * layer + ty_start_band1 * row + tx] = ty_start_band2;'),
     ('MG5 merge: kept limit', S('pba_p2_merge.comp'), 'while (band2_kept < 2 && y_next_band2 != PBA_U)', 'while (band2_kept < 1 && y_next_band2 != PBA_U)'),
     ('MG6 merge: back pointer of band 2', S('pba_p2_merge.comp'), 'stack_voxels[id_next_band2] = pba_store(ivec3(voxel_next_band2.x, y_last_band1, voxel_next_band2.z));', 'stack_voxels[id_next_band2] = pba_store(ivec3(voxel_next_band2.x, PBA_U, voxel_next_band2.z));'),
-    ('D1 distances: envelope walk', S('pba_p3_distances.comp'), 'if (float(ty) > intersection)', 'if (float(ty) < intersection)'),
+    ('D1 distances: envelope walk', S('pba_p3_distances.comp'), 'if (ty * intersection.y > intersection.x)', 'if (ty * intersection.y < intersection.x)'),
     ('D2 distances: one round short', S('pba_p3_distances.comp'), 'for (int k = 0; k < rounds; ++k)', 'for (int k = 0; k < rounds - 1; ++k)'),
     ('D3 distances: wrong publishing row', S('pba_p3_distances.comp'), 'if (band_id == band_count - 1) // smallest y of the round: the most advanced state', 'if (band_id == 0) // smallest y of the round: the most advanced state'),
     ('D4 distances: barrier before publishing removed', S('pba_p3_distances.comp'), 'barrier(); // everybody has read the shared state of this round', ''),
@@ -96,7 +97,7 @@ def read(path):
 
 
 def build():
-    r = subprocess.run(['cmake', '--build', os.path.join(ROOT, 'build', 'verify-vk'), '--config', 'Debug', '--target', 'test_vulkan'],
+    r = subprocess.run(['cmake', '--build', BUILD, '--config', 'Debug', '--target', 'test_vulkan'],
                        capture_output=True, text=True, env=env)
     return r.returncode == 0
 

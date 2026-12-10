@@ -1,0 +1,38 @@
+[
+ {
+  "name": "P1 distances: envelope bound divided in float again",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/pba_p3_distances.comp",
+  "old": "if (ty * intersection.y > intersection.x)",
+  "new": "if (float(ty) > float(intersection.x) / float(intersection.y))"
+ },
+ {
+  "name": "P2 distances: the other obstacle on a tie",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/pba_p3_distances.comp",
+  "old": "if (ty * intersection.y > intersection.x)",
+  "new": "if (ty * intersection.y >= intersection.x)"
+ },
+ {
+  "name": "P3 envelope test with 32 bit products",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/pba_common.glsl",
+  "old": "return a_high < b_high || (a_high == b_high && uint(a_low) < uint(b_low));",
+  "new": "return a.x * b.y < b.x * a.y;"
+ },
+ {
+  "name": "P4 intersection: z term",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/pba_common.glsl",
+  "old": "(z2 - z1) * (z1 + z2 - 2 * z0)",
+  "new": "(z2 - z1) * (z1 + z2 - z0)"
+ },
+ {
+  "name": "P5 intersection: x term",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/pba_common.glsl",
+  "old": "(x2 - x1) * (x1 + x2 - 2 * x0)",
+  "new": "(x2 - x1) * (x1 + x2 + 2 * x0)"
+ },
+ {
+  "name": "P6 extract: far voxels capped one lower",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_extract.comp",
+  "old": "? 127 : isqrt(squared)",
+  "new": "? 126 : isqrt(squared)"
+ }
+]

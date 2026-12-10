@@ -51,14 +51,20 @@ ivec3 pba_load(uint word) { return ivec3(dist_unpack(word)); }
 uint pba_store(ivec3 c) { return dist_pack(uvec3(c)); }
 
 // y coordinate where the perpendicular bisector plane of the obstacles a = (x1, y1, z1) and b = (x2, y2, z2), y1 < y2,
-// intersects the line (x0, *, z0) (CUDA devicePBAintersection3DY)
-float pba_intersection(int x1, int y1, int z1, int x2, int y2, int z2, int x0, int z0)
+// intersects the line (x0, *, z0) (CUDA devicePBAintersection3DY), as the exact fraction p / q with q > 0.
+// CUDA divides in float, which is exact whenever the intersection is a voxel. A shader division may be off by 2.5 ULP there
+// and then picks the other of two equally near obstacles, so no division here: |p| < 2^23, q < 2^11.
+ivec2 pba_intersection(int x1, int y1, int z1, int x2, int y2, int z2, int x0, int z0)
 {
-    const float xm = float(x1 + x2) / 2.0;
-    const float ym = float(y1 + y2) / 2.0;
-    const float zm = float(z1 + z2) / 2.0;
-    const float nx = float(x2 - x1);
-    const float ny = float(y2 - y1);
-    const float nz = float(z2 - z1);
-    return ym + (nx * (xm - float(x0)) + nz * (zm - float(z0))) / ny;
+    const int ny = y2 - y1;
+    return ivec2((y1 + y2) * ny + (x2 - x1) * (x1 + x2 - 2 * x0) + (z2 - z1) * (z1 + z2 - 2 * z0), 2 * ny);
+}
+
+// a.x / a.y < b.x / b.y for positive denominators; the cross products need 64 bit
+bool pba_fraction_less(ivec2 a, ivec2 b)
+{
+    int a_high, a_low, b_high, b_low;
+    imulExtended(a.x, b.y, a_high, a_low);
+    imulExtended(b.x, a.y, b_high, b_low);
+    return a_high < b_high || (a_high == b_high && uint(a_low) < uint(b_low));
 }

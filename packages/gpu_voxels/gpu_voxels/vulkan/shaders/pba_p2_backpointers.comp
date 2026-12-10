@@ -40,9 +40,9 @@ void main()
 
             while (stack_top.y != PBA_U)
             {
-                const float intersection1 = pba_intersection(stack_second.x, stack_top.y, stack_second.z, stack_top.x, last_y, stack_top.z, tx, tz);
-                const float intersection2 = pba_intersection(stack_top.x, last_y, stack_top.z, current.x, ty, current.z, tx, tz);
-                if (intersection1 < intersection2)
+                const ivec2 intersection1 = pba_intersection(stack_second.x, stack_top.y, stack_second.z, stack_top.x, last_y, stack_top.z, tx, tz);
+                const ivec2 intersection2 = pba_intersection(stack_top.x, last_y, stack_top.z, current.x, ty, current.z, tx, tz);
+                if (pba_fraction_less(intersection1, intersection2))
                     break; // the top of the stack survives
                 // the top is dominated by its predecessor and the current obstacle: pop it
                 last_y = stack_top.y;

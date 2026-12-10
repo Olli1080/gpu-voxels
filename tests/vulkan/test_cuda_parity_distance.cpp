@@ -1,0 +1,248 @@
+// CUDA parity, scenario 12: the distance map against CUDA voxelmap::DistanceVoxelMap. The lines were printed by tests/cuda_parity/cuda_distance_dump.cu (the same
+// inputs from tests/cuda_parity/parity_distance_inputs.h) into golden/distance_cuda.txt.
+#include "vulkan_fixture.h"
+
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include <gpu_voxels/vulkan/DistanceVoxelMap.h>
+#include <gpu_voxels/vulkan/GpuVoxels.h>
+#include <gpu_voxels/vulkan/MetaPointCloud.h>
+#include <gpu_voxels/vulkan/ProbVoxelMap.h>
+
+#include "../cuda_parity/parity_distance_inputs.h"
+
+using namespace gpu_voxels::vulkan;
+using gvl_test::VulkanTest;
+
+namespace
+{
+	std::vector<std::string> read_lines(const std::string& prefix)
+	{
+		std::ifstream in(std::filesystem::path(GVL_TEST_PARITY_DIR) / "distance_cuda.txt");
+		std::vector<std::string> lines;
+		for (std::string text; std::getline(in, text);)
+		{
+			if (!text.empty() && text.back() == '\r')
+				text.pop_back();
+			if (text.rfind(prefix, 0) == 0)
+				lines.push_back(text);
+		}
+		return lines;
+	}
+
+	/// Removes " name=value" from a line.
+	std::string without(std::string line, const std::string& name)
+	{
+		const std::size_t from = line.find(" " + name + "=");
+		if (from == std::string::npos)
+			return line;
+		const std::size_t to = line.find(' ', from + 1);
+		return line.erase(from, to == std::string::npos ? std::string::npos : to - from);
+	}
+
+	/// Compares line by line; the fields named in `ignored` are removed from both sides first.
+	void compare(const std::vector<std::string>& cuda, const std::vector<std::string>& vulkan, const std::vector<std::string>& ignored = {})
+	{
+		ASSERT_FALSE(vulkan.empty());
+		ASSERT_EQ(vulkan.size(), cuda.size()) << "golden file missing or incomplete: " << GVL_TEST_PARITY_DIR;
+		std::size_t different = 0;
+		for (std::size_t i = 0; i < vulkan.size(); ++i)
+		{
+			std::string expected = cuda[i], actual = vulkan[i];
+			for (const std::string& name : ignored)
+			{
+				expected = without(expected, name);
+				actual = without(actual, name);
+			}
+			if (expected != actual && different++ < 40)
+				ADD_FAILURE() << "Vulkan differs from CUDA:\nCUDA:   " << cuda[i] << "\nVulkan: " << vulkan[i];
+		}
+		EXPECT_EQ(different, 0u);
+	}
+
+	Dim3ui to_dims(const std::array<uint32_t, 3>& d) { return { d[0], d[1], d[2] }; }
+
+	std::vector<Point3f> to_points(const gvl_parity::DistPoints& in)
+	{
+		std::vector<Point3f> points;
+		for (const auto& p : in)
+			points.push_back({ p[0], p[1], p[2] });
+		return points;
+	}
+
+	std::vector<int32_t> squared_of(const DistanceVoxelMap& map)
+	{
+		std::vector<uint32_t> indices(map.voxel_count());
+		for (uint32_t i = 0; i < indices.size(); ++i)
+			indices[i] = i;
+		return map.squared_distances(indices);
+	}
+
+	std::string line_of(const std::string& label, const gvl_parity::DistBands& bands, const DistanceVoxelMap& map)
+	{
+		return gvl_parity::distance_line(label, bands, squared_of(map), map.download_words());
+	}
+
+	bool vulkan_accepts(const std::array<uint32_t, 3>& dims, const gvl_parity::DistBands& b) { return b[0] == 1 || dims[2] / b[0] >= 2; }
+}
+
+// Scenario 12a: the Vulkan port of the parallel banding algorithm with CUDA's band counts: every squared distance and every stored obstacle is the same
+TEST_F(VulkanTest, CudaParityDistanceParallelBanding)
+{
+	std::vector<std::string> mine;
+	for (const auto& c : gvl_parity::distance_cases())
+		for (const auto& bands : c.bands)
+		{
+			DistanceVoxelMap map(ctx(), to_dims(c.dims), 1.0f);
+			map.insert_point_cloud(to_points(c.points));
+			map.compute_distances(DistanceAlgorithm::ParallelBanding, { bands[0], bands[1], bands[2] });
+			mine.push_back(line_of(std::string("distmap ") + c.name, bands, map));
+		}
+	compare(read_lines("distmap "), mine);
+}
+
+// Scenario 12a: the exact separable algorithm gives the same squared distances; among equally near obstacles it may store another one
+TEST_F(VulkanTest, CudaParityDistanceExact)
+{
+	std::vector<std::string> mine;
+	for (const auto& c : gvl_parity::distance_cases())
+		for (const auto& bands : c.bands)
+		{
+			DistanceVoxelMap map(ctx(), to_dims(c.dims), 1.0f);
+			map.insert_point_cloud(to_points(c.points));
+			map.compute_distances(DistanceAlgorithm::Exact);
+			mine.push_back(line_of(std::string("distmap ") + c.name, bands, map));
+		}
+	compare(read_lines("distmap "), mine, { "words" });
+}
+
+// Scenario 12a: batch and single voxel queries and extract_distances
+TEST_F(VulkanTest, CudaParityDistanceQueries)
+{
+	std::vector<std::string> queries, extracted;
+	for (const auto& c : gvl_parity::distance_cases())
+	{
+		if (!gvl_parity::distance_query_case(c.name))
+			continue;
+		DistanceVoxelMap map(ctx(), to_dims(c.dims), 1.0f);
+		map.insert_point_cloud(to_points(c.points));
+		const auto& bands = c.bands.front();
+		map.compute_distances(DistanceAlgorithm::ParallelBanding, { bands[0], bands[1], bands[2] });
+
+		const std::vector<uint32_t> indices = gvl_parity::distance_query_indices(c.dims);
+		std::vector<int32_t> single_squared, single;
+		for (const uint32_t i : indices)
+		{
+			const Coord3ui p{ i % c.dims[0], (i / c.dims[0]) % c.dims[1], i / (c.dims[0] * c.dims[1]) };
+			single_squared.push_back(map.squared_obstacle_distance(p));
+			single.push_back(map.obstacle_distance(p));
+		}
+		const std::string head = std::string("distquery ") + c.name + " ";
+		queries.push_back(head + "batch_sq=" + gvl_parity::values_text(map.squared_distances(indices)));
+		queries.push_back(head + "batch=" + gvl_parity::values_text(map.distances(indices)));
+		queries.push_back(head + "single_sq=" + gvl_parity::values_text(single_squared));
+		queries.push_back(head + "single=" + gvl_parity::values_text(single));
+		for (const int radius : gvl_parity::distance_radii())
+			extracted.push_back(gvl_parity::extract_line(c.name, radius, map.extract_distances(radius)));
+	}
+	compare(read_lines("distquery "), queries);
+	compare(read_lines("distextract "), extracted);
+}
+
+// Scenario 12b: what the insert paths store
+TEST_F(VulkanTest, CudaParityDistanceInserts)
+{
+	const Dim3ui dims = to_dims(gvl_parity::kDistInsertDims);
+	const std::vector<gvl_parity::DistPoints> clouds = gvl_parity::distance_insert_clouds();
+	std::vector<std::string> mine;
+	{
+		DistanceVoxelMap map(ctx(), dims, 1.0f);
+		for (const auto& cloud : clouds)
+			map.insert_point_cloud(to_points(cloud));
+		mine.push_back(gvl_parity::insert_line("points", map.download_words()));
+	}
+	{
+		std::vector<std::vector<Point3f>> subclouds;
+		for (const auto& cloud : clouds)
+			subclouds.push_back(to_points(cloud));
+		const MetaPointCloud meta(ctx(), subclouds);
+		DistanceVoxelMap map(ctx(), dims, 1.0f);
+		map.insert_meta_point_cloud(meta);
+		mine.push_back(gvl_parity::insert_line("meta", map.download_words()));
+	}
+	{
+		GpuVoxels gvl(ctx());
+		gvl.initialize(dims, 1.0f);
+		ASSERT_NE(gvl.add_map(MT_DISTANCE_VOXELMAP, "distances"), nullptr);
+		ASSERT_NE(gvl.add_map(MT_BITVECTOR_VOXELLIST, "list"), nullptr);
+		gvl.get_map("list")->insert_point_cloud(to_points(clouds[0]), eBVM_OCCUPIED);
+		gvl.get_map("distances")->insert_point_cloud(to_points({ gvl_parity::voxel_centre(1, 2, 3) }), eBVM_OCCUPIED);
+		gvl.get_map("distances")->merge(*gvl.get_map("list"));
+		mine.push_back(gvl_parity::insert_line("list", gvl.get_map("distances")->as<DistanceVoxelMap>()->download_words()) + " merged=1");
+	}
+	{
+		ProbVoxelMap prob(ctx(), dims, 1.0f);
+		for (const auto& set : gvl_parity::distance_prob_sets())
+			prob.insert_point_cloud(to_points(set.points), static_cast<uint8_t>(set.meaning));
+		for (const float threshold : gvl_parity::distance_thresholds())
+		{
+			DistanceVoxelMap map(ctx(), dims, 1.0f);
+			map.insert_point_cloud(to_points({ gvl_parity::voxel_centre(1, 2, 3) }));
+			map.merge_occupied(prob, threshold);
+			char label[32];
+			std::snprintf(label, sizeof label, "prob_threshold=%.2f", threshold);
+			mine.push_back(gvl_parity::insert_line(label, map.download_words()));
+		}
+	}
+	compare(read_lines("distinsert "), mine);
+}
+
+// Scenario 12c: inputs on which CUDA was suspected to be wrong when it was ported. Vulkan's answer is checked against a brute force search here, so a difference
+// to the CUDA line means that CUDA is wrong.
+TEST_F(VulkanTest, CudaParityDistanceSuspects)
+{
+	const std::vector<std::string> cuda = read_lines("distsuspect ");
+	std::size_t i = 0;
+	for (const auto& s : gvl_parity::distance_suspects())
+	{
+		SCOPED_TRACE(s.name);
+		ASSERT_LT(i, cuda.size());
+		gvl_parity::DistPoints obstacles = s.first;
+		obstacles.insert(obstacles.end(), s.second.begin(), s.second.end());
+
+		DistanceVoxelMap map(ctx(), to_dims(s.dims), 1.0f);
+		map.insert_point_cloud(to_points(s.first));
+		const bool banded = vulkan_accepts(s.dims, s.bands);
+		const auto compute = [&] {
+			map.compute_distances(banded ? DistanceAlgorithm::ParallelBanding : DistanceAlgorithm::Exact, { s.bands[0], s.bands[1], s.bands[2] });
+		};
+		compute();
+		if (!s.second.empty())
+		{
+			map.insert_point_cloud(to_points(s.second));
+			compute();
+		}
+		const std::vector<int32_t> squared = squared_of(map);
+		std::size_t wrong = 0;
+		for (uint32_t v = 0; v < squared.size(); ++v)
+		{
+			const int x = static_cast<int>(v % s.dims[0]), y = static_cast<int>((v / s.dims[0]) % s.dims[1]), z = static_cast<int>(v / (s.dims[0] * s.dims[1]));
+			int32_t nearest = DistanceVoxelMap::kMaxObstacleDistance;
+			for (const auto& o : obstacles)
+			{
+				const int dx = x - static_cast<int>(o[0]), dy = y - static_cast<int>(o[1]), dz = z - static_cast<int>(o[2]);
+				nearest = std::min(nearest, dx * dx + dy * dy + dz * dz);
+			}
+			wrong += squared[v] != nearest;
+		}
+		EXPECT_EQ(wrong, 0u);
+		const std::string mine = gvl_parity::distance_line(std::string("distsuspect ") + s.name, s.bands, squared, map.download_words());
+		EXPECT_NE(without(without(cuda[i], "words"), "bands"), without(without(mine, "words"), "bands")) << "CUDA is right here:\n" << cuda[i];
+		std::cout << "CUDA:   " << cuda[i] << "\nVulkan: " << mine << "\n";
+		++i;
+	}
+	EXPECT_EQ(i, cuda.size());
+}

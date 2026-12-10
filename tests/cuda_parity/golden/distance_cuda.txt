@@ -1,0 +1,96 @@
+distmap empty bands=1,1,1 voxels=131072 uninit=131072 max=0 sq=b7f9d6fc1a730383 words=0027c9459a730383
+distquery empty batch_sq=2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,
+distquery empty batch=46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,
+distquery empty single_sq=2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,
+distquery empty single=46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,46340,
+distextract empty radius=0 sum=16646144 capped=131072 zero=0 hash=11e935366a670383
+distextract empty radius=1 sum=15625953 capped=123039 zero=8033 hash=5f83bb47938323bc
+distextract empty radius=3 sum=11981310 capped=93987 zero=7111 hash=53adbca6ce01b1c3
+distextract empty radius=10 sum=3845385 capped=26325 zero=4325 hash=080a262476b066f0
+distextract empty radius=33 sum=2162688 capped=0 zero=0 hash=50c4e62b8e004383
+distextract empty radius=100 sum=4259840 capped=0 zero=0 hash=1e6f8a0c04b90383
+distmap empty bands=4,4,4 voxels=131072 uninit=131072 max=0 sq=b7f9d6fc1a730383 words=0027c9459a730383
+distmap corner bands=1,1,1 voxels=131072 uninit=0 max=8899 sq=f2523be31120bb83 words=83f7c309b5b50383
+distmap corner bands=2,16,16 voxels=131072 uninit=0 max=8899 sq=f2523be31120bb83 words=83f7c309b5b50383
+distmap far_corner bands=1,1,1 voxels=131072 uninit=0 max=8899 sq=1c1a37087cc07f83 words=d82e4ba902070383
+distmap far_corner bands=4,4,4 voxels=131072 uninit=0 max=8899 sq=1c1a37087cc07f83 words=d82e4ba902070383
+distmap three bands=1,1,1 voxels=131072 uninit=0 max=2658 sq=e942ad845345a115 words=650d6986b92a68c8
+distquery three batch_sq=1229,1214,2193,1162,1389,1587,318,371,809,1490,486,45,531,52,699,754,725,133,554,1361,1301,833,497,8,921,941,
+distquery three batch=35,34,46,34,37,39,17,19,28,38,22,6,23,7,26,27,26,11,23,36,36,28,22,2,30,30,
+distquery three single_sq=1229,1214,2193,1162,1389,1587,318,371,809,1490,486,45,531,52,699,754,725,133,554,1361,1301,833,497,8,921,941,
+distquery three single=35,34,46,34,37,39,17,19,28,38,22,6,23,7,26,27,26,11,23,36,36,28,22,2,30,30,
+distextract three radius=0 sum=2877302 capped=0 zero=3 hash=aecd5376d70c6e09
+distextract three radius=1 sum=2673839 capped=0 zero=8036 hash=17c95fe591f712e0
+distextract three radius=3 sum=1977520 capped=0 zero=7114 hash=9f4fd8819e58240f
+distextract three radius=10 sum=959065 capped=0 zero=4325 hash=ba1c17a94ba8eb04
+distextract three radius=33 sum=2162688 capped=0 zero=0 hash=50c4e62b8e004383
+distextract three radius=100 sum=4259840 capped=0 zero=0 hash=1e6f8a0c04b90383
+distmap three bands=4,4,4 voxels=131072 uninit=0 max=2658 sq=e942ad845345a115 words=650d6986b92a68c8
+distmap three bands=16,64,16 voxels=131072 uninit=0 max=2658 sq=e942ad845345a115 words=650d6986b92a68c8
+distmap random300 bands=1,1,1 voxels=262144 uninit=0 max=237 sq=b4575eb84897d48c words=405d2fd60a261c4b
+distquery random300 batch_sq=18,13,125,13,157,94,9,22,26,77,54,2,6,90,30,50,59,17,10,49,51,110,41,35,77,27,
+distquery random300 batch=4,3,11,3,12,9,3,4,5,8,7,1,2,9,5,7,7,4,3,7,7,10,6,5,8,5,
+distquery random300 single_sq=18,13,125,13,157,94,9,22,26,77,54,2,6,90,30,50,59,17,10,49,51,110,41,35,77,27,
+distquery random300 single=4,3,11,3,12,9,3,4,5,8,7,1,2,9,5,7,7,4,3,7,7,10,6,5,8,5,
+distextract random300 radius=0 sum=1331356 capped=0 zero=300 hash=2ce8d75a63651c9f
+distextract random300 radius=1 sum=1255202 capped=0 zero=12386 hash=915e1a170e88c537
+distextract random300 radius=3 sum=1069849 capped=0 zero=11227 hash=f441f8113068dae0
+distextract random300 radius=10 sum=1255558 capped=0 zero=7632 hash=83810840a5564e1d
+distextract random300 radius=33 sum=4292608 capped=0 zero=1024 hash=22c9a3b375f40383
+distextract random300 radius=100 sum=8519680 capped=0 zero=0 hash=9177454795d50383
+distmap random300 bands=4,4,4 voxels=262144 uninit=0 max=237 sq=b4575eb84897d48c words=405d2fd60a261c4b
+distmap random300 bands=8,8,16 voxels=262144 uninit=0 max=237 sq=b4575eb84897d48c words=405d2fd60a261c4b
+distmap random300 bands=32,64,16 voxels=262144 uninit=0 max=237 sq=b4575eb84897d48c words=405d2fd60a261c4b
+distmap dense bands=1,1,1 voxels=131072 uninit=0 max=19 sq=e222f422eaf71345 words=70db201cb231d98f
+distmap dense bands=4,8,8 voxels=131072 uninit=0 max=19 sq=e222f422eaf71345 words=e93be81caf51d98f
+distmap full bands=1,1,1 voxels=32768 uninit=0 max=0 sq=1d08ce74c4230383 words=753f2a2283d30383
+distmap pairs bands=1,1,1 voxels=131072 uninit=0 max=2619 sq=fb4cc22b45ab9733 words=9fcf72e095dca627
+distmap pairs bands=4,4,4 voxels=131072 uninit=0 max=2619 sq=fb4cc22b45ab9733 words=9fcf72e095dca627
+distmap lattice4 bands=1,1,1 voxels=131072 uninit=0 max=27 sq=6c4939f78131df83 words=3d0c0744f6c10383
+distmap lattice4 bands=4,4,4 voxels=131072 uninit=0 max=27 sq=6c4939f78131df83 words=3d0c0744f6c10383
+distmap lattice4 bands=8,16,16 voxels=131072 uninit=0 max=27 sq=6c4939f78131df83 words=3d0c0744f6c10383
+distmap walls bands=1,1,1 voxels=131072 uninit=0 max=625 sq=076dd18f65ab9b83 words=6325e2d45c476283
+distquery walls batch_sq=100,81,625,100,81,36,144,4,121,144,9,144,36,36,100,400,49,9,36,81,64,81,169,1,25,144,
+distquery walls batch=10,9,25,10,9,6,12,2,11,12,3,12,6,6,10,20,7,3,6,9,8,9,13,1,5,12,
+distquery walls single_sq=100,81,625,100,81,36,144,4,121,144,9,144,36,36,100,400,49,9,36,81,64,81,169,1,25,144,
+distquery walls single=10,9,25,10,9,6,12,2,11,12,3,12,6,6,10,20,7,3,6,9,8,9,13,1,5,12,
+distextract walls radius=0 sum=1093632 capped=0 zero=6080 hash=f54f652170722683
+distextract walls radius=1 sum=994896 capped=0 zero=13892 hash=21ec522dd0dfec7f
+distextract walls radius=3 sum=767829 capped=0 zero=12126 hash=2fd475deda1fdcac
+distextract walls radius=10 sum=708615 capped=0 zero=4910 hash=19da5c07fc1dc58a
+distextract walls radius=33 sum=2162688 capped=0 zero=0 hash=50c4e62b8e004383
+distextract walls radius=100 sum=4259840 capped=0 zero=0 hash=1e6f8a0c04b90383
+distmap walls bands=4,4,4 voxels=131072 uninit=0 max=625 sq=076dd18f65ab9b83 words=6325e2d45c476283
+distmap big bands=1,1,1 voxels=786432 uninit=0 max=406 sq=f23f2f54ccb82f00 words=9e95ac889d93ed92
+distmap big bands=4,4,4 voxels=786432 uninit=0 max=406 sq=f23f2f54ccb82f00 words=760fb153b0b3ed92
+distmap big bands=6,32,16 voxels=786432 uninit=0 max=406 sq=f23f2f54ccb82f00 words=760fb153b0b3ed92
+distmap wide bands=1,1,1 voxels=589824 uninit=0 max=677 sq=c0d4f6e4f710a394 words=9d33cfe3d8b7bc3e
+distmap wide bands=2,64,16 voxels=589824 uninit=0 max=677 sq=c0d4f6e4f710a394 words=fff202f057d7bc3e
+distmap flat bands=1,1,1 voxels=4096 uninit=0 max=229 sq=55e6727f1b1ac33a words=358a5720ef4cb091
+distquery flat batch_sq=41,34,193,32,61,41,34,32,61,34,8,17,9,137,1,41,144,37,25,65,36,9,2,32,61,34,
+distquery flat batch=6,5,13,5,7,6,5,5,7,5,2,4,3,11,1,6,12,6,5,8,6,3,1,5,7,5,
+distquery flat single_sq=41,34,193,32,61,41,34,32,61,34,8,17,9,137,1,41,144,37,25,65,36,9,2,32,61,34,
+distquery flat single=6,5,13,5,7,6,5,5,7,5,2,4,3,11,1,6,12,6,5,8,6,3,1,5,7,5,
+distextract flat radius=0 sum=19165 capped=0 zero=40 hash=4cf13ca6fbb71384
+distextract flat radius=1 sum=0 capped=0 zero=4096 hash=b43a063055adc383
+distextract flat radius=3 sum=4222 capped=0 zero=0 hash=bc57de926586f685
+distextract flat radius=10 sum=8380 capped=0 zero=0 hash=8ee0a2b60b207f93
+distextract flat radius=33 sum=51712 capped=0 zero=0 hash=8275cb1687954183
+distextract flat radius=100 sum=133120 capped=0 zero=0 hash=9d5d9b27ec25e383
+distmap flat bands=1,8,8 voxels=4096 uninit=0 max=229 sq=55e6727f1b1ac33a words=358a5720ef4cb091
+distmap odd_height bands=1,1,1 voxels=151552 uninit=0 max=390 sq=57bb5b15c273ff61 words=817895d8f853972d
+distmap odd_height bands=1,4,4 voxels=151552 uninit=0 max=390 sq=57bb5b15c273ff61 words=817895d8f853972d
+distmap huge bands=1,1,1 voxels=1843200 uninit=0 max=28091 sq=acd51e9f1280de0c words=7a1fd65e40f08477
+distmap huge bands=1,64,16 voxels=1843200 uninit=0 max=28091 sq=acd51e9f1280de0c words=7a1fd65e40f08477
+distinsert points obstacles=298 words=c22577a9048c5f3c
+distinsert meta obstacles=298 words=c22577a9048c5f3c
+distinsert list obstacles=200 words=e7e82dc175cbc557 merged=1
+distinsert prob_threshold=0.00 obstacles=1326 words=6709e0b02fc08bdc
+distinsert prob_threshold=0.50 obstacles=888 words=1738b444b1686aa7
+distinsert prob_threshold=0.70 obstacles=447 words=dff6b71f214f1d9d
+distinsert prob_threshold=0.90 obstacles=4 words=b82b6b2674af6752
+distinsert prob_threshold=1.00 obstacles=1 words=f16de1e2423fe871
+distsuspect tall_map bands=1,1,1 voxels=4186112 uninit=1024000 max=277600 sq=e13ecebbaa43d383 words=0d562fe465022383
+distsuspect tall_map_banded bands=2,1,1 voxels=4186112 uninit=1024000 max=277600 sq=e13ecebbaa43d383 words=0d562fe465022383
+distsuspect one_layer_bands bands=32,1,1 voxels=131072 uninit=0 max=7089 sq=37ccbc9c79277d83 words=f5090f98c1170383
+distsuspect computed_twice bands=1,1,1 voxels=131072 uninit=0 max=676 sq=6b28e90f9e0a8cb9 words=060c2ccff0cc75df

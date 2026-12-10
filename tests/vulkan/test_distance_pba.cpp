@@ -50,6 +50,20 @@ TEST_F(VulkanTest, DistancePbaMatchesBruteForceWithASingleBand)
 		}
 }
 
+// The envelope test compares two fractions whose cross product passes 2^31 here (1022 voxels along y and z): with 32 bit
+// products the obstacle at y = 834 is dropped from its line.
+TEST_F(VulkanTest, DistancePbaKeepsObstaclesAtLargeCoordinates)
+{
+	const Dim3ui dims{ 2, 1022, 1022 };
+	DistanceVoxelMap map(ctx(), dims, 1.0f);
+	auto ref = distance_reference(dims);
+	const std::vector<Coord3ui> coordinates{ { 0, 0, 0 }, { 0, 834, 0 }, { 0, 1021, 1021 } };
+	map.insert_coordinate_list(coordinates);
+	ref.insert_coordinates(coordinates);
+	map.compute_distances(DistanceAlgorithm::ParallelBanding);
+	ASSERT_TRUE(is_exact_distance_field(map, ref));
+}
+
 TEST_F(VulkanTest, DistancePbaMatchesBruteForceWithBands)
 {
 	std::mt19937 rng(92);

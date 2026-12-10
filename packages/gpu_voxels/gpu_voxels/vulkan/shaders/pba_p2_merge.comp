@@ -58,9 +58,9 @@ void main()
         {
             while (stack_top.y != PBA_U)
             {
-                const float intersection1 = pba_intersection(stack_second.x, stack_top.y, stack_second.z, stack_top.x, y_last_band1, stack_top.z, tx, tz);
-                const float intersection2 = pba_intersection(stack_top.x, y_last_band1, stack_top.z, voxel_next_band2.x, y_next_band2, voxel_next_band2.z, tx, tz);
-                if (intersection1 < intersection2)
+                const ivec2 intersection1 = pba_intersection(stack_second.x, stack_top.y, stack_second.z, stack_top.x, y_last_band1, stack_top.z, tx, tz);
+                const ivec2 intersection2 = pba_intersection(stack_top.x, y_last_band1, stack_top.z, voxel_next_band2.x, y_next_band2, voxel_next_band2.z, tx, tz);
+                if (pba_fraction_less(intersection1, intersection2))
                     break;
                 y_last_band1 = stack_top.y;
                 stack_top = stack_second;

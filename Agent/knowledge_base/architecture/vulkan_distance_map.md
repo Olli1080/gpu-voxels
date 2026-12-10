@@ -1,7 +1,7 @@
 # Vulkan DistanceVoxelMap (slice S5, 2026-10-23)
 
 Classes in `gpu_voxels_vulkan` (`DistanceVoxelMap.h`): `DistanceVoxelMap`, `DistanceAlgorithm`, `ParallelBandingOptions`.
-Status: **Tested** against an independent brute force reference; **not Parity** (no CUDA run, Q5). Not part of S5 (user: "later"): `exactDistances3D` (brute force to a metric point list), `jumpFlood3D` (approximate), `differences3D`, the manhattan floodfill initialisation (`init_floodfill`), `collideWithTypes` (a no-op in CUDA), offsets.
+Status: **Tested** against an independent brute force reference and, since 2026-12-10, **compared with a CUDA run** ([page](../../Analysis/2026-12-10_cuda_parity_distance.md)): `parallelBanding3D`, queries, `extract_distances` and the inserts equal, including which obstacle every voxel stores. Not part of S5 (user: "later"): `exactDistances3D` (brute force to a metric point list), `jumpFlood3D` (approximate), `differences3D`, the manhattan floodfill initialisation (`init_floodfill`), `collideWithTypes` (a no-op in CUDA), offsets.
 
 ## Data model
 One 32-bit word per voxel with the position of the **nearest obstacle** packed as `x | y << 10 | z << 20` (CUDA `DistanceVoxel`); 1023 in all three coordinates = uninitialised. Hence at most **1023 voxels per axis** (user decision: keep the CUDA format). An obstacle is a voxel that stores its own position. The squared distance of a voxel is computed from its position and the stored obstacle (`squaredObstacleDistance`, `INT_MAX` if uninitialised).
@@ -23,7 +23,9 @@ Both give the exact squared distance; among equally near obstacles the stored on
 5. PBA assumes that the obstacle stored in a voxel after phase 1 lies in the voxel's own (x, y) column; a map that already went through a distance computation violates this, so CUDA PBA is only valid on a cleared map. Port: a first pass resets every voxel that does not store its own position.
 6. Obstacle insertion of any meaning except `eBVM_OCCUPIED` prints an error and un-marks the voxel; port: throws. `mergeOccupied` takes an unsigned `offset` that only changes the stored coordinates (never the target index) and does no bounds check; port: no offset, dimensions must match.
 7. `getObstacleDistance` returns an `int` (truncated root); `INT_MAX` for uninitialised voxels gives 46340.
-8. The CUDA 3-phase comparisons are done in float (`devicePBAintersection3DY`); with 10-bit integer coordinates this cannot change a distance (a misjudged boundary is within 1e-4 of an integer position where both candidates are equally near); the tests found no mismatch.
+8. The CUDA 3-phase comparisons are done in float (`devicePBAintersection3DY`). This cannot change a distance, and CUDA's correctly rounded division is exact where an intersection is a voxel. A shader division is not: Vulkan stored another of two equally near obstacles (K50). The shaders compare exact fractions now (`pba_intersection`, `pba_fraction_less`, 64 bit products).
+
+Items 1, 2 and 5 were reproduced with CUDA on 2026-12-10, items 3 and 4 are from reading the code.
 
 ## Limits
 - <= 1023 voxels per axis; the exact lines are processed by one invocation with private arrays of 1024 entries; `m3` <= 16 (work group of 16 x 16).
