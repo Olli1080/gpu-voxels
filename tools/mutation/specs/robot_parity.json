@@ -1,0 +1,98 @@
+[
+ {
+  "name": "R1 classic DH: wrong x translation",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "m(0, 3) = p.a * ct;",
+  "new": "m(0, 3) = p.a * st;"
+ },
+ {
+  "name": "R2 Craig DH: sign of the y translation",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "m(1, 3) = -d * sa;",
+  "new": "m(1, 3) = d * sa;"
+ },
+ {
+  "name": "R3 prismatic joint adds nothing",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "case DHJointType::Prismatic: d = p.d + p.value; break;",
+  "new": "case DHJointType::Prismatic: break;"
+ },
+ {
+  "name": "R4 link cloud moved with the next frame",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "transforms_[i] });",
+  "new": "transforms_[i + 1] });"
+ },
+ {
+  "name": "R5 new cloud of a link does not outdate the transformed clouds",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "link_clouds_.update_cloud(*cloud, points);\n\t\tclouds_dirty_ = true;",
+  "new": "link_clouds_.update_cloud(*cloud, points);"
+ },
+ {
+  "name": "R6 transformation: wrong matrix element",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/meta_transform.comp",
+  "old": "entries[lo].m[0] * x + entries[lo].m[1] * y",
+  "new": "entries[lo].m[0] * x + entries[lo].m[4] * y"
+ },
+ {
+  "name": "R7 in place transformation without translation",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/meta_transform_inplace.comp",
+  "old": "entries[lo].m[10] * z + entries[lo].m[11];",
+  "new": "entries[lo].m[10] * z;"
+ },
+ {
+  "name": "R8 bit map: every sub cloud with the first meaning",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_insert_meta.comp",
+  "old": "const uint meaning = meanings[lo];",
+  "new": "const uint meaning = meanings[0];"
+ },
+ {
+  "name": "R9 self collision: own meaning not reported",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_insert_meta_selfcoll.comp",
+  "old": "atomicOr(colliding[meaning_word(pc.meaning)], meaning_mask(pc.meaning));",
+  "new": ""
+ },
+ {
+  "name": "R10 self collision: voxel not marked as colliding",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_insert_meta_selfcoll.comp",
+  "old": "atomicOr(words[base + meaning_word(BVM_COLLISION)], meaning_mask(BVM_COLLISION));",
+  "new": ""
+ },
+ {
+  "name": "R11 default masks keep the own meaning",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "mask[meaning_list[k] / 32] &= ~(1u << (meaning_list[k] % 32));",
+  "new": "(void)meaning_list[k];"
+ },
+ {
+  "name": "R12 default mask like CUDA: bit 4 + k instead of the own meaning",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "mask[meaning_list[k] / 32] &= ~(1u << (meaning_list[k] % 32));",
+  "new": "mask[0] &= ~(1u << (eBVM_SWEPT_VOLUME_START + k));"
+ },
+ {
+  "name": "R13 lists: every sub cloud with the first meaning",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/list_entries_meta.comp",
+  "old": "const uint meaning = meanings[lo];",
+  "new": "const uint meaning = meanings[0];"
+ },
+ {
+  "name": "R14 counting list: a point counts twice",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/list_entries_meta.comp",
+  "old": "out_vox[i] = 1u;",
+  "new": "out_vox[i] = 2u;"
+ },
+ {
+  "name": "R15 probabilistic map: every sub cloud with the first meaning",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/ProbVoxelMap.cpp",
+  "old": "const MeaningUpdate update = update_of_meaning(meanings[k], options.model);",
+  "new": "const MeaningUpdate update = update_of_meaning(meanings[0], options.model);"
+ },
+ {
+  "name": "R16 distance map: only the first sub cloud",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "insert_raw(cloud.points(), cloud.accumulated_size(), 0);",
+  "new": "insert_raw(cloud.points(), cloud.cloud_size(0), 0);"
+ }
+]

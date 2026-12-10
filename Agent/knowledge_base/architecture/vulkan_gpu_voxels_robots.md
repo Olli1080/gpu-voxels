@@ -1,6 +1,6 @@
 # DH robots in the façade (slice S7-3, 2026-11-02)
 
-Status: **Tested, not Parity** (the CUDA behaviour is a reading of `GpuVoxels.h`, `GpuVoxels.cu`, `KinematicChain.cu`, `MetaPointCloud.cu`, `robot_interface.h` and the map classes; nothing ran under CUDA). Builds on [vulkan_gpu_voxels_facade.md](vulkan_gpu_voxels_facade.md) and [vulkan_gpu_voxels_files.md](vulkan_gpu_voxels_files.md); the chain itself is the S2 `KinematicChain` ([vulkan_meta_cloud_and_robot.md](vulkan_meta_cloud_and_robot.md)). Header `vulkan/include/gpu_voxels/vulkan/GpuVoxels.h`, code `vulkan/src/GpuVoxels.cpp`. Plan: [S7 checklist](../../Analysis/2026-11-02_s7_facade_checklist.md), rows 10, 11, 13, 14, 18, 19.
+Status: **Tested, not Parity** (the CUDA behaviour is a reading of `GpuVoxels.h`, `GpuVoxels.cu`, `KinematicChain.cu`, `MetaPointCloud.cu`, `robot_interface.h` and the map classes; nothing of the facade calls ran under CUDA; the classes underneath were compared on 2026-12-10, [parity page](../../Analysis/2026-12-10_cuda_parity_robot.md)). Builds on [vulkan_gpu_voxels_facade.md](vulkan_gpu_voxels_facade.md) and [vulkan_gpu_voxels_files.md](vulkan_gpu_voxels_files.md); the chain itself is the S2 `KinematicChain` ([vulkan_meta_cloud_and_robot.md](vulkan_meta_cloud_and_robot.md)). Header `vulkan/include/gpu_voxels/vulkan/GpuVoxels.h`, code `vulkan/src/GpuVoxels.cpp`. Plan: [S7 checklist](../../Analysis/2026-11-02_s7_facade_checklist.md), rows 10, 11, 13, 14, 18, 19.
 
 Not part of this slice: URDF robots (no parser, row 12), joint limits (the CUDA DH robot has none either: `getLowerJointLimits` logs "not implemented"), a robot interface class (needed only when the URDF robot arrives), deleting a robot (CUDA has no `delRobot`).
 
@@ -25,7 +25,7 @@ The robot's sub clouds are numbered over the links that have a cloud, in link or
 | Call | Contract |
 |---|---|
 | `set_robot_configuration(name, joint_values)` | `KinematicChain::set_configuration`; names that are no joint are ignored (as CUDA) |
-| `get_robot_configuration(name, joint_values)` | **extends** the map with every joint of the robot and overwrites existing keys (CUDA `getConfiguration`); other keys stay |
+| `get_robot_configuration(name, joint_values)` | **extends** the map with every joint of the robot and overwrites existing keys (CUDA `getConfiguration`); other keys stay. The values are the ones that were set; CUDA returns value + DH offset (K53) |
 | `set_robot_base_transformation(name, matrix)` | the base (transform 0); every cloud moves with it |
 | `get_robot_transformation(name, idx, matrix)` | 0 = base, `num_links()` = end effector. A larger index **throws** (CUDA: logs and returns the identity) |
 | `update_robot_part(name, link, points)` | `update_link_cloud`: the link must have a cloud and the number of points must not change (`VulkanError`; CUDA logs inside `MetaPointCloud`); the next evaluation uses the new cloud |
