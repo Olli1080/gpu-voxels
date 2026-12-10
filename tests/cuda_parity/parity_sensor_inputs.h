@@ -115,22 +115,56 @@ namespace gvl_parity
 		return cloud;
 	}
 
-	/// A quarter, half and three quarters of the way from the sensor to every far point.
+	/// A quarter, half and three quarters of the way from the sensor to every far point, and the far point itself (an object voxel).
 	inline std::vector<std::array<int, 3>> large_cloud_probes()
 	{
 		std::vector<std::array<int, 3>> probes;
 		for (const auto& p : kLargeFar)
-			for (int quarter = 1; quarter <= 3; ++quarter)
+			for (int quarter = 1; quarter <= 4; ++quarter)
 				probes.push_back({ kLargeSensor[0] + (p[0] - kLargeSensor[0]) * quarter / 4, kLargeSensor[1] + (p[1] - kLargeSensor[1]) * quarter / 4,
 					kLargeSensor[2] + (p[2] - kLargeSensor[2]) * quarter / 4 });
 		return probes;
 	}
 
-	/// One probed voxel as text; STATIC_MAP / DYNAMIC_MAP are left out of the status.
-	inline std::string probe_line(const std::array<int, 3>& voxel, const Found& found)
+	/// One probed voxel as text; STATIC_MAP / DYNAMIC_MAP are left out of the status. `kind` is "det" or "prob".
+	inline std::string probe_line(const char* kind, const std::array<int, 3>& voxel, const Found& found)
 	{
 		char text[128];
-		std::snprintf(text, sizeof text, "octprobe large_det voxel=%d,%d,%d level=%u base=%u", voxel[0], voxel[1], voxel[2], found.level, found.status & 0x3fu);
+		std::snprintf(text, sizeof text, "octprobe large_%s voxel=%d,%d,%d level=%u base=%u occ=%d", kind, voxel[0], voxel[1], voxel[2], found.level,
+			found.status & 0x3fu, found.occupancy);
+		return text;
+	}
+
+	/// Every third voxel per axis of a box around the whole large cloud (x fastest).
+	inline std::vector<std::array<int, 3>> large_cloud_lattice()
+	{
+		std::vector<std::array<int, 3>> voxels;
+		for (int z = 0; z < 208; z += 3)
+			for (int y = 0; y < 208; y += 3)
+				for (int x = 0; x < 208; x += 3)
+					voxels.push_back({ x, y, z });
+		return voxels;
+	}
+
+	/// The lookups of the lattice voxels as text. `unknown` (how many) and `known` (which ones) do not depend on how many hits a voxel received. `free`, `occupied`
+	/// and `values` do in the probabilistic tree, where CUDA loses hits at random. The deterministic tree says it in the status bits, the probabilistic one in the
+	/// occupancy (-128: unknown).
+	inline std::string class_line(const char* kind, const std::vector<Found>& found)
+	{
+		const bool probabilistic = std::string(kind) == "prob";
+		uint64_t known = 1469598103934665603ULL, values = known;
+		const auto mix = [](uint64_t& h, uint64_t v) { h = (h ^ v) * 1099511628211ULL; };
+		uint32_t counts[3] = {};
+		for (const Found& f : found)
+		{
+			const int c = probabilistic ? (f.occupancy == -128 ? 0 : f.occupancy > 0 ? 2 : 1) : ((f.status & 4) ? 2 : (f.status & 1) ? 1 : 0);
+			++counts[c];
+			mix(known, c != 0);
+			mix(values, probabilistic ? static_cast<uint64_t>(f.occupancy + 128) : static_cast<uint64_t>(c));
+		}
+		char text[200];
+		std::snprintf(text, sizeof text, "octclass large_%s unknown=%u known=%016llx free=%u occupied=%u values=%016llx", kind, counts[0],
+			static_cast<unsigned long long>(known), counts[1], counts[2], static_cast<unsigned long long>(values));
 		return text;
 	}
 

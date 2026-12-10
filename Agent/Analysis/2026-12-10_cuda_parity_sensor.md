@@ -13,8 +13,9 @@ As in the pages before: shared plain C++ inputs, a CUDA program that prints one 
 | [parity_sensor_inputs.h](../../tests/cuda_parity/parity_sensor_inputs.h) | 8 sensor cases (1 ray, 5 rays, repeated points, 200 rays, free-space grid 4x, both grids 2x, two poses into one tree, 6 coarse rays (4x) over a fine tree) with 10 steps, and the line format |
 | [cuda_sensor_dump.cu](../../tests/cuda_parity/cuda_sensor_dump.cu) | the CUDA program, 89 lines |
 | [golden/sensor_cuda.txt](../../tests/cuda_parity/golden/sensor_cuda.txt) | the CUDA library with the K48 fix |
-| [golden/sensor_cuda_serial.txt](../../tests/cuda_parity/golden/sensor_cuda_serial.txt) | the same with [serial_ray_cast.patch](../../tests/cuda_parity/serial_ray_cast.patch) (one ray at a time, reference only) |
-| [golden/sensor_large_cuda.txt](../../tests/cuda_parity/golden/sensor_large_cuda.txt) | `cuda_sensor_dump large`: 357914 rays in one insert, K48 and K49 fixed (finding 7) |
+| [golden/sensor_cuda_serial.txt](../../tests/cuda_parity/golden/sensor_cuda_serial.txt) | the same with [serial_ray_cast.patch](../../tests/cuda_parity/serial_ray_cast.patch) (one ray at a time, 2000 per launch to stay below the Windows watchdog; reference only) |
+| [golden/sensor_large_cuda.txt](../../tests/cuda_parity/golden/sensor_large_cuda.txt) | `cuda_sensor_dump large`: 357914 rays in one insert, both tree kinds, K48 and K49 fixed (findings 7, 8) |
+| [golden/sensor_large_cuda_serial.txt](../../tests/cuda_parity/golden/sensor_large_cuda_serial.txt) | the same with the serial patch |
 | [golden/sensor_cuda_unfixed_copy.txt](../../tests/cuda_parity/golden/sensor_cuda_unfixed_copy.txt) | the CUDA library before the K48 fix (evidence; recorded before the last case was added, 77 lines) |
 | [test_cuda_parity_sensor.cpp](../../tests/vulkan/test_cuda_parity_sensor.cpp) | 5 Vulkan tests |
 
@@ -36,7 +37,12 @@ CUDA build: user-directory toolkit, sm_61, Release ([build_system.md](../knowled
 6. With many coarse rays (150 at 4x into a filled tree) even the cube structure of CUDA's tree varied between runs: lost hits change which 8 cells are equal and therefore what is packed. The recorded case uses 6 rays.
 7. **K49 (CUDA bug, reproduced and fixed 2026-12-10):** `kernel_rayInsert` kept `from` across the grid-stride loop, so a thread's second ray ended at its first voxel instead of at the sensor. Reached with more **rays** (distinct measured voxels at the free-space grid) in one insert than threads, 2688 x 128 = 344064; one Kinect frame (at most 307200 points) stays below.
    - Reproduction (**measured**): a solid 71^3 block plus three far points whose way to the sensor no other ray crosses, deterministic tree. Before the fix all 9 probed voxels on those ways are UNKNOWN (3 runs, identical) and Vulkan has them FREE; the occupied cubes were equal.
-   - After the fix (5 runs, identical): probes and all extracted cubes equal Vulkan; the 89 lines of the small cases are unchanged (one run, unstable occupancy values left out). `serial_ray_cast.patch` lost its kernel hunk, which the fix replaces.
+   - After the fix: probes and all extracted cubes of the deterministic tree equal Vulkan (8 runs); the 89 lines of the small cases are unchanged (one run, unstable occupancy values left out).
+   - `serial_ray_cast.patch` lost its kernel hunk (the fix replaces it) and casts in portions now. Rebuilt: it reproduces the 89 lines of `sensor_cuda_serial.txt` exactly.
+8. **Large cloud, probabilistic tree (measured):**
+   - Serial CUDA (8 runs, identical) equals Vulkan in every line: probes, all 173818 cubes, and a lattice of every third voxel with all values.
+   - CUDA as shipped (8 runs): which voxels are known is stable and equal. Values and cubes differ in every run (274765 cubes in one run). Of 13824 lattice voxels of the block, Vulkan has 13273 occupied, CUDA about 11700.
+   - Why fewer, not more: an object voxel inside a packed free cube gets a new leaf with 100, on an existing free leaf 100 is **added** to the free value. Lost hits leave neighbours unequal, so CUDA packs less and more obstacles keep their free history (the rule shows in the small cases too: all 200 obstacles are 100 with a 4x free grid, 70 .. 90 with a 1x grid). Both libraries have this rule; as shipped, CUDA's result for such a voxel depends on the thread timing.
 
 ## Mutation check
 `tools/mutation/specs/sensor_parity.json` (16 mutants of the Vulkan sensor pipeline) against the sensor parity tests of this page **alone**.
@@ -44,8 +50,9 @@ CUDA build: user-directory toolkit, sm_61, Release ([build_system.md](../knowled
 - Alive: S9 (no packing). No difference visible in extraction or lookups (**inferred**: propagation merges 8 equal children anyway). S8 (packing without the equality check) is killed.
 
 ## What was NOT verified
-- Kinect depth image input, `rebuild`, collisions below the full resolution, large clouds with the probabilistic tree (the large case is deterministic only, the ray kernel is the same), sensor origins at the border of the grid, negative coordinates (CUDA casts them without a check, Vulkan drops them).
+- Kinect depth image input, `rebuild`, collisions below the full resolution, sensor origins at the border of the grid, negative coordinates (CUDA casts them without a check, Vulkan drops them).
 - The occupancy values against CUDA **as shipped** differ by design (finding 3); equality of the values is shown against the patched, serial CUDA build.
+- The large cloud is compared by probes, cubes and a lattice of every third voxel per axis, not voxel by voxel; it was not part of the mutation check.
 - One CUDA GPU (sm_61).
 
 ## Recommendation / decision needed

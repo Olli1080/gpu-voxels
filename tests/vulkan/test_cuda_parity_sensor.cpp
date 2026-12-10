@@ -1,7 +1,7 @@
 // CUDA parity, scenario 11: the probabilistic octree (insert, extraction, lookups, collisions) and the point cloud insert with free space, against the CUDA octree.
 // The lines were printed by tests/cuda_parity/cuda_sensor_dump.cu (the same inputs from tests/cuda_parity/parity_sensor_inputs.h): golden/sensor_cuda.txt by
 // the CUDA library with the K48 fix, golden/sensor_cuda_serial.txt by the same library with tests/cuda_parity/serial_ray_cast.patch applied,
-// golden/sensor_large_cuda.txt (`cuda_sensor_dump large`) by the library with the K48 and K49 fixes.
+// golden/sensor_large_cuda.txt (`cuda_sensor_dump large`) by the library with the K48 and K49 fixes, golden/sensor_large_cuda_serial.txt by that with the patch.
 #include "vulkan_fixture.h"
 
 #include <array>
@@ -227,31 +227,59 @@ TEST_F(VulkanTest, CudaParityProbOctreeCollisions)
 // Scenario 11d: more rays in one insert than CUDA's ray cast kernel has threads (K49)
 TEST_F(VulkanTest, CudaParitySensorInsertManyRays)
 {
-	Octree tree(ctx(), OctreeKind::Deterministic, 1.0f);
 	const gvl_parity::SensorCloud cloud = gvl_parity::large_cloud();
 	Matrix4f pose;
 	pose.m = gvl_parity::pose_matrix(cloud);
 	OctreeSensorOptions options;
 	options.object_model = { 0, 100 };
-	tree.insert_point_cloud_with_free_space(to_points(cloud.points), pose, options);
-
 	std::vector<uint64_t> ids;
 	for (const auto& p : gvl_parity::large_cloud_probes())
 		ids.push_back(morton::code60(static_cast<uint32_t>(p[0]), static_cast<uint32_t>(p[1]), static_cast<uint32_t>(p[2])));
-	const auto found = tree.find(ids);
-	std::vector<std::string> mine;
-	std::size_t i = 0;
-	for (const auto& p : gvl_parity::large_cloud_probes())
-	{
-		mine.push_back(gvl_parity::probe_line(p, { found[i].level, found[i].status, 0 }));
-		++i;
-	}
 	std::vector<uint8_t> occupied(256, 0), all(256, 1);
 	for (int s = 0; s < 256; ++s)
 		occupied[s] = (s & 4) ? 1 : 0;
-	mine.push_back(gvl_parity::octcubes_line("large_det sel=occupied", cubes_of(tree, occupied)));
-	mine.push_back(gvl_parity::octcubes_line("large_det sel=all", cubes_of(tree, all)));
-	compare(read_lines("oct", "sensor_large_cuda.txt"), mine);
+
+	std::vector<std::string> mine;
+	for (const OctreeKind kind : { OctreeKind::Deterministic, OctreeKind::Probabilistic })
+	{
+		const std::string name = kind == OctreeKind::Deterministic ? "det" : "prob";
+		Octree tree(ctx(), kind, 1.0f);
+		tree.insert_point_cloud_with_free_space(to_points(cloud.points), pose, options);
+		const auto found = tree.find(ids);
+		std::size_t i = 0;
+		for (const auto& p : gvl_parity::large_cloud_probes())
+		{
+			const int occupancy = kind == OctreeKind::Probabilistic ? static_cast<int>(found[i].occupancy) : 0;
+			mine.push_back(gvl_parity::probe_line(name.c_str(), p, { found[i].level, found[i].status, occupancy }));
+			++i;
+		}
+		mine.push_back(gvl_parity::octcubes_line("large_" + name + " sel=occupied", cubes_of(tree, occupied)));
+		mine.push_back(gvl_parity::octcubes_line("large_" + name + " sel=all", cubes_of(tree, all)));
+
+		std::vector<uint64_t> lattice;
+		for (const auto& p : gvl_parity::large_cloud_lattice())
+			lattice.push_back(morton::code60(static_cast<uint32_t>(p[0]), static_cast<uint32_t>(p[1]), static_cast<uint32_t>(p[2])));
+		std::vector<gvl_parity::Found> at_lattice;
+		for (const OctreeLookup& f : tree.find(lattice))
+			at_lattice.push_back({ f.level, f.status, kind == OctreeKind::Probabilistic ? static_cast<int>(f.occupancy) : 0 });
+		mine.push_back(gvl_parity::class_line(name.c_str(), at_lattice));
+	}
+	// CUDA one ray at a time: everything, every value of the probabilistic tree included
+	compare(read_lines("oct", "sensor_large_cuda_serial.txt"), mine);
+
+	// CUDA as it is: lost hits change the values of the probabilistic tree and with them what is packed, so its list of all cubes is not in the golden file
+	// and of its lattice only "which voxels are known" is compared. The deterministic tree and the probes (crossed by one ray each) are compared fully.
+	std::vector<std::string> stable;
+	for (const std::string& line : mine)
+		if (line.rfind("octree large_prob sel=all", 0) != 0)
+			stable.push_back(line);
+	const std::vector<std::string> cuda = read_lines("oct", "sensor_large_cuda.txt");
+	ASSERT_EQ(stable.size(), cuda.size());
+	for (std::size_t i = 0; i < stable.size(); ++i)
+	{
+		const bool values_differ = stable[i].rfind("octclass large_prob", 0) == 0;
+		compare({ cuda[i] }, { stable[i] }, values_differ ? std::vector<std::string>{ "free", "occupied", "values" } : std::vector<std::string>{});
+	}
 }
 
 // Scenario 11c: point cloud insert with free space

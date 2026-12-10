@@ -2,7 +2,8 @@
 // (insertPointCloudWithFreespaceCalculation) for the deterministic and the probabilistic tree. Inputs: parity_sensor_inputs.h. The output is stored in
 // tests/cuda_parity/golden/sensor_cuda.txt and compared by tests/vulkan/test_cuda_parity_sensor.cpp.
 // Usage: cuda_sensor_dump > sensor_cuda.txt
-//        cuda_sensor_dump large > sensor_large_cuda.txt
+//        cuda_sensor_dump large > sensor_large_cuda.txt, without the line "octree large_prob sel=all" (CUDA packs differently from run to run)
+//        with serial_ray_cast.patch applied: both commands again, into sensor_cuda_serial.txt and sensor_large_cuda_serial.txt
 #include <cstdio>
 #include <iostream>
 #include <memory>
@@ -75,9 +76,10 @@ namespace
 		std::printf("%s\n", find_line(label, find_all<Leaf>(tree)).c_str());
 	}
 
-	void large_scenario()
+	template<class Tree, class Leaf>
+	void large_scenario(const char* kind, MapType type)
 	{
-		auto tree = std::make_unique<NTree::GvlNTreeDet>(1.0f, MT_BITVECTOR_OCTREE);
+		auto tree = std::make_unique<Tree>(1.0f, type);
 		const SensorCloud cloud = large_cloud();
 		const std::array<float, 16> m = pose_matrix(cloud);
 		Matrix4f pose;
@@ -89,19 +91,30 @@ namespace
 		thrust::host_vector<Vector3ui> voxels;
 		for (const auto& p : large_cloud_probes())
 			voxels.push_back(Vector3ui(p[0], p[1], p[2]));
-		thrust::host_vector<NTree::FindResult<NTree::Environment::LeafNode>> results(voxels.size());
+		thrust::host_vector<NTree::FindResult<Leaf>> results(voxels.size());
 		tree->find(voxels, results);
 		std::size_t i = 0;
 		for (const auto& p : large_cloud_probes())
 		{
 			const auto& r = results[i++];
-			std::printf("%s\n", probe_line(p, { r.m_level, static_cast<uint32_t>(r.m_node_data.getStatus()), 0 }).c_str());
+			std::printf("%s\n", probe_line(kind, p, { r.m_level, static_cast<uint32_t>(r.m_node_data.getStatus()), occupancy_of(r.m_node_data) }).c_str());
 		}
 		std::vector<uint8_t> occupied(256, 0), all(256, 1);
 		for (int s = 0; s < 256; ++s)
 			occupied[s] = (s & 4) ? 1 : 0;
-		std::printf("%s\n", octcubes_line("large_det sel=occupied", extract(*tree, occupied, 0)).c_str());
-		std::printf("%s\n", octcubes_line("large_det sel=all", extract(*tree, all, 0)).c_str());
+		const std::string label = std::string("large_") + kind;
+		std::printf("%s\n", octcubes_line(label + " sel=occupied", extract(*tree, occupied, 0)).c_str());
+		std::printf("%s\n", octcubes_line(label + " sel=all", extract(*tree, all, 0)).c_str());
+
+		thrust::host_vector<Vector3ui> lattice;
+		for (const auto& p : large_cloud_lattice())
+			lattice.push_back(Vector3ui(p[0], p[1], p[2]));
+		thrust::host_vector<NTree::FindResult<Leaf>> at_lattice(lattice.size());
+		tree->find(lattice, at_lattice);
+		std::vector<Found> found;
+		for (const auto& r : at_lattice)
+			found.push_back({ r.m_level, static_cast<uint32_t>(r.m_node_data.getStatus()), occupancy_of(r.m_node_data) });
+		std::printf("%s\n", class_line(kind, found).c_str());
 	}
 
 	template<class Tree, class Leaf>
@@ -139,7 +152,8 @@ int main(int argc, char* argv[])
 
 	if (large)
 	{
-		large_scenario();
+		large_scenario<NTree::GvlNTreeDet, DetLeaf>("det", MT_BITVECTOR_OCTREE);
+		large_scenario<NTree::GvlNTreeProb, ProbLeaf>("prob", MT_PROBAB_OCTREE);
 		gvl.reset();
 		return 0;
 	}

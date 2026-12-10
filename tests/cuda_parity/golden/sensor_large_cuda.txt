@@ -1,11 +1,29 @@
-octprobe large_det voxel=65,200,20 level=0 base=1
-octprobe large_det voxel=110,200,20 level=0 base=1
-octprobe large_det voxel=155,200,20 level=0 base=1
-octprobe large_det voxel=20,200,65 level=0 base=1
-octprobe large_det voxel=20,200,110 level=0 base=1
-octprobe large_det voxel=20,200,155 level=0 base=1
-octprobe large_det voxel=65,200,65 level=0 base=1
-octprobe large_det voxel=110,200,110 level=0 base=1
-octprobe large_det voxel=155,200,155 level=0 base=1
+octprobe large_det voxel=65,200,20 level=0 base=1 occ=0
+octprobe large_det voxel=110,200,20 level=0 base=1 occ=0
+octprobe large_det voxel=155,200,20 level=0 base=1 occ=0
+octprobe large_det voxel=200,200,20 level=0 base=4 occ=0
+octprobe large_det voxel=20,200,65 level=0 base=1 occ=0
+octprobe large_det voxel=20,200,110 level=0 base=1 occ=0
+octprobe large_det voxel=20,200,155 level=0 base=1 occ=0
+octprobe large_det voxel=20,200,200 level=0 base=4 occ=0
+octprobe large_det voxel=65,200,65 level=0 base=1 occ=0
+octprobe large_det voxel=110,200,110 level=0 base=1 occ=0
+octprobe large_det voxel=155,200,155 level=0 base=1 occ=0
+octprobe large_det voxel=200,200,200 level=0 base=4 occ=0
 octree large_det sel=occupied count=19303 levels=0:14914,1:3571,2:817,6:1, hash=0bb96ebf1466cb8c
 octree large_det sel=all count=71884 levels=0:57320,1:10555,2:2737,3:845,4:257,5:105,6:20,7:3,8:7,9:7,10:7,11:7,12:7,13:7, hash=636e1b2836bb8805
+octclass large_det unknown=320948 known=af02396513619d69 free=8228 occupied=13824 values=7e4c10d4c3414c69
+octprobe large_prob voxel=65,200,20 level=0 base=2 occ=-10
+octprobe large_prob voxel=110,200,20 level=0 base=2 occ=-10
+octprobe large_prob voxel=155,200,20 level=0 base=2 occ=-10
+octprobe large_prob voxel=200,200,20 level=0 base=2 occ=90
+octprobe large_prob voxel=20,200,65 level=0 base=2 occ=-10
+octprobe large_prob voxel=20,200,110 level=0 base=2 occ=-10
+octprobe large_prob voxel=20,200,155 level=0 base=2 occ=-10
+octprobe large_prob voxel=20,200,200 level=0 base=2 occ=90
+octprobe large_prob voxel=65,200,65 level=0 base=2 occ=-10
+octprobe large_prob voxel=110,200,110 level=0 base=2 occ=-10
+octprobe large_prob voxel=155,200,155 level=0 base=2 occ=-10
+octprobe large_prob voxel=200,200,200 level=0 base=2 occ=90
+octree large_prob sel=occupied count=0 levels= hash=14650fb0739d0383
+octclass large_prob unknown=320948 known=af02396513619d69 free=10357 occupied=11695 values=f851a01439fe7add
