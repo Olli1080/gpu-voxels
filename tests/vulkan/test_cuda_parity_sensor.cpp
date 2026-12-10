@@ -1,6 +1,7 @@
 // CUDA parity, scenario 11: the probabilistic octree (insert, extraction, lookups, collisions) and the point cloud insert with free space, against the CUDA octree.
 // The lines were printed by tests/cuda_parity/cuda_sensor_dump.cu (the same inputs from tests/cuda_parity/parity_sensor_inputs.h): golden/sensor_cuda.txt by
-// the CUDA library with the K48 fix, golden/sensor_cuda_serial.txt by the same library with tests/cuda_parity/serial_ray_cast.patch applied.
+// the CUDA library with the K48 fix, golden/sensor_cuda_serial.txt by the same library with tests/cuda_parity/serial_ray_cast.patch applied,
+// golden/sensor_large_cuda.txt (`cuda_sensor_dump large`) by the library with the K48 and K49 fixes.
 #include "vulkan_fixture.h"
 
 #include <array>
@@ -221,6 +222,36 @@ TEST_F(VulkanTest, CudaParityProbOctreeCollisions)
 	const auto tree = fresh(0), other = fresh(1);
 	mine.push_back(gvl_parity::octcoll_line("prob_tree", { 0, 0, 0 }, tree->collide_with(*other), {}));
 	compare(read_lines("octcoll "), mine);
+}
+
+// Scenario 11d: more rays in one insert than CUDA's ray cast kernel has threads (K49)
+TEST_F(VulkanTest, CudaParitySensorInsertManyRays)
+{
+	Octree tree(ctx(), OctreeKind::Deterministic, 1.0f);
+	const gvl_parity::SensorCloud cloud = gvl_parity::large_cloud();
+	Matrix4f pose;
+	pose.m = gvl_parity::pose_matrix(cloud);
+	OctreeSensorOptions options;
+	options.object_model = { 0, 100 };
+	tree.insert_point_cloud_with_free_space(to_points(cloud.points), pose, options);
+
+	std::vector<uint64_t> ids;
+	for (const auto& p : gvl_parity::large_cloud_probes())
+		ids.push_back(morton::code60(static_cast<uint32_t>(p[0]), static_cast<uint32_t>(p[1]), static_cast<uint32_t>(p[2])));
+	const auto found = tree.find(ids);
+	std::vector<std::string> mine;
+	std::size_t i = 0;
+	for (const auto& p : gvl_parity::large_cloud_probes())
+	{
+		mine.push_back(gvl_parity::probe_line(p, { found[i].level, found[i].status, 0 }));
+		++i;
+	}
+	std::vector<uint8_t> occupied(256, 0), all(256, 1);
+	for (int s = 0; s < 256; ++s)
+		occupied[s] = (s & 4) ? 1 : 0;
+	mine.push_back(gvl_parity::octcubes_line("large_det sel=occupied", cubes_of(tree, occupied)));
+	mine.push_back(gvl_parity::octcubes_line("large_det sel=all", cubes_of(tree, all)));
+	compare(read_lines("oct", "sensor_large_cuda.txt"), mine);
 }
 
 // Scenario 11c: point cloud insert with free space

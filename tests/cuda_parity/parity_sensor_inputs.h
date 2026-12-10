@@ -93,6 +93,47 @@ namespace gvl_parity
 		};
 	}
 
+	/// Scenario 11d: one insert with more rays than CUDA's ray cast kernel has threads (2688 x 128 = 344064), so that a thread casts more than one ray (K49).
+	/// A solid block of kLargeBlock^3 voxels at the origin gives the many rays; three far points have higher Morton codes, so their rays come last. Their way to the
+	/// sensor is crossed by no other ray: the voxels of large_cloud_probes() are free exactly if those rays end at the sensor.
+	inline constexpr int kLargeBlock = 71;
+	inline constexpr std::array<int, 3> kLargeSensor{ 20, 200, 20 };
+	inline constexpr std::array<std::array<int, 3>, 3> kLargeFar{ { { 200, 200, 20 }, { 20, 200, 200 }, { 200, 200, 200 } } };
+
+	inline SensorCloud large_cloud()
+	{
+		SensorCloud cloud{ { kLargeSensor[0] + .5f, kLargeSensor[1] + .5f, kLargeSensor[2] + .5f }, 0, {} };
+		const auto add = [&](int x, int y, int z) {
+			cloud.points.push_back({ static_cast<float>(x - kLargeSensor[0]), static_cast<float>(y - kLargeSensor[1]), static_cast<float>(z - kLargeSensor[2]) });
+		};
+		for (int z = 0; z < kLargeBlock; ++z)
+			for (int y = 0; y < kLargeBlock; ++y)
+				for (int x = 0; x < kLargeBlock; ++x)
+					add(x, y, z);
+		for (const auto& p : kLargeFar)
+			add(p[0], p[1], p[2]);
+		return cloud;
+	}
+
+	/// A quarter, half and three quarters of the way from the sensor to every far point.
+	inline std::vector<std::array<int, 3>> large_cloud_probes()
+	{
+		std::vector<std::array<int, 3>> probes;
+		for (const auto& p : kLargeFar)
+			for (int quarter = 1; quarter <= 3; ++quarter)
+				probes.push_back({ kLargeSensor[0] + (p[0] - kLargeSensor[0]) * quarter / 4, kLargeSensor[1] + (p[1] - kLargeSensor[1]) * quarter / 4,
+					kLargeSensor[2] + (p[2] - kLargeSensor[2]) * quarter / 4 });
+		return probes;
+	}
+
+	/// One probed voxel as text; STATIC_MAP / DYNAMIC_MAP are left out of the status.
+	inline std::string probe_line(const std::array<int, 3>& voxel, const Found& found)
+	{
+		char text[128];
+		std::snprintf(text, sizeof text, "octprobe large_det voxel=%d,%d,%d level=%u base=%u", voxel[0], voxel[1], voxel[2], found.level, found.status & 0x3fu);
+		return text;
+	}
+
 	/// The lookups of all voxels of the find box as text: how many stop at each level, hashes of level / status / occupancy, and a histogram of the occupancy.
 	inline std::string find_line(const std::string& label, const std::vector<Found>& found)
 	{

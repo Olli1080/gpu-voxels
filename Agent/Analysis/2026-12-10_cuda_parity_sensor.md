@@ -14,8 +14,9 @@ As in the pages before: shared plain C++ inputs, a CUDA program that prints one 
 | [cuda_sensor_dump.cu](../../tests/cuda_parity/cuda_sensor_dump.cu) | the CUDA program, 89 lines |
 | [golden/sensor_cuda.txt](../../tests/cuda_parity/golden/sensor_cuda.txt) | the CUDA library with the K48 fix |
 | [golden/sensor_cuda_serial.txt](../../tests/cuda_parity/golden/sensor_cuda_serial.txt) | the same with [serial_ray_cast.patch](../../tests/cuda_parity/serial_ray_cast.patch) (one ray at a time, reference only) |
+| [golden/sensor_large_cuda.txt](../../tests/cuda_parity/golden/sensor_large_cuda.txt) | `cuda_sensor_dump large`: 357914 rays in one insert, K48 and K49 fixed (finding 7) |
 | [golden/sensor_cuda_unfixed_copy.txt](../../tests/cuda_parity/golden/sensor_cuda_unfixed_copy.txt) | the CUDA library before the K48 fix (evidence; recorded before the last case was added, 77 lines) |
-| [test_cuda_parity_sensor.cpp](../../tests/vulkan/test_cuda_parity_sensor.cpp) | 4 Vulkan tests |
+| [test_cuda_parity_sensor.cpp](../../tests/vulkan/test_cuda_parity_sensor.cpp) | 5 Vulkan tests |
 
 CUDA build: user-directory toolkit, sm_61, Release ([build_system.md](../knowledge_base/architecture/build_system.md)); GTX 1060. World points are voxel centres, rotations are quarter turns, so rounding plays no role. The Vulkan sensor model is `{0, 100}` (CUDA `INITIAL_OCCUPIED_PROBABILITY`, `OCCUPIED_UPDATE_PROBABILITY`).
 
@@ -33,7 +34,9 @@ CUDA build: user-directory toolkit, sm_61, Release ([build_system.md](../knowled
 4. **STATIC / DYNAMIC bits (difference, not changed):** CUDA gives the root of a new or cleared tree both bits (`NTree.hpp`), Vulkan's empty tree has neither. Nodes that never received another value differ in exactly these two bits. They do not affect occupancy, collisions or the extraction by "occupied"; a status selection in `extract` that tests them would see the difference.
 5. **First insert:** CUDA fills an empty `GvlNTree` with `build` (STATIC), Vulkan always inserts (DYNAMIC), as documented in [vulkan_octree_facade.md](../knowledge_base/architecture/vulkan_octree_facade.md). The test of scenario 11a builds the first set to compare the status bytes.
 6. With many coarse rays (150 at 4x into a filled tree) even the cube structure of CUDA's tree varied between runs: lost hits change which 8 cells are equal and therefore what is packed. The recorded case uses 6 rays.
-7. **K49 (seen by reading, not reproduced):** `kernel_rayInsert` keeps `from` across the grid-stride loop, so with more free voxels in one call than threads (2688 x 128 = 344064) later rays do not end at the sensor.
+7. **K49 (CUDA bug, reproduced and fixed 2026-12-10):** `kernel_rayInsert` kept `from` across the grid-stride loop, so a thread's second ray ended at its first voxel instead of at the sensor. Reached with more **rays** (distinct measured voxels at the free-space grid) in one insert than threads, 2688 x 128 = 344064; one Kinect frame (at most 307200 points) stays below.
+   - Reproduction (**measured**): a solid 71^3 block plus three far points whose way to the sensor no other ray crosses, deterministic tree. Before the fix all 9 probed voxels on those ways are UNKNOWN (3 runs, identical) and Vulkan has them FREE; the occupied cubes were equal.
+   - After the fix (5 runs, identical): probes and all extracted cubes equal Vulkan; the 89 lines of the small cases are unchanged (one run, unstable occupancy values left out). `serial_ray_cast.patch` lost its kernel hunk, which the fix replaces.
 
 ## Mutation check
 `tools/mutation/specs/sensor_parity.json` (16 mutants of the Vulkan sensor pipeline) against the sensor parity tests of this page **alone**.
@@ -41,12 +44,12 @@ CUDA build: user-directory toolkit, sm_61, Release ([build_system.md](../knowled
 - Alive: S9 (no packing). No difference visible in extraction or lookups (**inferred**: propagation merges 8 equal children anyway). S8 (packing without the equality check) is killed.
 
 ## What was NOT verified
-- Kinect depth image input, `rebuild`, collisions below the full resolution, clouds large enough for K49, sensor origins at the border of the grid, negative coordinates (CUDA casts them without a check, Vulkan drops them).
+- Kinect depth image input, `rebuild`, collisions below the full resolution, large clouds with the probabilistic tree (the large case is deterministic only, the ray kernel is the same), sensor origins at the border of the grid, negative coordinates (CUDA casts them without a check, Vulkan drops them).
 - The occupancy values against CUDA **as shipped** differ by design (finding 3); equality of the values is shown against the patched, serial CUDA build.
 - One CUDA GPU (sm_61).
 
 ## Recommendation / decision needed
-None needed for the comparison. Open choices: fix K49 in the CUDA kernel too (one line), and whether Vulkan's empty tree should carry the STATIC / DYNAMIC bits like CUDA's.
+None needed for the comparison. Open choice: whether Vulkan's empty tree should carry the STATIC / DYNAMIC bits like CUDA's.
 
 ## Promoted knowledge
 [known_issues.md](../knowledge_base/known_issues.md) (K48, K49), [vulkan_octree_sensor.md](../knowledge_base/architecture/vulkan_octree_sensor.md), [current_state.md](../project_state/current_state.md).

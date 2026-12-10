@@ -2,6 +2,7 @@
 // (insertPointCloudWithFreespaceCalculation) for the deterministic and the probabilistic tree. Inputs: parity_sensor_inputs.h. The output is stored in
 // tests/cuda_parity/golden/sensor_cuda.txt and compared by tests/vulkan/test_cuda_parity_sensor.cpp.
 // Usage: cuda_sensor_dump > sensor_cuda.txt
+//        cuda_sensor_dump large > sensor_large_cuda.txt
 #include <cstdio>
 #include <iostream>
 #include <memory>
@@ -74,6 +75,35 @@ namespace
 		std::printf("%s\n", find_line(label, find_all<Leaf>(tree)).c_str());
 	}
 
+	void large_scenario()
+	{
+		auto tree = std::make_unique<NTree::GvlNTreeDet>(1.0f, MT_BITVECTOR_OCTREE);
+		const SensorCloud cloud = large_cloud();
+		const std::array<float, 16> m = pose_matrix(cloud);
+		Matrix4f pose;
+		for (int row = 0; row < 4; ++row)
+			for (int column = 0; column < 4; ++column)
+				pose(row, column) = m[row * 4 + column];
+		tree->insertPointCloudWithFreespaceCalculation(to_points(cloud.points), pose, 1000, 1000);
+
+		thrust::host_vector<Vector3ui> voxels;
+		for (const auto& p : large_cloud_probes())
+			voxels.push_back(Vector3ui(p[0], p[1], p[2]));
+		thrust::host_vector<NTree::FindResult<NTree::Environment::LeafNode>> results(voxels.size());
+		tree->find(voxels, results);
+		std::size_t i = 0;
+		for (const auto& p : large_cloud_probes())
+		{
+			const auto& r = results[i++];
+			std::printf("%s\n", probe_line(p, { r.m_level, static_cast<uint32_t>(r.m_node_data.getStatus()), 0 }).c_str());
+		}
+		std::vector<uint8_t> occupied(256, 0), all(256, 1);
+		for (int s = 0; s < 256; ++s)
+			occupied[s] = (s & 4) ? 1 : 0;
+		std::printf("%s\n", octcubes_line("large_det sel=occupied", extract(*tree, occupied, 0)).c_str());
+		std::printf("%s\n", octcubes_line("large_det sel=all", extract(*tree, all, 0)).c_str());
+	}
+
 	template<class Tree, class Leaf>
 	void sensor_scenarios(const char* kind, MapType type)
 	{
@@ -99,12 +129,20 @@ namespace
 int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
+	const bool large = argc > 1 && std::string(argv[1]) == "large"; // scenario 11d, its own golden file
 	icl_core::logging::initialize(argc, argv);
 	GpuVoxelsSharedPtr gvl = GpuVoxels::getInstance();
 	gvl->initialize(kOctDim, kOctDim, kOctDim, 1.0f);
 
 	using DetLeaf = NTree::Environment::LeafNode;
 	using ProbLeaf = NTree::Environment::LeafNodeProb;
+
+	if (large)
+	{
+		large_scenario();
+		gvl.reset();
+		return 0;
+	}
 
 	// scenario 11a: lookups of the deterministic tree and insert / extraction / lookups of the probabilistic tree with the inserts of scenario 9a
 	{

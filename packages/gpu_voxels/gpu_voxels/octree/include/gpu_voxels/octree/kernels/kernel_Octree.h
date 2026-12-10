@@ -1758,7 +1758,7 @@ namespace gpu_voxels
 			const uint32_t id = blockIdx.x * blockDim.x + threadIdx.x;
 			const uint32_t task_id = blockIdx.x;
 			const uint32_t thread_id = threadIdx.x;
-			gpu_voxels::Vector3ui from = gpu_voxels::Vector3ui(sensor_origin.x() - map_properties.min_x,
+			const gpu_voxels::Vector3ui origin = gpu_voxels::Vector3ui(sensor_origin.x() - map_properties.min_x,
 				sensor_origin.y() - map_properties.min_y,
 				sensor_origin.z() - map_properties.min_z);
 			uint32_t my_voxel_count = 0;
@@ -1766,6 +1766,8 @@ namespace gpu_voxels
 
 			for (voxel_count i = id; i < num_voxel; i += gridDim.x * blockDim.x)
 			{
+				// per ray: SWAP_FROM_TO overwrites it, a thread with a second ray would otherwise aim that one at its first voxel (K49)
+				gpu_voxels::Vector3ui from = origin;
 				gpu_voxels::Vector3ui to = gpu_voxels::Vector3ui(map_properties.coordinate_x[i] - map_properties.min_x,
 					map_properties.coordinate_y[i] - map_properties.min_y,
 					map_properties.coordinate_z[i] - map_properties.min_z);

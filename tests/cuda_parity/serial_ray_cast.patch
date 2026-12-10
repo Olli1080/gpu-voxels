@@ -1,5 +1,5 @@
-Reference build only, never apply to the library for use: casts the free space rays of NTree one at a time (one thread) and starts every ray at the sensor,
-so that no hit is lost. It produced tests/cuda_parity/golden/sensor_cuda_serial.txt (git apply, build cuda_sensor_dump, run, git checkout the two files).
+Reference build only, never apply to the library for use: casts the free space rays of NTree one at a time (one thread),
+so that no hit is lost. It produced tests/cuda_parity/golden/sensor_cuda_serial.txt (git apply, build cuda_sensor_dump, run, git checkout the file).
 
 diff --git a/packages/gpu_voxels/gpu_voxels/octree/include/gpu_voxels/octree/NTree.hpp b/packages/gpu_voxels/gpu_voxels/octree/include/gpu_voxels/octree/NTree.hpp
 index 883f7d3..f446b23 100644
@@ -14,16 +14,3 @@ index 883f7d3..f446b23 100644
  				D_PTR(d_voxel_count), map_properties);
  			CHECK_CUDA_ERROR();
  			HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
-diff --git a/packages/gpu_voxels/gpu_voxels/octree/include/gpu_voxels/octree/kernels/kernel_Octree.h b/packages/gpu_voxels/gpu_voxels/octree/include/gpu_voxels/octree/kernels/kernel_Octree.h
-index 159510f..ee1d121 100644
---- a/packages/gpu_voxels/gpu_voxels/octree/include/gpu_voxels/octree/kernels/kernel_Octree.h
-+++ b/packages/gpu_voxels/gpu_voxels/octree/include/gpu_voxels/octree/kernels/kernel_Octree.h
-@@ -1766,6 +1766,8 @@ namespace gpu_voxels
- 
- 			for (voxel_count i = id; i < num_voxel; i += gridDim.x * blockDim.x)
- 			{
-+				// serial_ray_cast.patch: every ray starts at the sensor again (SWAP_FROM_TO below leaves the previous voxel in `from`)
-+				from = gpu_voxels::Vector3ui(sensor_origin.x() - map_properties.min_x, sensor_origin.y() - map_properties.min_y, sensor_origin.z() - map_properties.min_z);
- 				gpu_voxels::Vector3ui to = gpu_voxels::Vector3ui(map_properties.coordinate_x[i] - map_properties.min_x,
- 					map_properties.coordinate_y[i] - map_properties.min_y,
- 					map_properties.coordinate_z[i] - map_properties.min_z);
