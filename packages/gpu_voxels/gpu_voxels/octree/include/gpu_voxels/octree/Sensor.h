@@ -113,8 +113,9 @@ namespace gpu_voxels {
 
 			__host__ __device__
 				Sensor(const Sensor& other) :
-				pose(other.pose), data_width(other.data_width), data_height(
-					other.data_height)
+				pose(other.pose), data_width(other.data_width), data_height(other.data_height),
+				// all members: leaving sensorModel out gave every voxel of a sensor insert occupancy 0 (K48)
+				object_data(other.object_data), free_space_data(other.free_space_data), sensorModel(other.sensorModel)
 			{
 			}
 

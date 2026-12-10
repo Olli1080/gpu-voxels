@@ -38,7 +38,7 @@ Mutants run against the parity tests of this page **alone** (`tools/mutation/mut
 - Only one CUDA GPU (sm_61).
 
 ## Recommendation / decision needed
-None. The next candidates are the probabilistic octree with the sensor pipeline and the distance maps.
+None. The probabilistic octree with the sensor pipeline was compared afterwards ([2026-12-10_cuda_parity_sensor.md](2026-12-10_cuda_parity_sensor.md)); next candidate: the distance maps.
 
 ## Promoted knowledge
 [vulkan_octree_build.md](../knowledge_base/architecture/vulkan_octree_build.md) and [vulkan_octree_collision.md](../knowledge_base/architecture/vulkan_octree_collision.md) (parity notes), [vulkan_gpu_voxels_files.md](../knowledge_base/architecture/vulkan_gpu_voxels_files.md), [current_state.md](../project_state/current_state.md).

@@ -1,0 +1,98 @@
+[
+ {
+  "name": "S1 object occupancy ignores the point count",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_run_counts.comp",
+  "old": "pc.update_probability * int(min(count, 255u))",
+  "new": "pc.update_probability"
+ },
+ {
+  "name": "S2 object occupancy clamps at 126",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_run_counts.comp",
+  "old": "-127, 127);",
+  "new": "-127, 126);"
+ },
+ {
+  "name": "S3 ray leaves out its last cell",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_ray_cast.comp",
+  "old": "int n = 1 + d.x + d.y + d.z;",
+  "new": "int n = d.x + d.y + d.z;"
+ },
+ {
+  "name": "S4 ray prefers x on a tie",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_ray_cast.comp",
+  "old": "if (error_xy > 0 && error_xz > 0)",
+  "new": "if (error_xy >= 0 && error_xz >= 0)"
+ },
+ {
+  "name": "S5 ray prefers y on a tie with z",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_ray_cast.comp",
+  "old": "else if (error_yz > 0)",
+  "new": "else if (error_yz >= 0)"
+ },
+ {
+  "name": "S6 rays do not add up",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_ray_cast.comp",
+  "old": "atomicAdd(counts[uint(p.x) + uint(size.x) * (uint(p.y) + uint(size.y) * uint(p.z))], 1u);",
+  "new": "counts[uint(p.x) + uint(size.x) * (uint(p.y) + uint(size.y) * uint(p.z))] = 1u;"
+ },
+ {
+  "name": "S7 free value ignores the ray count",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_free_values.comp",
+  "old": "max(pc.free_update * int(min(count, 255u)), pc.min_probability)",
+  "new": "pc.free_update"
+ },
+ {
+  "name": "S8 packing ignores unequal values",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_free_pack.comp",
+  "old": "if (free_mask == 255u && equal)",
+  "new": "if (free_mask == 255u)"
+ },
+ {
+  "name": "S9 no packing",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_free_pack.comp",
+  "old": "if (free_mask == 255u && equal)",
+  "new": "if (free_mask == 255u && equal && pc.groups == 0u)"
+ },
+ {
+  "name": "S10 free space inserted hard",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/Octree.cpp",
+  "old": "OctreeDatum::Free, OctreeInsertMode::Soft, prob ? &cubes[l].values",
+  "new": "OctreeDatum::Free, OctreeInsertMode::Hard, prob ? &cubes[l].values"
+ },
+ {
+  "name": "S11 objects inserted soft",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/Octree.cpp",
+  "old": "OctreeDatum::Occupied, OctreeInsertMode::Hard, prob ? &objects.occupancy",
+  "new": "OctreeDatum::Occupied, OctreeInsertMode::Soft, prob ? &objects.occupancy"
+ },
+ {
+  "name": "S12 free cubes without their values",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/Octree.cpp",
+  "old": "prob ? &cubes[l].values : nullptr",
+  "new": "nullptr"
+ },
+ {
+  "name": "S13 objects without their values",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/Octree.cpp",
+  "old": "prob ? &objects.occupancy : nullptr",
+  "new": "nullptr"
+ },
+ {
+  "name": "S14 sensor origin ignores the free scale",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/Octree.cpp",
+  "old": "std::floor(double(pose(a, 3)) / (double(voxel_side_length) * options.free_space_scale))",
+  "new": "std::floor(double(pose(a, 3)) / double(voxel_side_length))"
+ },
+ {
+  "name": "S15 free voxels from the object grid",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/Octree.cpp",
+  "old": "if (options.free_space_scale != options.object_scale)\n\t\t\t\t\tseparate_free",
+  "new": "if (options.free_space_scale == 12345)\n\t\t\t\t\tseparate_free"
+ },
+ {
+  "name": "S16 pose rows without the translation",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/octree_sensor_voxels.comp",
+  "old": "dot(pc.row0.xyz, p) + pc.row0.w, ",
+  "new": "dot(pc.row0.xyz, p) + pc.row0.w + 1.0, "
+ }
+]

@@ -1,0 +1,89 @@
+octfind det stage=0 levels=3:4096,4:28672,5:77824, level=e42080be371e4383 base=ec43d414f1e25383 status=677a4b3af2625383 occ=4f4ed6638b614383 st=66:110080,68:512, values=0:110592,
+octree prob stage=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree prob stage=0 sel=all count=78 levels=3:8,4:7,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=deac87e884f85093
+octfind prob stage=0 levels=3:4096,4:28672,5:77824, level=e42080be371e4383 base=2555907fefbf0383 status=dffb59088d0f0383 occ=7cc5ba47c5999583 st=66:110592, values=-128:110080,127:512,
+octfind det stage=1 levels=0:1168,1:7024,2:20480,3:4096,5:77824, level=5f21fbff5c6fba33 base=43069b21c8984613 status=869d17892b8b0d93 occ=4f4ed6638b614383 st=66:102910,82:7024,132:146,196:512, values=0:110592,
+octree prob stage=1 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree prob stage=1 sel=all count=2437 levels=0:1168,1:878,2:320,3:8,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=25c69c239814d98f
+octfind prob stage=1 levels=0:1168,1:7024,2:20480,3:4096,5:77824, level=5f21fbff5c6fba33 base=d2cdd252a702e583 status=d807fe438fb97583 occ=25ff413134a25031 st=66:78336,130:25232,146:7024, values=-128:109934,127:658,
+octfind det stage=2 levels=0:1168,1:7024,2:20480,3:4096,5:77824, level=5f21fbff5c6fba33 base=43069b21c8984613 status=869d17892b8b0d93 occ=4f4ed6638b614383 st=66:102910,82:7024,132:146,196:512, values=0:110592,
+octree prob stage=2 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree prob stage=2 sel=all count=4642 levels=0:1952,1:1532,2:826,3:133,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=003a124d9e8eb727
+octfind prob stage=2 levels=0:1168,1:7024,2:20480,3:4096,5:77824, level=5f21fbff5c6fba33 base=d2cdd252a702e583 status=d807fe438fb97583 occ=25ff413134a25031 st=66:78336,130:25232,146:7024, values=-128:109934,127:658,
+octfind det stage=3 levels=0:1616,1:9200,2:19392,3:2560,5:77824, level=261c8da47e15c933 base=806ec18ac5b86bc5 status=2991585d80474ac5 occ=4f4ed6638b614383 st=66:100675,68:1,82:9200,132:204,196:512, values=0:110592,
+octree prob stage=3 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree prob stage=3 sel=all count=5342 levels=0:2400,1:1804,2:809,3:130,4:39,5:63,6:55,8:7,9:7,10:7,11:7,12:7,13:7, hash=f2c54379dee6bc39
+octfind prob stage=3 levels=0:1616,1:9200,2:19392,3:2560,5:77824, level=261c8da47e15c933 base=58e020512c643583 status=d29313238d7c3583 occ=b143e3590c4fce7c st=66:78336,130:23056,146:9200, values=-128:109875,127:717,
+octcoll prob_bitmap off=0,0,0 count=19 types=[]
+octcoll prob_probmap off=0,0,0 count=19 types=[]
+octcoll prob_bitlist off=0,0,0 count=19 types=[]
+octcoll prob_bitmap off=1,0,0 count=17 types=[]
+octcoll prob_probmap off=1,0,0 count=21 types=[]
+octcoll prob_bitlist off=1,0,0 count=17 types=[]
+octcoll prob_bitmap off=2,-1,3 count=8 types=[]
+octcoll prob_probmap off=2,-1,3 count=10 types=[]
+octcoll prob_bitlist off=2,-1,3 count=8 types=[]
+octcoll prob_bitmap off=-4,5,0 count=7 types=[]
+octcoll prob_probmap off=-4,5,0 count=4 types=[]
+octcoll prob_bitlist off=-4,5,0 count=7 types=[]
+octcoll prob_tree off=0,0,0 count=65 types=[]
+octree sensor_det one_ray step=0 sel=occupied count=1 levels=0:1, hash=2d925f9888feb2a6
+octree sensor_det one_ray step=0 sel=all count=211 levels=0:80,1:30,2:19,3:13,4:6,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=c62e4e5ef3e1ea85
+octfind sensor_det one_ray step=0 levels=0:80,1:240,2:1216,3:6656,4:24576,5:77824, level=292818f0ef9019f3 base=de744477c7b17c07 status=1723f7bfc767fac7 occ=4f4ed6638b614383 st=129:18,132:1,194:110333,210:240, values=0:110592,
+octree sensor_det few_rays step=0 sel=occupied count=5 levels=0:5, hash=7c58ee89e6987cdf
+octree sensor_det few_rays step=0 sel=all count=617 levels=0:320,1:120,2:68,3:29,4:19,5:5,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=ba824db53830c299
+octfind sensor_det few_rays step=0 levels=0:320,1:960,2:4352,3:14848,4:45056,5:45056, level=7ffb89ca13969143 base=5afb57dbc6e344c7 status=045cefdcc88ea987 occ=4f4ed6638b614383 st=129:78,132:5,194:109549,210:960, values=0:110592,
+octree sensor_det repeated step=0 sel=occupied count=2 levels=0:2, hash=7f4d6ea06c701ce3
+octree sensor_det repeated step=0 sel=all count=295 levels=0:136,1:47,2:32,3:11,4:6,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=bf6cf4846c6f7315
+octfind sensor_det repeated step=0 levels=0:136,1:376,2:2048,3:5632,4:24576,5:77824, level=0db7905c88883c9b base=b248c85e45075640 status=9883899bf0ea9700 occ=4f4ed6638b614383 st=129:31,132:2,194:110183,210:376, values=0:110592,
+octree sensor_det cloud step=0 sel=occupied count=200 levels=0:200, hash=32f926cb64067178
+octree sensor_det cloud step=0 sel=all count=10788 levels=0:8688,1:1466,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=9aab3e8d18e99cb1
+octfind sensor_det cloud step=0 levels=0:8688,1:11728,2:27712,3:58368,5:4096, level=a7cdd4e0b72cd993 base=4d12fb774a608020 status=0ca6e3b529c07ae0 occ=4f4ed6638b614383 st=129:2685,132:200,145:224,194:95979,210:11504, values=0:110592,
+octree sensor_det cloud_free4 step=0 sel=occupied count=200 levels=0:200, hash=32f926cb64067178
+octree sensor_det cloud_free4 step=0 sel=all count=3459 levels=0:1584,1:1114,2:556,3:118,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=79cb697cb5554f75
+octfind sensor_det cloud_free4 step=0 levels=0:1584,1:8912,2:35584,3:60416,5:4096, level=84667c6cad6fbc53 base=e6abe2058ac6f2ed status=10dded9089bf336d occ=4f4ed6638b614383 st=129:10728,132:200,145:8912,194:90752, values=0:110592,
+octree sensor_det cloud_free2_object2 step=0 sel=occupied count=198 levels=1:198, hash=43a1a628f2553815
+octree sensor_det cloud_free2_object2 step=0 sel=all count=2997 levels=1:2360,2:433,3:117,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=4f5ac54296eaef77
+octfind sensor_det cloud_free2_object2 step=0 levels=1:18880,2:27712,3:59904,5:4096, level=a7061cce3271ba43 base=1714d43587c9bda3 status=a5cff95a18f4a1a3 occ=4f4ed6638b614383 st=129:1216,145:6048,148:1584,194:90496,210:11248, values=0:110592,
+octree sensor_det two_poses step=0 sel=occupied count=200 levels=0:200, hash=32f926cb64067178
+octree sensor_det two_poses step=0 sel=all count=10788 levels=0:8688,1:1466,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=9aab3e8d18e99cb1
+octfind sensor_det two_poses step=0 levels=0:8688,1:11728,2:27712,3:58368,5:4096, level=a7cdd4e0b72cd993 base=4d12fb774a608020 status=0ca6e3b529c07ae0 occ=4f4ed6638b614383 st=129:2685,132:200,145:224,194:95979,210:11504, values=0:110592,
+octree sensor_det two_poses step=1 sel=occupied count=338 levels=0:338, hash=ce641a0d866df6f4
+octree sensor_det two_poses step=1 sel=all count=13042 levels=0:10832,1:1582,2:433,3:108,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=96914c588820c365
+octfind sensor_det two_poses step=1 levels=0:10832,1:12656,2:27712,3:55296,5:4096, level=506968c09373f573 base=2ce68d0df056165b status=27067a63d039a59b occ=4f4ed6638b614383 st=129:3107,132:298,145:208,193:495,194:93996,196:40,209:248,210:12200, values=0:110592,
+octree sensor_det fine_then_coarse step=0 sel=occupied count=200 levels=0:200, hash=32f926cb64067178
+octree sensor_det fine_then_coarse step=0 sel=all count=10788 levels=0:8688,1:1466,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=9aab3e8d18e99cb1
+octfind sensor_det fine_then_coarse step=0 levels=0:8688,1:11728,2:27712,3:58368,5:4096, level=a7cdd4e0b72cd993 base=4d12fb774a608020 status=0ca6e3b529c07ae0 occ=4f4ed6638b614383 st=129:2685,132:200,145:224,194:95979,210:11504, values=0:110592,
+octree sensor_det fine_then_coarse step=1 sel=occupied count=191 levels=0:185,2:6, hash=adff2d4802a54d37
+octree sensor_det fine_then_coarse step=1 sel=all count=10032 levels=0:7968,1:1412,2:451,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=dcfe403d5d386339
+octfind sensor_det fine_then_coarse step=1 levels=0:7968,1:11296,2:28864,3:58368,5:4096, level=175dcdb83b7a1223 base=90d58f0c4256ee5a status=0febe619bb59bdda occ=4f4ed6638b614383 st=129:2427,132:185,145:200,193:960,194:95340,196:384,210:11096, values=0:110592,
+octree sensor_prob one_ray step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob one_ray step=0 sel=all count=211 levels=0:80,1:30,2:19,3:13,4:6,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=c62e4e5ef3e1ea85
+octfind sensor_prob one_ray step=0 levels=0:80,1:240,2:1216,3:6656,4:24576,5:77824, level=292818f0ef9019f3 base=ef4179adf9510d83 status=601c367ce7075183 occ=dcd29fbeedcfc3e9 st=130:110352,146:240, values=-128:110573,-10:18,90:1,
+octree sensor_prob few_rays step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob few_rays step=0 sel=all count=617 levels=0:320,1:120,2:68,3:29,4:19,5:5,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=ba824db53830c299
+octfind sensor_prob few_rays step=0 levels=0:320,1:960,2:4352,3:14848,4:45056,5:45056, level=7ffb89ca13969143 base=d63517632eac4383 status=7e829292f68c4383 occ=c60289906684d62b st=130:109632,146:960, values=-128:110509,-50:1,-20:1,-10:76,90:5,
+octree sensor_prob repeated step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob repeated step=0 sel=all count=295 levels=0:136,1:47,2:32,3:11,4:6,5:7,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=bf6cf4846c6f7315
+octfind sensor_prob repeated step=0 levels=0:136,1:376,2:2048,3:5632,4:24576,5:77824, level=0db7905c88883c9b base=dce5164505986c83 status=893350de77480883 occ=51abdf0e65cd4994 st=130:110216,146:376, values=-128:110559,-20:1,-10:30,90:1,117:1,
+octree sensor_prob cloud step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob cloud step=0 sel=all count=10970 levels=0:8896,1:1440,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=b5c69e6168d59305
+octfind sensor_prob cloud step=0 levels=0:8896,1:11520,2:27712,3:58368,5:4096, level=daa5cf766982ef43 base=9dcf819336edc383 status=ba230a145c3f6f83 occ=7df53c2e5abb655d st=130:99072,146:11520, values=-128:107483,-127:20,-120:2,-110:2,-100:2,-90:1,-80:2,-70:8,-60:14,-50:26,-40:49,-30:98,-20:387,-10:2298,70:4,80:19,90:177,
+octree sensor_prob cloud_free4 step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob cloud_free4 step=0 sel=all count=3466 levels=0:1584,1:1114,2:564,3:117,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=41066b77840184c5
+octfind sensor_prob cloud_free4 step=0 levels=0:1584,1:8912,2:36096,3:59904,5:4096, level=be9d290213d2c653 base=1eb23caeb0211983 status=fccfdd4d47483d83 occ=d1c82ab08b017c06 st=130:101680,146:8912, values=-128:90752,-127:701,-120:128,-110:126,-100:254,-90:190,-80:192,-70:376,-60:509,-50:885,-40:827,-30:1775,-20:4190,-10:9487,100:200,
+octree sensor_prob cloud_free2_object2 step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob cloud_free2_object2 step=0 sel=all count=3130 levels=1:2512,2:414,3:117,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=91a244b581cac40b
+octfind sensor_prob cloud_free2_object2 step=0 levels=1:20096,2:26496,3:59904,5:4096, level=2f02f2cbc626de03 base=d71f9cd24ef57383 status=966e8389efe57383 occ=c36cd884964aad33 st=130:90496,146:20096, values=-128:101744,-127:128,-120:40,-110:32,-80:8,-70:72,-60:136,-50:120,-40:256,-30:488,-20:1464,-10:4520,100:1568,127:16,
+octree sensor_prob two_poses step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob two_poses step=0 sel=all count=10970 levels=0:8896,1:1440,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=b5c69e6168d59305
+octfind sensor_prob two_poses step=0 levels=0:8896,1:11520,2:27712,3:58368,5:4096, level=daa5cf766982ef43 base=9dcf819336edc383 status=ba230a145c3f6f83 occ=7df53c2e5abb655d st=130:99072,146:11520, values=-128:107483,-127:20,-120:2,-110:2,-100:2,-90:1,-80:2,-70:8,-60:14,-50:26,-40:49,-30:98,-20:387,-10:2298,70:4,80:19,90:177,
+octree sensor_prob two_poses step=1 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob two_poses step=1 sel=all count=13427 levels=0:11272,1:1527,2:433,3:108,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=ad844883e826dec1
+octfind sensor_prob two_poses step=1 levels=0:11272,1:12216,2:27712,3:55296,5:4096, level=3d239957446520db base=75cd4f2a8957d483 status=a9508f7b9419e083 occ=61c85fa9137ba5ff st=130:98376,146:12216, values=-128:106196,-127:35,-120:3,-110:5,-100:7,-90:10,-80:8,-70:23,-60:28,-57:1,-50:56,-40:101,-30:222,-20:623,-10:2926,30:1,40:2,60:3,70:15,80:46,90:281,
+octree sensor_prob fine_then_coarse step=0 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob fine_then_coarse step=0 sel=all count=10970 levels=0:8896,1:1440,2:433,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=b5c69e6168d59305
+octfind sensor_prob fine_then_coarse step=0 levels=0:8896,1:11520,2:27712,3:58368,5:4096, level=daa5cf766982ef43 base=9dcf819336edc383 status=ba230a145c3f6f83 occ=7df53c2e5abb655d st=130:99072,146:11520, values=-128:107483,-127:20,-120:2,-110:2,-100:2,-90:1,-80:2,-70:8,-60:14,-50:26,-40:49,-30:98,-20:387,-10:2298,70:4,80:19,90:177,
+octree sensor_prob fine_then_coarse step=1 sel=occupied count=0 levels= hash=14650fb0739d0383
+octree sensor_prob fine_then_coarse step=1 sel=all count=10788 levels=0:8720,1:1430,2:437,3:114,4:30,5:1,6:7,7:7,8:7,9:7,10:7,11:7,12:7,13:7, hash=9dd27699cc7f36f1
+octfind sensor_prob fine_then_coarse step=1 levels=0:8720,1:11440,2:27968,3:58368,5:4096, level=cb153b4d8f07cb73 base=8e43b5d290a65d83 status=3ade2dc3954e6983 occ=b1a149f005ee0738 st=130:99152,146:11440, values=-128:106436,-127:687,-120:2,-110:2,-100:4,-90:5,-80:14,-70:23,-60:19,-50:25,-40:52,-30:160,-20:412,-10:2171,10:1,60:1,70:5,80:22,90:167,100:384,

@@ -1,0 +1,133 @@
+// Inputs and line formats of scenario 11 (CUDA GvlNTreeProb / GvlNTreeDet against the Vulkan Octree): the probabilistic tree and the point cloud insert with free
+// space. Plain C++, shared by the CUDA dump (cuda_sensor_dump.cu) and the Vulkan test (tests/vulkan/test_cuda_parity_sensor.cpp).
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "parity_octree_inputs.h"
+
+namespace gvl_parity
+{
+	/// The voxels that are looked up after every step: all voxels of [0, kFindDim)^3 (x fastest).
+	inline constexpr int kFindDim = 48;
+
+	/// What a lookup returns.
+	struct Found
+	{
+		uint32_t level;
+		uint32_t status;
+		int occupancy; ///< probabilistic tree only, 0 for the deterministic one
+	};
+
+	/// One cloud with its sensor pose: the points are in sensor coordinates, world = rotation * p + translation, `quarter_turns` rotates around z by 90 degrees
+	/// steps (exact in float). Every world point is a voxel centre (translation .5, points whole numbers), so that rounding plays no role.
+	struct SensorCloud
+	{
+		std::array<float, 3> translation;
+		int quarter_turns;
+		std::vector<std::array<float, 3>> points;
+		uint32_t free_scale = 0;   ///< 0: the scale of the case
+		uint32_t object_scale = 0; ///< 0: the scale of the case
+	};
+
+	struct SensorCase
+	{
+		const char* name;
+		uint32_t free_scale;   ///< side of a free space cell in voxels (CUDA free_space_resolution / 1000)
+		uint32_t object_scale; ///< the same for the object voxels
+		std::vector<SensorCloud> clouds; ///< inserted one after the other into the same tree
+	};
+
+	/// The rotation of a cloud as a row major 4 x 4 matrix.
+	inline std::array<float, 16> pose_matrix(const SensorCloud& cloud)
+	{
+		static const float cosines[4] = { 1, 0, -1, 0 };
+		static const float sines[4] = { 0, 1, 0, -1 };
+		const float c = cosines[cloud.quarter_turns & 3], s = sines[cloud.quarter_turns & 3];
+		return { c, -s, 0, cloud.translation[0], s, c, 0, cloud.translation[1], 0, 0, 1, cloud.translation[2], 0, 0, 0, 1 };
+	}
+
+	/// `count` random points with whole coordinates in [-range, range] per axis, not the origin itself.
+	inline std::vector<std::array<float, 3>> random_rays(uint64_t seed, int count, int range)
+	{
+		Lcg rng(seed);
+		std::vector<std::array<float, 3>> points;
+		while (static_cast<int>(points.size()) < count)
+		{
+			const int x = static_cast<int>(rng.next() % static_cast<uint32_t>(2 * range + 1)) - range;
+			const int y = static_cast<int>(rng.next() % static_cast<uint32_t>(2 * range + 1)) - range;
+			const int z = static_cast<int>(rng.next() % static_cast<uint32_t>(2 * range + 1)) - range;
+			if (x != 0 || y != 0 || z != 0)
+				points.push_back({ static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) });
+		}
+		return points;
+	}
+
+	inline std::vector<SensorCase> sensor_cases()
+	{
+		const std::array<float, 3> centre{ 20.5f, 20.5f, 20.5f };
+		const SensorCloud one{ centre, 0, { { 10, 3, -5 } } };
+		const SensorCloud few{ centre, 0, { { 14, 0, 0 }, { -14, 0, 0 }, { 0, 14, 0 }, { 0, 0, -14 }, { 9, 9, 9 } } };
+		const SensorCloud cloud{ centre, 0, random_rays(121, 200, 15) };
+		const SensorCloud turned{ { 24.5f, 18.5f, 22.5f }, 1, random_rays(122, 150, 12) };
+		SensorCloud repeated{ centre, 0, {} };
+		for (int i = 0; i < 3; ++i)
+			repeated.points.push_back({ 8, 8, 0 }); // one voxel hit three times: the occupancy of the object voxel clamps
+		repeated.points.push_back({ -8, 2, 6 });
+		SensorCloud coarse{ turned.translation, 0, random_rays(123, 6, 12) }; // few rays: with many, CUDA's lost hits change what it packs from run to run
+		coarse.free_scale = 4;
+		coarse.object_scale = 4; // cubes of 4^3 voxels over the fine structure of the first cloud: here a soft and a hard insert differ
+		return {
+			{ "one_ray", 1, 1, { one } },
+			{ "few_rays", 1, 1, { few } },
+			{ "repeated", 1, 1, { repeated } },
+			{ "cloud", 1, 1, { cloud } },
+			{ "cloud_free4", 4, 1, { cloud } },
+			{ "cloud_free2_object2", 2, 2, { cloud } },
+			{ "two_poses", 1, 1, { cloud, turned } },
+			{ "fine_then_coarse", 1, 1, { cloud, coarse } },
+		};
+	}
+
+	/// The lookups of all voxels of the find box as text: how many stop at each level, hashes of level / status / occupancy, and a histogram of the occupancy.
+	inline std::string find_line(const std::string& label, const std::vector<Found>& found)
+	{
+		uint64_t level_hash = 1469598103934665603ULL, status_hash = level_hash, occupancy_hash = level_hash, base_hash = level_hash;
+		const auto mix = [](uint64_t& h, uint64_t v) { h = (h ^ v) * 1099511628211ULL; };
+		uint32_t levels[16] = {};
+		uint32_t histogram[256] = {};
+		uint32_t statuses[256] = {};
+		for (const Found& f : found)
+		{
+			mix(level_hash, f.level);
+			mix(status_hash, f.status);
+			mix(base_hash, f.status & 0x3f); // without STATIC_MAP / DYNAMIC_MAP
+			mix(occupancy_hash, static_cast<uint64_t>(f.occupancy + 128));
+			if (f.level < 16)
+				++levels[f.level];
+			++histogram[(f.occupancy + 128) & 255];
+			++statuses[f.status & 255];
+		}
+		std::string text = "octfind " + label + " levels=";
+		for (int l = 0; l < 16; ++l)
+			if (levels[l])
+				text += std::to_string(l) + ":" + std::to_string(levels[l]) + ",";
+		char hashes[128];
+		std::snprintf(hashes, sizeof hashes, " level=%016llx base=%016llx status=%016llx occ=%016llx", static_cast<unsigned long long>(level_hash),
+			static_cast<unsigned long long>(base_hash), static_cast<unsigned long long>(status_hash), static_cast<unsigned long long>(occupancy_hash));
+		text += hashes;
+		text += " st=";
+		for (int v = 0; v < 256; ++v)
+			if (statuses[v])
+				text += std::to_string(v) + ":" + std::to_string(statuses[v]) + ",";
+		text += " values=";
+		for (int v = 0; v < 256; ++v)
+			if (histogram[v])
+				text += std::to_string(v - 128) + ":" + std::to_string(histogram[v]) + ",";
+		return text;
+	}
+}

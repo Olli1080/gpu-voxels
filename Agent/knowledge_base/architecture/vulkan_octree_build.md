@@ -6,7 +6,7 @@ Status: **Tested, not Parity** (no CUDA toolkit here, the reference rules are in
 ## API (read-only core)
 | Call | Contract |
 |---|---|
-| `Octree(Context&, OctreeKind)` | throws `VulkanError` without `bufferDeviceAddress`; starts as the empty tree (root block only: status UNKNOWN, probabilistic occupancy -128) |
+| `Octree(Context&, OctreeKind)` | throws `VulkanError` without `bufferDeviceAddress`; starts as the empty tree (root block only: status UNKNOWN, probabilistic occupancy -128); CUDA's empty tree also has STATIC_MAP and DYNAMIC_MAP on the root, this one does not ([parity 2026-12-10](../../Analysis/2026-12-10_cuda_parity_sensor.md)) |
 | `build(span<OctreeVoxel>)` / `build_from_ids(span<uint64_t>)` | replaces the tree; duplicates merged; coordinates >= 2^14 / ids >= 2^42 are dropped and counted (`dropped_count()`; CUDA only asserts); at most `kMaxVoxels` = 16 776 960 inputs per build (`Primitives::kMaxSortElements`); blocking |
 | `clear()`, `voxel_count()`, `memory_usage()` | back to the empty tree; distinct voxels; bytes and allocated blocks per level |
 | `find(span<uint64_t>)` | GPU batch lookup; the walk from the root stops at a leaf, a node without children or a **uniform node** (no PART flag, CUDA treats such nodes as leaves although it keeps their children); result `(level, status, occupancy)`, level 255 = id outside the tree |
