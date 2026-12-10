@@ -9,7 +9,7 @@ GTX 1060 (CUDA 12.8) and GTX 1060 + UHD 770 (Vulkan). `tests/cuda_parity/parity_
 ## Compared and equal
 - DH matrices of both conventions (16 parameter sets, revolute and prismatic).
 - `KinematicChain`, 6 links (one without cloud), both conventions, over joint changes, base changes and a new link cloud: all frames, all transformed points, the configuration; further call orders and link clouds that change their size (K53, K56).
-- `MetaPointCloud` transformation of one sub cloud, of a list of sub clouds, from a start index, in place, empty sub cloud included, the whole cloud. Clouds that are added or resized: host and device copy (the Vulkan side builds the final cloud directly).
+- `MetaPointCloud` transformation of one sub cloud, of a list of sub clouds, from a start index, in place, empty sub cloud included, the whole cloud. Clouds that are added or resized: host and device copy.
 - Insertion of a meta cloud (overlapping, empty and out-of-map sub clouds) into bit map, probabilistic map (inserted twice), distance map (obstacles, also CUDA's variant with meanings per sub cloud), bit list and counting list (one meaning, one per sub cloud, twice into one list), deterministic octree.
 - Self collision check: default meanings and masks (also twice and into a filled map), custom masks, custom meanings with default masks.
 - Robot to map: grid-friendly chain in 4 configurations, transformed clouds into a bit map with self collision check.
@@ -27,7 +27,6 @@ GTX 1060 (CUDA 12.8) and GTX 1060 + UHD 770 (Vulkan). `tests/cuda_parity/parity_
 
 ## Differences that are not CUDA errors
 - The octree takes occupancy only: CUDA inserts every sub cloud with the first meaning, Vulkan throws for meanings it cannot store (compared with `eBVM_OCCUPIED`).
-- Vulkan `update_cloud` / `update_link_cloud` refuse another number of points and there is no `add_cloud`. CUDA offers both; `updateRobotPart` documents that the size may differ. **Open gap of the port.**
 - Distance maps accept `eBVM_OCCUPIED` only; any other meaning resets the voxel in CUDA, Vulkan throws.
 
 ## Reproducibility
@@ -35,6 +34,9 @@ Probabilistic maps are fed without duplicate voxels: CUDA updates them without a
 
 ## Mutation check
 `tools/mutation/specs/robot_parity.json` (16 mutants of the Vulkan kernels and classes): **all 16 caught**, before and after the fixes.
+
+## Gap of the port closed (2026-12-10)
+At first `update_cloud` / `update_link_cloud` refused another number of points and there was no `add_cloud`, so the references were clouds built with the final content. Now `MetaPointCloud::update_cloud` accepts any size and `add_cloud` appends a sub cloud: new buffer, unchanged sub clouds copied on the GPU, the chain rebuilds its target. `CudaParityMetaCloudResize` performs the operations of the dump and equals CUDA. `tools/mutation/specs/meta_cloud_resize.json`: 9 of 9 mutants caught. Cloud names stay absent in Vulkan (the chain and the facade address links).
 
 ## Not compared
 The `GpuVoxels` facade robot calls (wrappers of the compared calls), loading link clouds from files other than `.xyz` on the CUDA side, `transformSubClouds` with more than 5 sub clouds, large clouds, the URDF robot (not ported).

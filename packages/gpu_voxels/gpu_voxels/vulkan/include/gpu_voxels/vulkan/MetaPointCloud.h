@@ -8,7 +8,7 @@
  *
  * Counterpart of the CUDA MetaPointCloud: the accumulated points live in one buffer, sub cloud i occupies
  * [offset(i), offset(i) + size(i)). Points are stored as packed floats (x, y, z), stride 12 bytes.
- * Differences to CUDA: no host mirror (download on demand); size mismatches between source and target of a
+ * Differences to CUDA: no host mirror (download on demand); no cloud names; size mismatches between source and target of a
  * transformation throw VulkanError instead of logging an error and silently doing nothing.
  */
 #ifndef GPU_VOXELS_VULKAN_META_POINT_CLOUD_H_INCLUDED
@@ -60,8 +60,11 @@ namespace gpu_voxels::vulkan
 		[[nodiscard]] DeviceBuffer& points() { return *points_; }
 		[[nodiscard]] Context& context() const { return *context_; }
 
-		/// Replace the points of one sub cloud (the size must not change).
+		/// Replace the points of one sub cloud (CUDA updatePointCloud). The number of points may change: the buffer is then replaced, the other
+		/// sub clouds keep their points (copied on the GPU) and the device address of points() changes. A failed allocation changes nothing.
 		void update_cloud(uint32_t cloud, std::span<const Point3f> points);
+		/// Appends a sub cloud (CUDA addCloud), reallocating like update_cloud. eturn index of the new sub cloud
+		uint32_t add_cloud(std::span<const Point3f> points);
 		[[nodiscard]] std::vector<Point3f> download() const;
 		[[nodiscard]] std::vector<Point3f> download_cloud(uint32_t cloud) const;
 
@@ -79,6 +82,9 @@ namespace gpu_voxels::vulkan
 	private:
 		void check_compatible(const MetaPointCloud& out) const;
 		void check_cloud(uint32_t cloud) const;
+		[[nodiscard]] std::vector<uint32_t> cloud_sizes() const;
+		/// New buffer for sub clouds of these sizes; sub clouds that exist before and after with the same size keep their points.
+		void reallocate(std::span<const uint32_t> sizes);
 
 		Context* context_;
 		std::vector<uint32_t> offsets_;

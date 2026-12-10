@@ -142,6 +142,8 @@ namespace gpu_voxels::vulkan
 		if (clouds_dirty_)
 		{
 			recompute_transforms();
+			if (transformed_.offsets() != link_clouds_.offsets())
+				transformed_ = link_clouds_.make_like(); // a link cloud changed its size
 			std::vector<SubCloudTransform> transformations;
 			for (std::size_t i = 0; i < links_.size(); ++i)
 				if (cloud_of_link_[i])

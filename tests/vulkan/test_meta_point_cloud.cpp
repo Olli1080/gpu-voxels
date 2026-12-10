@@ -157,9 +157,71 @@ TEST_F(VulkanTest, MetaCloudGeometryAndRoundTrip)
 	EXPECT_EQ(updated[4].z, replacement[4].z);
 	EXPECT_EQ(cloud.download_cloud(0)[1].y, clouds[0][1].y) << "other sub clouds stay untouched";
 
-	EXPECT_THROW(cloud.update_cloud(2, std::vector<Point3f>(4)), VulkanError); // size must not change
 	EXPECT_THROW(cloud.update_cloud(9, std::vector<Point3f>(1)), VulkanError);
 	EXPECT_THROW((void)cloud.download_cloud(5), VulkanError);
+}
+
+TEST_F(VulkanTest, MetaCloudResizesAndAddsSubClouds)
+{
+	std::mt19937 rng(91);
+	std::vector<std::vector<Point3f>> expected = random_clouds(rng, { 4, 0, 70, 3 }, 2.0f);
+	MetaPointCloud cloud(ctx(), expected);
+	const DeviceBuffer& buffer = cloud.points();
+	const auto check = [&](const std::string& step) {
+		ASSERT_EQ(cloud.num_clouds(), expected.size()) << step;
+		uint32_t offset = 0;
+		for (uint32_t k = 0; k < expected.size(); ++k)
+		{
+			ASSERT_EQ(cloud.cloud_offset(k), offset) << step << " sub cloud " << k;
+			const auto got = cloud.download_cloud(k);
+			ASSERT_EQ(got.size(), expected[k].size()) << step << " sub cloud " << k;
+			for (std::size_t i = 0; i < got.size(); ++i)
+				ASSERT_TRUE(got[i].x == expected[k][i].x && got[i].y == expected[k][i].y && got[i].z == expected[k][i].z) << step << " sub cloud " << k << " point " << i;
+			offset += static_cast<uint32_t>(expected[k].size());
+		}
+		ASSERT_EQ(cloud.accumulated_size(), offset) << step;
+		ASSERT_GE(cloud.points().size(), offset * sizeof(Point3f)) << step;
+	};
+
+	const auto replace = [&](uint32_t k, uint32_t size) {
+		expected[k] = random_clouds(rng, { size }, 2.0f)[0];
+		cloud.update_cloud(k, expected[k]);
+	};
+	replace(0, 9);
+	check("first grows");
+	replace(2, 1);
+	check("middle shrinks");
+	replace(1, 130);
+	check("empty one gets points");
+	replace(3, 0);
+	check("last becomes empty");
+	expected.push_back(random_clouds(rng, { 65 }, 2.0f)[0]);
+	EXPECT_EQ(cloud.add_cloud(expected.back()), 4u);
+	check("added");
+	expected.emplace_back();
+	EXPECT_EQ(cloud.add_cloud(expected.back()), 5u);
+	check("added empty");
+	EXPECT_EQ(&cloud.points(), &buffer) << "the buffer object stays";
+
+	// a target made before the resize does not fit any more, one made afterwards does
+	MetaPointCloud target = cloud.make_like();
+	expected.push_back(random_clouds(rng, { 5 }, 2.0f)[0]);
+	cloud.add_cloud(expected.back());
+	EXPECT_THROW(cloud.transform(Matrix4f::identity(), target), VulkanError);
+	target = cloud.make_like();
+	Matrix4f shift = Matrix4f::identity();
+	shift(1, 3) = 4.0f;
+	cloud.transform(shift, target);
+	EXPECT_EQ(target.download_cloud(6)[4].y, expected[6][4].y + 4.0f);
+
+	// from nothing
+	MetaPointCloud grown(ctx(), std::vector<std::vector<Point3f>>{});
+	EXPECT_EQ(grown.num_clouds(), 0u);
+	EXPECT_EQ(grown.add_cloud(expected[0]), 0u);
+	EXPECT_EQ(grown.add_cloud(expected[1]), 1u);
+	EXPECT_EQ(grown.accumulated_size(), expected[0].size() + expected[1].size());
+	EXPECT_EQ(grown.download_cloud(1)[129].z, expected[1][129].z);
+	EXPECT_EQ(grown.download_cloud(0)[8].x, expected[0][8].x);
 }
 
 TEST_F(VulkanTest, MetaCloudWithoutPointsIsValid)

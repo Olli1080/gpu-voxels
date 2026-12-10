@@ -137,9 +137,7 @@ namespace
 		std::vector<LinkInput> links;
 		std::unique_ptr<KinematicChain> chain;
 
-		/// `hand`: another cloud for the link "hand"
-		Chain(Context& context, DHConvention convention, std::vector<LinkInput> inputs, bool grid = false, const Matrix4f& base = Matrix4f::identity(),
-			const RobotCloud* hand = nullptr)
+		Chain(Context& context, DHConvention convention, std::vector<LinkInput> inputs, bool grid = false, const Matrix4f& base = Matrix4f::identity())
 			: links(std::move(inputs))
 		{
 			std::vector<LinkSpec> specs;
@@ -149,7 +147,7 @@ namespace
 				spec.name = links[i].name;
 				spec.dh = to_dh(links[i].dh);
 				if (links[i].points >= 0)
-					spec.cloud = to_points(hand && links[i].name == "hand" ? *hand : grid ? robot_grid_cloud() : robot_link_cloud(links[i], i, 0));
+					spec.cloud = to_points(grid ? robot_grid_cloud() : robot_link_cloud(links[i], i, 0));
 				specs.push_back(std::move(spec));
 			}
 			chain = std::make_unique<KinematicChain>(context, convention, specs, base);
@@ -510,10 +508,10 @@ TEST_F(VulkanTest, CudaParityRobotPipeline)
 	compare(cuda_voxels, voxels);
 }
 
-// Scenario 15g: clouds that are added or change their size. The Vulkan clouds cannot do that: the references are clouds built with the final content.
+// Scenario 15g: clouds that are added or change their size
 TEST_F(VulkanTest, CudaParityMetaCloudResize)
 {
-	const RobotCloud a = robot_grow_cloud(0), b = robot_grow_cloud(1), bigger = robot_grow_cloud(2);
+	const std::vector<Point3f> a = to_points(robot_grow_cloud(0)), b = to_points(robot_grow_cloud(1)), bigger = to_points(robot_grow_cloud(2));
 	std::vector<std::string> lines;
 	const auto inserted = [&](const std::string& label, const MetaPointCloud& cloud) {
 		std::vector<uint8_t> meanings;
@@ -523,34 +521,56 @@ TEST_F(VulkanTest, CudaParityMetaCloudResize)
 		map.insert_meta_point_cloud(cloud, meanings);
 		lines.push_back(bit_map_line(label, map));
 	};
-	for (const auto& [name, clouds] : { std::pair{ std::string("resized"), std::vector<RobotCloud>{ bigger, b } },
-			 std::pair{ std::string("resized_from_device"), std::vector<RobotCloud>{ a, bigger } },
-			 std::pair{ std::string("added"), std::vector<RobotCloud>{ a, b } },
-			 std::pair{ std::string("from_empty"), std::vector<RobotCloud>{ a, b, bigger } } })
-	{
-		const MetaPointCloud cloud(ctx(), to_clouds(clouds));
+	const auto both = [&](const std::string& name, const MetaPointCloud& cloud) {
 		inserted("grow " + name + " device", cloud);
 		add_clouds(lines, "grow " + name + " host", cloud);
+	};
+	const auto cloud_of = [&](std::vector<std::vector<Point3f>> clouds) { return MetaPointCloud(ctx(), clouds); };
+	{
+		MetaPointCloud cloud = cloud_of({ a, b });
+		cloud.update_cloud(0, bigger);
+		both("resized", cloud);
 	}
 	{
-		MetaPointCloud cloud(ctx(), to_clouds({ bigger, b }));
+		MetaPointCloud cloud = cloud_of({ a, b });
+		cloud.update_cloud(1, bigger);
+		both("resized_from_device", cloud);
+	}
+	{
+		MetaPointCloud cloud = cloud_of({ a });
+		cloud.add_cloud(b);
+		both("added", cloud);
+	}
+	{
+		MetaPointCloud cloud = cloud_of({});
+		cloud.add_cloud(a);
+		cloud.add_cloud(b);
+		cloud.add_cloud(bigger);
+		both("from_empty", cloud);
+	}
+	{
+		MetaPointCloud cloud = cloud_of({ a, b });
 		cloud.transform_self_sub_cloud(1, to_matrix(robot_grow_shift()));
+		cloud.update_cloud(0, bigger);
 		inserted("grow keeps_device_points device", cloud);
 	}
 	compare_close(read_lines("robot grow "), lines);
 
 	lines.clear();
 	const auto links = robot_links(0);
-	const RobotCloud hand = robot_resized_link_cloud();
+	const std::vector<Point3f> hand = to_points(robot_resized_link_cloud());
 	{
-		Chain c(ctx(), DHConvention::Classic, links, false, Matrix4f::identity(), &hand);
+		Chain c(ctx(), DHConvention::Classic, links);
 		c.set(robot_all_joints(701));
+		(void)c.chain->transformed_clouds();
+		c.chain->update_link_cloud("hand", hand);
 		add_clouds(lines, "resize after_transform", c.chain->transformed_clouds());
 		c.set(robot_all_joints(702));
 		add_clouds(lines, "resize then_move", c.chain->transformed_clouds());
 	}
 	{
-		Chain c(ctx(), DHConvention::Classic, links, false, Matrix4f::identity(), &hand);
+		Chain c(ctx(), DHConvention::Classic, links);
+		c.chain->update_link_cloud("hand", hand);
 		c.set(robot_all_joints(701));
 		add_clouds(lines, "resize before_transform", c.chain->transformed_clouds());
 	}

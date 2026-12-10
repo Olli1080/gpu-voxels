@@ -6,7 +6,7 @@ Status: **Tested** against independent CPU references and, since 2026-12-10, **c
 ## What was ported
 | CUDA | Vulkan | Notes |
 |---|---|---|
-| `MetaPointCloud` (accumulated device cloud, offsets, `transform*`) | `MetaPointCloud` | one buffer of packed floats + `offsets()`; no host mirror; transformation = ONE dispatch for any set of sub clouds (table of 3x4 matrices, binary search of the sub cloud per point); in-place variant has its own shader (no buffer aliasing) |
+| `MetaPointCloud` (accumulated device cloud, offsets, `transform*`) | `MetaPointCloud` | one buffer of packed floats + `offsets()`; no host mirror, no cloud names; `update_cloud` (any size) and `add_cloud` (2026-12-10) reallocate when the layout changes and keep the other sub clouds; transformation = ONE dispatch for any set of sub clouds (table of 3x4 matrices, binary search of the sub cloud per point); in-place variant has its own shader (no buffer aliasing) |
 | `KernelTransform` (`R*p + t`, last row ignored) | `meta_transform*.comp` | p' = M[0..2][0..2]*p + M[0..2][3] |
 | `kernelInsertMetaPointCloud` (+ meanings per sub cloud) | `bit_voxel_insert_meta.comp` | same bounds rule as S1 (outside counted, returned) |
 | `kernelInsertMetaPointCloudSelfCollCheck` | `bit_voxel_insert_meta_selfcoll.comp`, one dispatch per sub cloud + barrier | default meanings `4 + k`, default masks "all bits except COLLISION and own"; reads the voxel with an atomic load; colliding bits aggregated with `atomicOr` |

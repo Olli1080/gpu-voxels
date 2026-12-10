@@ -1,0 +1,56 @@
+[
+ {
+  "name": "S1 reallocation keeps no points",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "if (cloud_size(i) == sizes[i])\n",
+  "new": "if (false)\n"
+ },
+ {
+  "name": "S2 copy from the new offset",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "static_cast<vk::DeviceSize>(offsets_[i]) * sizeof(Point3f), static_cast<vk::DeviceSize>(offsets[i]) * sizeof(Point3f));",
+  "new": "static_cast<vk::DeviceSize>(offsets[i]) * sizeof(Point3f), static_cast<vk::DeviceSize>(offsets[i]) * sizeof(Point3f));"
+ },
+ {
+  "name": "S3 only half of a kept sub cloud is copied",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "batch.copy(*points_, buffer, static_cast<vk::DeviceSize>(sizes[i]) * sizeof(Point3f),",
+  "new": "batch.copy(*points_, buffer, static_cast<vk::DeviceSize>(sizes[i] / 2) * sizeof(Point3f),"
+ },
+ {
+  "name": "S4 old offsets are kept",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "offsets_ = std::move(offsets);\n\t}",
+  "new": "}"
+ },
+ {
+  "name": "S5 resized sub cloud is not uploaded",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "reallocate(sizes);\n\t\t}\n\t\tif (!points.empty())",
+  "new": "reallocate(sizes);\n\t\t\treturn;\n\t\t}\n\t\tif (!points.empty())"
+ },
+ {
+  "name": "S6 added sub cloud is not uploaded",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "reallocate(sizes);\n\t\tif (!points.empty())\n\t\t\tpoints_->upload",
+  "new": "reallocate(sizes);\n\t\tif (false)\n\t\t\tpoints_->upload"
+ },
+ {
+  "name": "S7 add_cloud returns the number of clouds",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "return cloud;\n\t}",
+  "new": "return num_clouds();\n\t}"
+ },
+ {
+  "name": "S8 the chain keeps the old target layout",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "if (transformed_.offsets() != link_clouds_.offsets())\n",
+  "new": "if (false)\n"
+ },
+ {
+  "name": "S9 new target only when the number of clouds changes",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/KinematicChain.cpp",
+  "old": "if (transformed_.offsets() != link_clouds_.offsets())\n",
+  "new": "if (transformed_.num_clouds() != link_clouds_.num_clouds())\n"
+ }
+]

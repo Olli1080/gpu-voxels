@@ -510,10 +510,15 @@ TEST_F(RobotFacadeTest, UpdateRobotPart)
 	ASSERT_TRUE(gvl->update_robot_part("r", "l0", robot.clouds[0]));
 	EXPECT_TRUE(clouds_near(chain->transformed_clouds(), world_clouds(DHConvention::Classic, robot, base), 2e-4));
 
+	// A tool with another number of points.
+	robot.clouds[1].assign(robot.clouds[1].size() + 7, Point3f{ 0.125f, 0.5f, -0.25f });
+	ASSERT_TRUE(gvl->update_robot_part("r", "l1", robot.clouds[1]));
+	EXPECT_TRUE(clouds_equal(chain->link_clouds(), robot.clouds));
+	EXPECT_TRUE(clouds_near(chain->transformed_clouds(), world_clouds(DHConvention::Classic, robot, base), 2e-4));
+
 	// Refused updates change nothing.
 	expect_error([&] { (void)gvl->update_robot_part("r", "l2", robot.clouds[0]); }, "link 'l2' has no cloud");
 	expect_error([&] { (void)gvl->update_robot_part("r", "no link", robot.clouds[0]); }, "link 'no link' has no cloud");
-	expect_error([&] { (void)gvl->update_robot_part("r", "l1", std::vector<Point3f>(3)); }, "the number of points must not change");
 	EXPECT_TRUE(clouds_equal(chain->link_clouds(), robot.clouds));
 	EXPECT_TRUE(clouds_near(chain->transformed_clouds(), world_clouds(DHConvention::Classic, robot, base), 2e-4));
 }

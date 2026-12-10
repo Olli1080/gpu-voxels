@@ -93,12 +93,17 @@ namespace gpu_voxels::vulkan
 			points_->upload(all.data(), all.size() * sizeof(Point3f));
 	}
 
-	MetaPointCloud MetaPointCloud::make_like() const
+	std::vector<uint32_t> MetaPointCloud::cloud_sizes() const
 	{
 		std::vector<uint32_t> sizes(num_clouds());
 		for (uint32_t i = 0; i < sizes.size(); ++i)
 			sizes[i] = cloud_size(i);
-		MetaPointCloud other(*context_, sizes);
+		return sizes;
+	}
+
+	MetaPointCloud MetaPointCloud::make_like() const
+	{
+		MetaPointCloud other(*context_, cloud_sizes());
 		other.kernels_ = kernels_;
 		return other;
 	}
@@ -121,9 +126,46 @@ namespace gpu_voxels::vulkan
 	{
 		check_cloud(cloud);
 		if (points.size() != cloud_size(cloud))
-			throw VulkanError("MetaPointCloud::update_cloud: the number of points must not change");
+		{
+			if (points.size() > UINT32_MAX / 3)
+				throw VulkanError("MetaPointCloud: too many points");
+			auto sizes = cloud_sizes();
+			sizes[cloud] = static_cast<uint32_t>(points.size());
+			reallocate(sizes);
+		}
 		if (!points.empty())
 			points_->upload(points.data(), points.size_bytes(), static_cast<vk::DeviceSize>(offsets_[cloud]) * sizeof(Point3f));
+	}
+
+	uint32_t MetaPointCloud::add_cloud(std::span<const Point3f> points)
+	{
+		if (points.size() > UINT32_MAX / 3)
+			throw VulkanError("MetaPointCloud: too many points");
+		const uint32_t cloud = num_clouds();
+		auto sizes = cloud_sizes();
+		sizes.push_back(static_cast<uint32_t>(points.size()));
+		reallocate(sizes);
+		if (!points.empty())
+			points_->upload(points.data(), points.size_bytes(), static_cast<vk::DeviceSize>(offsets_[cloud]) * sizeof(Point3f));
+		return cloud;
+	}
+
+	void MetaPointCloud::reallocate(std::span<const uint32_t> sizes)
+	{
+		std::vector<uint32_t> offsets = offsets_from_sizes(sizes);
+		DeviceBuffer buffer(*context_, std::max<vk::DeviceSize>(kMinBufferBytes,
+			static_cast<vk::DeviceSize>(offsets.back()) * sizeof(Point3f)));
+		buffer.fill(0);
+
+		CommandBatch batch(*context_);
+		for (uint32_t i = 0; i < std::min<std::size_t>(num_clouds(), sizes.size()); ++i)
+			if (cloud_size(i) == sizes[i])
+				batch.copy(*points_, buffer, static_cast<vk::DeviceSize>(sizes[i]) * sizeof(Point3f),
+					static_cast<vk::DeviceSize>(offsets_[i]) * sizeof(Point3f), static_cast<vk::DeviceSize>(offsets[i]) * sizeof(Point3f));
+		batch.submit_and_wait();
+
+		*points_ = std::move(buffer); // the DeviceBuffer object stays, references to it remain valid
+		offsets_ = std::move(offsets);
 	}
 
 	std::vector<Point3f> MetaPointCloud::download() const

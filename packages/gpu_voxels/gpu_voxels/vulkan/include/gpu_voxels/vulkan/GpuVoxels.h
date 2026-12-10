@@ -220,7 +220,7 @@ namespace gpu_voxels::vulkan
 		[[nodiscard]] KinematicChainSharedPtr get_robot(const std::string& robot_name) const;
 
 		/// Wrappers of the KinematicChain members, all `false` (and an error log) for an unknown robot.
-		/// update_robot_part: the number of points must not change and the link must have a cloud (\throws VulkanError otherwise).
+		/// update_robot_part: the link must have a cloud (\throws VulkanError otherwise); the number of points may change.
 		bool set_robot_configuration(const std::string& robot_name, const std::map<std::string, float>& joint_values);
 		/// Extends `joint_values` with every joint of the robot (CUDA getConfiguration).
 		bool get_robot_configuration(const std::string& robot_name, std::map<std::string, float>& joint_values) const;

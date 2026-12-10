@@ -178,6 +178,17 @@ TEST_F(VulkanTest, ChainBaseTransformationConfigurationAndUpdates)
 	const auto replaced = chain.link_clouds().download_cloud(0);
 	EXPECT_EQ(replaced[7].y, 2.0f);
 	EXPECT_NEAR(chain.transformed_clouds().download_cloud(0)[7].x, 11.0f, 1e-5);
+
+	// Another number of points: link b keeps its (moved) points, link a has the new ones.
+	const auto b_before = chain.transformed_clouds().download_cloud(1);
+	chain.update_link_cloud("a", std::vector<Point3f>(33, Point3f{ 2.0f, 0.0f, 0.0f }));
+	const MetaPointCloud& resized = chain.transformed_clouds();
+	ASSERT_EQ(resized.cloud_size(0), 33u);
+	EXPECT_NEAR(resized.download_cloud(0)[32].x, 12.0f, 1e-5);
+	const auto b_after = resized.download_cloud(1);
+	ASSERT_EQ(b_after.size(), b_before.size());
+	for (std::size_t i = 0; i < b_after.size(); ++i)
+		EXPECT_TRUE(b_after[i].x == b_before[i].x && b_after[i].y == b_before[i].y && b_after[i].z == b_before[i].z) << i;
 }
 
 TEST_F(VulkanTest, ChainRejectsInvalidArguments)
@@ -187,7 +198,6 @@ TEST_F(VulkanTest, ChainRejectsInvalidArguments)
 	EXPECT_THROW((void)chain.transform(3), VulkanError);
 	EXPECT_NO_THROW((void)chain.transform(2));
 	EXPECT_THROW(chain.update_link_cloud("b", std::vector<Point3f>(3)), VulkanError); // no cloud
-	EXPECT_THROW(chain.update_link_cloud("a", std::vector<Point3f>(2)), VulkanError); // size change
 	std::vector<LinkSpec> duplicate{ { "x", {}, std::nullopt }, { "x", {}, std::nullopt } };
 	EXPECT_THROW(KinematicChain(ctx(), DHConvention::Classic, duplicate), VulkanError);
 }

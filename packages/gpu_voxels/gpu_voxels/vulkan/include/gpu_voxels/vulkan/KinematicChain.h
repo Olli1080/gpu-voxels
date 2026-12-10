@@ -67,12 +67,13 @@ namespace gpu_voxels::vulkan
 		/// \throws VulkanError for idx > num_links()
 		[[nodiscard]] Matrix4f transform(std::size_t idx) const;
 
-		/// Replace the (untransformed) cloud of a link; the number of points must not change.
+		/// Replace the (untransformed) cloud of a link (CUDA updatePointcloud); the number of points may change.
 		void update_link_cloud(const std::string& link_name, std::span<const Point3f> points);
 
 		/// Untransformed link clouds.
 		[[nodiscard]] const MetaPointCloud& link_clouds() const { return link_clouds_; }
 		/// Link clouds in world coordinates for the current configuration (computed on the GPU when needed).
+		/// After a link cloud changed its size, the next call replaces the buffer behind points(): do not keep that reference.
 		[[nodiscard]] const MetaPointCloud& transformed_clouds();
 
 	private:
