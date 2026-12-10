@@ -200,21 +200,24 @@ TEST_F(VulkanTest, CudaParityDistanceInserts)
 	compare(read_lines("distinsert "), mine);
 }
 
-// Scenario 12c: inputs on which CUDA was suspected to be wrong when it was ported. Vulkan's answer is checked against a brute force search here, so a difference
-// to the CUDA line means that CUDA is wrong.
-TEST_F(VulkanTest, CudaParityDistanceSuspects)
+// Scenario 12c: inputs on which CUDA was wrong until 2026-12-10 (K26), and one that the fix must not change (mergeOccupied with a z offset). Vulkan's answer is checked against a brute force search, and the recorded run of the fixed
+// CUDA code has to give the same. Vulkan rejects bands of one layer, so that input is computed with the exact algorithm and only the distances are compared.
+TEST_F(VulkanTest, CudaParityDistanceFixedCuda)
 {
-	const std::vector<std::string> cuda = read_lines("distsuspect ");
+	const std::vector<std::string> cuda = read_lines("distfixed ");
 	std::size_t i = 0;
-	for (const auto& s : gvl_parity::distance_suspects())
+	for (const auto& s : gvl_parity::distance_regressions())
 	{
 		SCOPED_TRACE(s.name);
 		ASSERT_LT(i, cuda.size());
-		gvl_parity::DistPoints obstacles = s.first;
+		gvl_parity::DistPoints first = s.first;
+		for (auto& p : first)
+			p[2] += static_cast<float>(s.offset_z);
+		gvl_parity::DistPoints obstacles = first;
 		obstacles.insert(obstacles.end(), s.second.begin(), s.second.end());
 
 		DistanceVoxelMap map(ctx(), to_dims(s.dims), 1.0f);
-		map.insert_point_cloud(to_points(s.first));
+		map.insert_point_cloud(to_points(first));
 		const bool banded = vulkan_accepts(s.dims, s.bands);
 		const auto compute = [&] {
 			map.compute_distances(banded ? DistanceAlgorithm::ParallelBanding : DistanceAlgorithm::Exact, { s.bands[0], s.bands[1], s.bands[2] });
@@ -239,9 +242,8 @@ TEST_F(VulkanTest, CudaParityDistanceSuspects)
 			wrong += squared[v] != nearest;
 		}
 		EXPECT_EQ(wrong, 0u);
-		const std::string mine = gvl_parity::distance_line(std::string("distsuspect ") + s.name, s.bands, squared, map.download_words());
-		EXPECT_NE(without(without(cuda[i], "words"), "bands"), without(without(mine, "words"), "bands")) << "CUDA is right here:\n" << cuda[i];
-		std::cout << "CUDA:   " << cuda[i] << "\nVulkan: " << mine << "\n";
+		const std::string mine = gvl_parity::distance_line(std::string("distfixed ") + s.name, s.bands, squared, map.download_words());
+		compare({ cuda[i] }, { mine }, banded ? std::vector<std::string>{} : std::vector<std::string>{ "words" });
 		++i;
 	}
 	EXPECT_EQ(i, cuda.size());

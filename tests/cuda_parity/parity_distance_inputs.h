@@ -88,24 +88,34 @@ namespace gvl_parity
 		};
 	}
 
-	/// Inputs on which the CUDA code is suspected to be wrong (read while porting, vulkan_distance_map.md).
-	struct DistSuspect
+	/// Inputs on which CUDA's parallelBanding3D was wrong until 2026-12-10 (K26): tall maps, one layer per band, computing again without clearMap.
+	struct DistRegression
 	{
 		const char* name;
 		std::array<uint32_t, 3> dims;
 		DistPoints first;  ///< inserted, then distances computed
 		DistPoints second; ///< if not empty: inserted afterwards and distances computed again without clearing
 		DistBands bands;
+		int before = 0;    ///< CUDA's first computation: 0 parallelBanding3D, 1 jumpFlood3D, 2 exactDistances3D
+		int offset_z = 0;  ///< not 0: `first` reaches CUDA through mergeOccupied with this z offset; Vulkan inserts the shifted obstacles
 	};
 
-	inline std::vector<DistSuspect> distance_suspects()
+	inline std::vector<DistRegression> distance_regressions()
 	{
 		const std::array<uint32_t, 3> tall{ 64, 64, 1022 }, low{ 64, 64, 32 };
 		return {
 			{ "tall_map", tall, { voxel_centre(3, 3, 520) }, {}, { 1, 1, 1 } },
 			{ "tall_map_banded", tall, { voxel_centre(3, 3, 520) }, {}, { 2, 1, 1 } },
+			{ "tall_map_many_bands", tall, { voxel_centre(3, 3, 520), voxel_centre(40, 50, 7), voxel_centre(20, 9, 1001) }, {}, { 14, 4, 4 } },
+			// nothing above the obstacle: only the inter band steps bring it into the upper layers
+			{ "tall_map_low_obstacle", tall, { voxel_centre(30, 30, 7) }, {}, { 14, 1, 1 } },
 			{ "one_layer_bands", low, { voxel_centre(5, 5, 10), voxel_centre(5, 5, 30) }, {}, { 32, 1, 1 } },
 			{ "computed_twice", low, random_obstacles(209, 3, low), random_obstacles(210, 3, low), { 1, 1, 1 } },
+			{ "computed_twice_banded", low, random_obstacles(216, 40, low), random_obstacles(217, 40, low), { 4, 4, 4 } },
+			{ "computed_after_jump_flood", low, random_obstacles(218, 40, low), random_obstacles(219, 40, low), { 1, 1, 1 }, 1 },
+			{ "computed_after_exact", low, random_obstacles(220, 40, low), random_obstacles(221, 40, low), { 1, 1, 1 }, 2 },
+			// what mergeOccupied with an offset stores points to a voxel without an own obstacle: it must not be reset
+			{ "merged_with_z_offset", low, random_obstacles(222, 30, { 64, 64, 28 }), {}, { 1, 1, 1 }, 0, 3 },
 		};
 	}
 

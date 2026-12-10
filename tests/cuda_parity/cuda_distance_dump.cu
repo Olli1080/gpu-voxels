@@ -155,18 +155,32 @@ int main(int argc, char* argv[])
 	// scenario 12b: the insert paths
 	inserts();
 
-	// scenario 12c: inputs on which CUDA is suspected to be wrong
-	for (const DistSuspect& s : distance_suspects())
+	// scenario 12c: inputs on which CUDA was wrong (K26)
+	for (const DistRegression& s : distance_regressions())
 	{
 		auto map = new_map(s.dims);
-		map->insertPointCloud(to_points(s.first), eBVM_OCCUPIED);
-		compute(*map, s.bands);
+		std::vector<Vector3f> first = to_points(s.first);
+		if (s.offset_z)
+		{
+			auto prob = std::make_shared<voxelmap::ProbVoxelMap>(to_dims(s.dims), 1.0f, MT_PROBAB_VOXELMAP);
+			prob->clearMap();
+			prob->insertPointCloud(first, eBVM_OCCUPIED);
+			map->mergeOccupied(prob, Vector3ui(0, 0, s.offset_z), 0.5f);
+		}
+		else
+			map->insertPointCloud(first, eBVM_OCCUPIED);
+		if (s.before == 1)
+			map->jumpFlood3D();
+		else if (s.before == 2)
+			map->exactDistances3D(first);
+		else
+			compute(*map, s.bands);
 		if (!s.second.empty())
 		{
 			map->insertPointCloud(to_points(s.second), eBVM_OCCUPIED);
 			compute(*map, s.bands);
 		}
-		std::printf("%s\n", distance_line(std::string("distsuspect ") + s.name, s.bands, squared_of(*map), words_of(*map)).c_str());
+		std::printf("%s\n", distance_line(std::string("distfixed ") + s.name, s.bands, squared_of(*map), words_of(*map)).c_str());
 	}
 	return 0;
 }

@@ -57,6 +57,8 @@ DAMAGE.
 
 #include "VoxelMapOperations.hpp"
 
+#include <climits>
+
 #if defined(__INTELLISENSE___) || defined(__RESHARPER__) 
 // in here put whatever is your favorite flavor of intellisense workarounds
 #ifndef __CUDACC__ 
@@ -68,6 +70,14 @@ DAMAGE.
 
 namespace gpu_voxels {
 	namespace voxelmap {
+
+		//! Distance along z of layer `z` to a phase 1 obstacle. "Uninitialised" is no obstacle: taken as the coordinate 1023 it
+		//! would be nearer than a real obstacle wherever z + distance > 1023.
+		__device__
+			inline int devicePBAdistanceZ(const uint32_t obstacle_z, const int z)
+		{
+			return obstacle_z == PBA_UNINITIALISED_COORD ? INT_MAX : abs(static_cast<int>(obstacle_z) - z);
+		}
 
 		template<typename InputIterator1, typename InputIterator2>
 		__global__
@@ -117,11 +127,11 @@ namespace gpu_voxels {
 				int voxel_id = band_top_id - (i * layer_size); //walk left
 
 				//TODO: rethink update mechanism; are there unnecessary steps?
-				const int dist_prev_obstacle = abs(((int)obstacle.z) - (tz_top - i)); //obstacle.z >= (tz_top-i)
+				const int dist_prev_obstacle = devicePBAdistanceZ(obstacle.z, tz_top - i); //obstacle.z >= (tz_top-i)
 
 				//read results from forward flood
 				const uint3 next_obstacle = (DistanceVoxel)output[voxel_id];
-				const int dist_next_obstacle = abs((tz_top - i) - (int)next_obstacle.z); //next_obstacle.z == (tz_top-i) unless next_obstacle is PBA_UNINIT
+				const int dist_next_obstacle = devicePBAdistanceZ(next_obstacle.z, tz_top - i); //next_obstacle.z == (tz_top-i) unless next_obstacle is PBA_UNINIT
 
 				if (dist_next_obstacle <= dist_prev_obstacle) { // prefer lower coordinate if distance equal
 					obstacle = next_obstacle;
@@ -154,7 +164,7 @@ namespace gpu_voxels {
 
 			// linear index
 			uint3 current = (DistanceVoxel)input[band_bottom_voxel_id];
-			int cur_dist = abs(((int)current.z) - tz_bottom); // current must be within band
+			int cur_dist = devicePBAdistanceZ(current.z, tz_bottom); // current must be within band or uninitialised
 
 			for (int offset = band_size; offset <= tz_top; offset += band_size) { // move band by band backward
 				//look at last voxel of bands that come before
@@ -172,7 +182,7 @@ namespace gpu_voxels {
 
 			// read last band voxel, look at first voxels on right and update last band voxel if lower distance found
 			current = (DistanceVoxel)input[band_top_voxel_id];
-			cur_dist = abs(((int)current.z) - tz_top); //current must be within band or uninitialised
+			cur_dist = devicePBAdistanceZ(current.z, tz_top); //current must be within band or uninitialised
 
 			for (int offset = band_size; tz_top + offset < dims.z(); offset += band_size) { // move band by band onward
 				//look at first voxel of bands that come after
@@ -222,8 +232,8 @@ namespace gpu_voxels {
 				uint3 current = (DistanceVoxel)output[id];
 				bool new_minimum_found = false;
 
-				int min_dist = abs(((int)current.z) - (tz_bottom + i)); //distance of current obstacle to current pos
-				int new_dist = abs(((int)left.z) - (tz_bottom + i));
+				int min_dist = devicePBAdistanceZ(current.z, tz_bottom + i); //distance of current obstacle to current pos
+				int new_dist = devicePBAdistanceZ(left.z, tz_bottom + i);
 
 				if (new_dist < min_dist) {
 					current = left; //these voxels are within same row; important: difference is positive
@@ -231,7 +241,7 @@ namespace gpu_voxels {
 					new_minimum_found = true;
 				}
 
-				new_dist = abs(((int)right.z) - (tz_bottom + i));
+				new_dist = devicePBAdistanceZ(right.z, tz_bottom + i);
 				if (new_dist < min_dist) {
 					current = right; //these voxels are within same row; important: difference is positive
 					min_dist = new_dist;

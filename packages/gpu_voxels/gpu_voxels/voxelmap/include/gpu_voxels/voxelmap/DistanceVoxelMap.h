@@ -122,6 +122,29 @@ namespace gpu_voxels {
             }
         };
 
+        /*!
+         * Resets a voxel that points to another voxel holding an obstacle of its own: that is the result of an earlier
+         * distance computation, which parallelBanding3D must not take for an obstacle. Voxels pointing to a position
+         * without an own obstacle (mergeOccupied with an offset) are kept.
+         */
+        struct resetComputedDistance
+        {
+            DistanceVoxel* voxels;
+            Vector3ui map_dim;
+
+            __host__ __device__
+            void operator()(const uint index) const
+            {
+                const Vector3ui obstacle = voxels[index].getObstacle();
+                if (obstacle.x() >= map_dim.x() || obstacle.y() >= map_dim.y() || obstacle.z() >= map_dim.z())
+                    return; // uninitialised, or outside the map
+
+                const uint obstacle_index = (obstacle.z() * map_dim.y() + obstacle.y()) * map_dim.x() + obstacle.x();
+                if (obstacle_index != index && voxels[obstacle_index].getObstacle() == obstacle)
+                    voxels[index].setPBAUninitialised();
+            }
+        };
+
         struct probVoxelOccupied
         {
             typedef thrust::tuple<ProbabilisticVoxel, uint> inputTuple;

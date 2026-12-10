@@ -36,6 +36,7 @@
 #include <thrust/host_vector.h>
 #include <thrust/inner_product.h>
 #include <thrust/fill.h>
+#include <thrust/for_each.h>
 #include <thrust/count.h>
 #include <thrust/iterator/counting_iterator.h>
 #include <thrust/iterator/zip_iterator.h>
@@ -289,6 +290,12 @@ namespace gpu_voxels {
 				m1 = 1;
 			}
 
+			// with one layer per band the inter band step keeps only one of the two neighbours of that layer
+			if (m1 > 1 && this->m_dim.z() / m1 < 2) {
+				LOGGING_WARNING(VoxelmapLog, "PBA: m1 = " << m1 << " leaves bands of one layer for m_dim.z = " << this->m_dim.z() << ", reverting to default m1 = 1" << endl);
+				m1 = 1;
+			}
+
 			// ensure m_dim.x and m_dim.y are multiples of m2
 			if ((this->m_dim.x() % m2) || (this->m_dim.y() % m2)) {
 				LOGGING_WARNING(VoxelmapLog, "PBA: m2 does not cleanly divide m_dim.x and m_dim.y: " << this->m_dim.x() << "%" << m2 << " = " << (this->m_dim.x() % m2) << ", " << this->m_dim.y() << "%" << m2 << " = " << (this->m_dim.y() % m2) << ", reverting to default m2 = 1" << endl);
@@ -318,6 +325,11 @@ namespace gpu_voxels {
 			//thrust::device_ptr<DistanceVoxel> original_end_3d(this->m_dev_data + this->m_voxelmap_size);
 
 			//optimize: use uint3 or ushort3 for initial and distance_map; check for usage of distance in phase1-3. add distance to voxelmap either after phase3 or: in phase3, write directly to DVM, including distance
+
+			// results of an earlier computation are no obstacles: reset them, so that more obstacles can be inserted and
+			// the distances computed again without clearing the map
+			thrust::for_each(thrust::device_system_tag(), thrust::counting_iterator<uint>(0),
+				thrust::counting_iterator<uint>(this->getVoxelMapSize()), resetComputedDistance{ this->m_dev_data.data().get(), this->m_dim });
 
 			//optimize by re-using original_begin and _end for initial_map
 			thrust::device_vector<DistanceVoxel> initial_map(this->m_dev_data.begin(), this->m_dev_data.end());

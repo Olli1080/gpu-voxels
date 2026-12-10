@@ -90,7 +90,13 @@ distinsert prob_threshold=0.50 obstacles=888 words=1738b444b1686aa7
 distinsert prob_threshold=0.70 obstacles=447 words=dff6b71f214f1d9d
 distinsert prob_threshold=0.90 obstacles=4 words=b82b6b2674af6752
 distinsert prob_threshold=1.00 obstacles=1 words=f16de1e2423fe871
-distsuspect tall_map bands=1,1,1 voxels=4186112 uninit=1024000 max=277600 sq=e13ecebbaa43d383 words=0d562fe465022383
-distsuspect tall_map_banded bands=2,1,1 voxels=4186112 uninit=1024000 max=277600 sq=e13ecebbaa43d383 words=0d562fe465022383
-distsuspect one_layer_bands bands=32,1,1 voxels=131072 uninit=0 max=7089 sq=37ccbc9c79277d83 words=f5090f98c1170383
-distsuspect computed_twice bands=1,1,1 voxels=131072 uninit=0 max=676 sq=6b28e90f9e0a8cb9 words=060c2ccff0cc75df
+distfixed tall_map bands=1,1,1 voxels=4186112 uninit=0 max=277600 sq=17a8138651aa4383 words=78ed838278d66383
+distfixed tall_map_banded bands=2,1,1 voxels=4186112 uninit=0 max=277600 sq=17a8138651aa4383 words=78ed838278d66383
+distfixed tall_map_many_bands bands=14,4,4 voxels=4186112 uninit=0 max=69700 sq=68c7c27062d817a9 words=d7115eb4ab9c0069
+distfixed tall_map_low_obstacle bands=14,1,1 voxels=4186112 uninit=0 max=1030374 sq=2b51aac0f4fe8d83 words=84ada1a113898383
+distfixed one_layer_bands bands=32,1,1 voxels=131072 uninit=0 max=6828 sq=cc4d9310d633a983 words=613b1f4f19970383
+distfixed computed_twice bands=1,1,1 voxels=131072 uninit=0 max=1563 sq=27b09ee4590e6eb4 words=ac0902f7a7e1ebeb
+distfixed computed_twice_banded bands=4,4,4 voxels=131072 uninit=0 max=533 sq=c294d1b5503b9d0b words=75f23bb257c3b012
+distfixed computed_after_jump_flood bands=1,1,1 voxels=131072 uninit=0 max=614 sq=a033dc861a4d26e2 words=b16803ea70e44da8
+distfixed computed_after_exact bands=1,1,1 voxels=131072 uninit=0 max=333 sq=e91bb0c5d3abbea4 words=f4123be949bd3fa9
+distfixed merged_with_z_offset bands=1,1,1 voxels=131072 uninit=0 max=602 sq=ddf00c04cd7238e6 words=37ae2c8c5115b39a

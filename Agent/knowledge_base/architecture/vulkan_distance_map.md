@@ -25,7 +25,7 @@ Both give the exact squared distance; among equally near obstacles the stored on
 7. `getObstacleDistance` returns an `int` (truncated root); `INT_MAX` for uninitialised voxels gives 46340.
 8. The CUDA 3-phase comparisons are done in float (`devicePBAintersection3DY`). This cannot change a distance, and CUDA's correctly rounded division is exact where an intersection is a voxel. A shader division is not: Vulkan stored another of two equally near obstacles (K50). The shaders compare exact fractions now (`pba_intersection`, `pba_fraction_less`, 64 bit products).
 
-Items 1, 2 and 5 were reproduced with CUDA on 2026-12-10, items 3 and 4 are from reading the code.
+Items 1, 2 and 5 were reproduced with CUDA on 2026-12-10 and **fixed in CUDA** the same day ([what the fix does](../../Analysis/2026-12-10_cuda_parity_distance.md)); items 3 and 4 are from reading the code and unchanged.
 
 ## Limits
 - <= 1023 voxels per axis; the exact lines are processed by one invocation with private arrays of 1024 entries; `m3` <= 16 (work group of 16 x 16).
