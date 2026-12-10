@@ -433,24 +433,14 @@ namespace gpu_voxels {
 		void kernelInsertMetaPointCloud(Voxel* voxelmap, const MetaPointCloudStruct* meta_point_cloud,
 			BitVoxelMeaning* voxel_meanings, Vector3ui map_dim,
 			float voxel_side_length,
-			bool* points_outside_map)
+			bool* points_outside_map, uint16_t sub_cloud)
 		{
-			uint16_t sub_cloud = 0;
-			uint32_t sub_cloud_upper_bound = meta_point_cloud->cloud_sizes[sub_cloud];
-
-			for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i < meta_point_cloud->accumulated_cloud_size;
+			// One launch per sub cloud: all threads write the same meaning, so no update of a voxel that several sub clouds share gets lost.
+			for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i < meta_point_cloud->cloud_sizes[sub_cloud];
 				i += blockDim.x * gridDim.x)
 			{
-				// find out, to which sub_cloud our point belongs
-				while (i >= sub_cloud_upper_bound)
-				{
-					sub_cloud++;
-					sub_cloud_upper_bound += meta_point_cloud->cloud_sizes[sub_cloud];
-				}
-
-
 				const Vector3ui uint_coords = mapToVoxelsOrOutside(voxel_side_length,
-					meta_point_cloud->clouds_base_addresses[0][i]);
+					meta_point_cloud->clouds_base_addresses[sub_cloud][i]);
 
 				//        printf("Point @(%f,%f,%f)\n",
 				//               meta_point_cloud->clouds_base_addresses[0][i].x,

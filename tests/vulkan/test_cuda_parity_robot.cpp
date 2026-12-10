@@ -3,14 +3,12 @@
 // Floating point results are compared with a tolerance, everything else exactly.
 #include "vulkan_fixture.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <memory>
-#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -88,33 +86,6 @@ namespace
 		EXPECT_EQ(different, 0u);
 	}
 
-	/// "x,y,z:b.b" entries of a map line
-	std::map<std::string, std::set<std::string>> voxels_of(const std::string& line)
-	{
-		std::map<std::string, std::set<std::string>> voxels;
-		std::istringstream words(line);
-		for (std::string word; words >> word;)
-			if (const auto colon = word.find(':'); colon != std::string::npos)
-			{
-				std::istringstream values(word.substr(colon + 1));
-				for (std::string value; std::getline(values, value, '.');)
-					voxels[word.substr(0, colon)].insert(value);
-			}
-		return voxels;
-	}
-
-	/// Both lines have the same voxels and every value of `part` is in `whole`.
-	void expect_contained(const std::string& part, const std::string& whole)
-	{
-		const auto a = voxels_of(part), b = voxels_of(whole);
-		ASSERT_EQ(a.size(), b.size());
-		for (const auto& [voxel, values] : a)
-		{
-			ASSERT_TRUE(b.count(voxel)) << voxel;
-			EXPECT_TRUE(std::includes(b.at(voxel).begin(), b.at(voxel).end(), values.begin(), values.end())) << voxel;
-		}
-	}
-
 	std::vector<Point3f> to_points(const RobotCloud& in)
 	{
 		std::vector<Point3f> points;
@@ -166,7 +137,9 @@ namespace
 		std::vector<LinkInput> links;
 		std::unique_ptr<KinematicChain> chain;
 
-		Chain(Context& context, DHConvention convention, std::vector<LinkInput> inputs, bool grid = false, const Matrix4f& base = Matrix4f::identity())
+		/// `hand`: another cloud for the link "hand"
+		Chain(Context& context, DHConvention convention, std::vector<LinkInput> inputs, bool grid = false, const Matrix4f& base = Matrix4f::identity(),
+			const RobotCloud* hand = nullptr)
 			: links(std::move(inputs))
 		{
 			std::vector<LinkSpec> specs;
@@ -176,7 +149,7 @@ namespace
 				spec.name = links[i].name;
 				spec.dh = to_dh(links[i].dh);
 				if (links[i].points >= 0)
-					spec.cloud = to_points(grid ? robot_grid_cloud() : robot_link_cloud(links[i], i, 0));
+					spec.cloud = to_points(hand && links[i].name == "hand" ? *hand : grid ? robot_grid_cloud() : robot_link_cloud(links[i], i, 0));
 				specs.push_back(std::move(spec));
 			}
 			chain = std::make_unique<KinematicChain>(context, convention, specs, base);
@@ -314,8 +287,6 @@ TEST_F(VulkanTest, CudaParityRobotKinematics)
 	}
 	compare_close(read_lines("robot dh "), lines);
 
-	// CUDA getConfiguration returns the joint value PLUS the DH offset of the joint (theta or d); configuration() returns the value that was set.
-	std::vector<std::string> cuda;
 	lines.clear();
 	for (const auto& [convention, name] : { std::pair{ DHConvention::Classic, "classic" }, std::pair{ DHConvention::Craigs, "craigs" } })
 	{
@@ -333,14 +304,14 @@ TEST_F(VulkanTest, CudaParityRobotKinematics)
 			auto values = robot_chain.chain->configuration();
 			std::vector<float> flat;
 			for (const LinkInput& l : robot_chain.links)
-				flat.push_back(values[l.name] + (l.dh.prismatic ? l.dh.d : l.dh.theta));
+				flat.push_back(values[l.name]);
 			lines.push_back(robot_floats(label + " configuration", flat.data(), flat.size()));
 		}
 	}
 	compare_close(read_lines("robot chain "), lines);
 }
 
-// Scenario 15b: call orders in which CUDA returns outdated results (K53); the Vulkan chain recomputes everything
+// Scenario 15b: call orders in which CUDA returned outdated results before the fix of K53
 TEST_F(VulkanTest, CudaParityRobotCallOrder)
 {
 	const auto links = robot_links(0);
@@ -384,23 +355,7 @@ TEST_F(VulkanTest, CudaParityRobotCallOrder)
 		lines.push_back(matrix_line("order value_equals_offset T6", c.chain->transform(n)));
 	}
 
-	const auto cuda = read_lines("robot order ");
-	ASSERT_EQ(lines.size(), cuda.size());
-	std::string differing;
-	for (std::size_t i = 0; i < lines.size(); ++i)
-		if (!close(cuda[i], lines[i]))
-		{
-			std::istringstream words(lines[i]);
-			std::string robot_word, order_word, name, what;
-			words >> robot_word >> order_word >> name >> what;
-			differing += name + " " + what + ";";
-		}
-	// K53: partial_get and get_base - getTransform marks all transforms as computed although it computed only a part; update_after_set and
-	// update_first - updatePointcloud moves the "from here on outdated" mark of the clouds backwards; value_equals_offset - setConfiguration compares
-	// the new value with the value PLUS the DH offset and ignores the call.
-	EXPECT_EQ(differing, "partial_get T6;partial_get cloud=2;partial_get cloud=3;partial_get cloud=4;get_base T6;get_base cloud=1;get_base cloud=2;"
-		"get_base cloud=3;get_base cloud=4;update_after_set cloud=2;update_first cloud=1;update_first cloud=2;value_equals_offset T6;")
-		<< "lines in which CUDA differs";
+	compare_close(read_lines("robot order "), lines);
 }
 
 // Scenario 15c: transformations of sub clouds
@@ -433,13 +388,15 @@ TEST_F(VulkanTest, CudaParityMetaCloudTransforms)
 		add_clouds(lines, "transform self_sub", copy);
 	}
 	{
-		// CUDA transform() of the whole cloud crashes (K56): the reference is every sub cloud transformed on its own with the same matrix
+		// the whole cloud: CUDA once sub cloud by sub cloud ("all") and once with transform() ("whole", crashed before the fix of K56)
 		MetaPointCloud out = source.make_like();
 		source.transform(m[0], out);
 		add_clouds(lines, "transform all", out);
 		MetaPointCloud copy(ctx(), clouds);
 		copy.transform_self(m[0]);
 		add_clouds(lines, "transform all_self", copy);
+		add_clouds(lines, "transform whole", out);
+		add_clouds(lines, "transform whole_self", copy);
 	}
 	compare_close(read_lines("robot transform "), lines);
 }
@@ -458,8 +415,7 @@ TEST_F(VulkanTest, CudaParityMetaCloudInserts)
 		BitVoxelMap map(ctx(), dims(), 1.0f);
 		map.insert_meta_point_cloud(cloud, robot_insert_meanings());
 		lines.push_back(bit_map_line("map bit_per_cloud", map));
-		// CUDA inserts all sub clouds in one kernel without atomics and loses meanings where two sub clouds meet (K55): the reference is the CUDA
-		// result of one call per sub cloud, and the result of the single call must not contain anything that is missing here.
+		// CUDA one call per sub cloud: the same voxels (before the fix of K55 the single call lost meanings)
 		lines.push_back(bit_map_line("map bit_one_call_each", map));
 	}
 	const MetaPointCloud disjoint(ctx(), to_clouds(robot_disjoint_clouds()));
@@ -493,14 +449,10 @@ TEST_F(VulkanTest, CudaParityMetaCloudInserts)
 				voxels.push_back(v);
 		}
 		lines.push_back(robot_voxels("map distance_obstacles", voxels));
+		// CUDA also has an insert with one meaning per sub cloud (only "occupied" is accepted), Vulkan does not: the same obstacles
+		lines.push_back(robot_voxels("map distance_obstacles_per_cloud", voxels));
 	}
-	auto cuda_maps = read_lines("robot map ");
-	ASSERT_GE(cuda_maps.size(), 3u);
-	ASSERT_EQ(lines.size(), cuda_maps.size());
-	expect_contained(cuda_maps[1], lines[1]);
-	cuda_maps.erase(cuda_maps.begin() + 1);
-	lines.erase(lines.begin() + 1);
-	compare(cuda_maps, lines);
+	compare(read_lines("robot map "), lines);
 
 	lines.clear();
 	list_inserts<BitVoxelList>(ctx(), lines, "bit");
@@ -527,31 +479,13 @@ TEST_F(VulkanTest, CudaParityMetaCloudInserts)
 // Scenario 15e: self collision check
 TEST_F(VulkanTest, CudaParitySelfCollision)
 {
-	// With custom meanings and default masks CUDA masks out bit 4 + k instead of the meaning of sub cloud k (K54).
-	std::string differing;
+	std::vector<std::string> lines;
 	for (const SelfCase& c : robot_self_cases())
 	{
-		const auto lines = self_lines(ctx(), c);
-		const auto cuda = read_lines("robot self " + c.label);
-		// "default" is also a prefix of "default_twice"
-		std::vector<std::string> own;
-		for (const std::string& line : cuda)
-		{
-			const std::size_t start = std::string("robot self " + c.label).size();
-			if (line.size() > start && line[start] >= '0' && line[start] <= '9')
-				own.push_back(line);
-		}
-		ASSERT_EQ(own.size(), lines.size()) << c.label;
-		// "prefilled": several threads of CUDA add bits to the one result variable without atomics (K22), a run can miss one
-		if (c.label == "prefilled")
-		{
-			expect_contained(own[0], lines[0]);
-			own[0] = lines[0];
-		}
-		if (own != lines)
-			differing += c.label + ";";
+		const auto own = self_lines(ctx(), c);
+		lines.insert(lines.end(), own.begin(), own.end());
 	}
-	EXPECT_EQ(differing, "custom_meanings_twice;swapped_meanings;") << "cases in which CUDA differs";
+	compare(read_lines("robot self "), lines);
 }
 
 // Scenario 15f: robot -> transformed clouds -> bit map with self collision check
@@ -574,4 +508,51 @@ TEST_F(VulkanTest, CudaParityRobotPipeline)
 		(line.find(" result ") != std::string::npos || line.find(" map ") != std::string::npos ? cuda_voxels : cuda_transforms).push_back(line);
 	compare_close(cuda_transforms, transforms);
 	compare(cuda_voxels, voxels);
+}
+
+// Scenario 15g: clouds that are added or change their size. The Vulkan clouds cannot do that: the references are clouds built with the final content.
+TEST_F(VulkanTest, CudaParityMetaCloudResize)
+{
+	const RobotCloud a = robot_grow_cloud(0), b = robot_grow_cloud(1), bigger = robot_grow_cloud(2);
+	std::vector<std::string> lines;
+	const auto inserted = [&](const std::string& label, const MetaPointCloud& cloud) {
+		std::vector<uint8_t> meanings;
+		for (uint32_t k = 0; k < cloud.num_clouds(); ++k)
+			meanings.push_back(static_cast<uint8_t>(11 + k));
+		BitVoxelMap map(ctx(), dims(), 1.0f);
+		map.insert_meta_point_cloud(cloud, meanings);
+		lines.push_back(bit_map_line(label, map));
+	};
+	for (const auto& [name, clouds] : { std::pair{ std::string("resized"), std::vector<RobotCloud>{ bigger, b } },
+			 std::pair{ std::string("resized_from_device"), std::vector<RobotCloud>{ a, bigger } },
+			 std::pair{ std::string("added"), std::vector<RobotCloud>{ a, b } },
+			 std::pair{ std::string("from_empty"), std::vector<RobotCloud>{ a, b, bigger } } })
+	{
+		const MetaPointCloud cloud(ctx(), to_clouds(clouds));
+		inserted("grow " + name + " device", cloud);
+		add_clouds(lines, "grow " + name + " host", cloud);
+	}
+	{
+		MetaPointCloud cloud(ctx(), to_clouds({ bigger, b }));
+		cloud.transform_self_sub_cloud(1, to_matrix(robot_grow_shift()));
+		inserted("grow keeps_device_points device", cloud);
+	}
+	compare_close(read_lines("robot grow "), lines);
+
+	lines.clear();
+	const auto links = robot_links(0);
+	const RobotCloud hand = robot_resized_link_cloud();
+	{
+		Chain c(ctx(), DHConvention::Classic, links, false, Matrix4f::identity(), &hand);
+		c.set(robot_all_joints(701));
+		add_clouds(lines, "resize after_transform", c.chain->transformed_clouds());
+		c.set(robot_all_joints(702));
+		add_clouds(lines, "resize then_move", c.chain->transformed_clouds());
+	}
+	{
+		Chain c(ctx(), DHConvention::Classic, links, false, Matrix4f::identity(), &hand);
+		c.set(robot_all_joints(701));
+		add_clouds(lines, "resize before_transform", c.chain->transformed_clouds());
+	}
+	compare_close(read_lines("robot resize "), lines);
 }

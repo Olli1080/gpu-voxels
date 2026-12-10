@@ -25,7 +25,7 @@ The robot's sub clouds are numbered over the links that have a cloud, in link or
 | Call | Contract |
 |---|---|
 | `set_robot_configuration(name, joint_values)` | `KinematicChain::set_configuration`; names that are no joint are ignored (as CUDA) |
-| `get_robot_configuration(name, joint_values)` | **extends** the map with every joint of the robot and overwrites existing keys (CUDA `getConfiguration`); other keys stay. The values are the ones that were set; CUDA returns value + DH offset (K53) |
+| `get_robot_configuration(name, joint_values)` | **extends** the map with every joint of the robot and overwrites existing keys (CUDA `getConfiguration`); other keys stay. The values are the ones that were set, as in CUDA since the fix of K53 (2026-12-10) |
 | `set_robot_base_transformation(name, matrix)` | the base (transform 0); every cloud moves with it |
 | `get_robot_transformation(name, idx, matrix)` | 0 = base, `num_links()` = end effector. A larger index **throws** (CUDA: logs and returns the identity) |
 | `update_robot_part(name, link, points)` | `update_link_cloud`: the link must have a cloud and the number of points must not change (`VulkanError`; CUDA logs inside `MetaPointCloud`); the next evaluation uses the new cloud |

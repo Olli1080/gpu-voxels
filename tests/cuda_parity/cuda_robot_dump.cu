@@ -1,7 +1,6 @@
 // CUDA parity, scenario 15: DH robot (KinematicChain), MetaPointCloud transformations, insertion of meta clouds into maps, lists and the octree, self collision check.
 // Inputs: parity_robot_inputs.h. The output is stored in tests/cuda_parity/golden/robot_cuda.txt and compared by tests/vulkan/test_cuda_parity_robot.cpp.
-// Usage: cuda_robot_dump <scratch directory for .xyz files> [whole | grow] > robot_cuda.txt
-// "whole" (MetaPointCloud::transform of all sub clouds) and "grow" (clouds that are added or change their size) are separate runs because they can crash.
+// Usage: cuda_robot_dump <scratch directory for .xyz files> > robot_cuda.txt
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
@@ -136,8 +135,6 @@ namespace
 
 		void print_transforms(const std::string& label)
 		{
-			// the end effector first: CUDA only recomputes what the requested index needs but marks everything as computed
-			(void)chain->getTransform(links.size());
 			for (std::size_t i = 0; i <= links.size(); ++i)
 				print_matrix(label + " T" + std::to_string(i), chain->getTransform(i));
 		}
@@ -262,30 +259,20 @@ namespace
 			print_clouds("transform self_sub", copy);
 		}
 		{
-			// every sub cloud with the same matrix: what transform() of the whole cloud is meant to do (it crashes, see the mode "whole")
+			// every sub cloud with the same matrix: the same as transform() of the whole cloud
 			MetaPointCloud out(sizes);
 			source.transformSubClouds(uint16_t(0), std::vector<Matrix4f>{ m[0], m[0], m[0], m[0] }, out);
 			print_clouds("transform all", out);
 			print_clouds("transform all_self", out);
 		}
-	}
-
-	void whole_transformations()
-	{
-		const auto clouds = to_clouds(robot_transform_clouds());
-		const Matrix4f m = to_matrix(robot_transforms()[0]);
-		std::vector<uint32_t> sizes;
-		for (const auto& c : clouds)
-			sizes.push_back(static_cast<uint32_t>(c.size()));
 		{
-			const MetaPointCloud source(clouds);
 			MetaPointCloud out(sizes);
-			source.transform(m, out);
+			source.transform(m[0], out);
 			print_clouds("transform whole", out);
 		}
 		{
 			MetaPointCloud copy(clouds);
-			copy.transformSelf(m);
+			copy.transformSelf(m[0]);
 			print_clouds("transform whole_self", copy);
 		}
 	}
@@ -347,7 +334,7 @@ namespace
 			print_bit_map("map bit_per_cloud", *map);
 		}
 		{
-			// the same sub clouds, one call each: the kernel of one call for all sub clouds loses meanings of voxels that two sub clouds share (K55)
+			// the same sub clouds, one call each: has to give the voxels of the single call (which lost meanings before the fix of K55)
 			auto map = bit_map();
 			const auto clouds = to_clouds(robot_insert_clouds(true, true));
 			for (std::size_t k = 0; k < clouds.size(); ++k)
@@ -378,10 +365,14 @@ namespace
 				std::printf("%s\n", robot_voxels(std::string("map prob_") + (per_cloud ? "per_cloud" : "single") + std::to_string(repeat), voxels).c_str());
 			}
 		}
+		for (const bool per_cloud : { false, true })
 		{
 			auto map = std::make_shared<voxelmap::DistanceVoxelMap>(Vector3ui(kRobotDims[0], kRobotDims[1], kRobotDims[2]), 1.0f, MT_DISTANCE_VOXELMAP);
 			map->clearMap();
-			map->insertMetaPointCloud(cloud, eBVM_OCCUPIED);
+			if (per_cloud)
+				map->insertMetaPointCloud(cloud, std::vector<BitVoxelMeaning>(cloud.getNumberOfPointclouds(), eBVM_OCCUPIED)); // other meanings are discarded
+			else
+				map->insertMetaPointCloud(cloud, eBVM_OCCUPIED);
 			std::vector<DistanceVoxel> host(voxel_count());
 			HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
 			HANDLE_CUDA_ERROR(cudaMemcpy(static_cast<void*>(host.data()), map->getVoidDeviceDataPtr(), host.size() * sizeof(DistanceVoxel), cudaMemcpyDeviceToHost));
@@ -392,7 +383,7 @@ namespace
 				if (host[i].getObstacle() == Vector3ui(v.x, v.y, v.z))
 					voxels.push_back(v);
 			}
-			std::printf("%s\n", robot_voxels("map distance_obstacles", voxels).c_str());
+			std::printf("%s\n", robot_voxels(per_cloud ? "map distance_obstacles_per_cloud" : "map distance_obstacles", voxels).c_str());
 		}
 	}
 
@@ -513,23 +504,89 @@ namespace
 		std::printf("robot %s\n", octcubes_line("occupied", out).c_str());
 	}
 
-	/// Clouds that are added later or change their size: the voxels the device copy then has.
+	/// The points of the host copy, without fetching them from the device.
+	void print_host(const std::string& label, const MetaPointCloud& cloud)
+	{
+		for (uint16_t k = 0; k < cloud.getNumberOfPointclouds(); ++k)
+		{
+			std::vector<float> values;
+			for (const Vector3f& p : cloud.getPointCloud(k))
+				values.insert(values.end(), { p.x(), p.y(), p.z() });
+			std::printf("%s\n", robot_floats(label + " cloud=" + std::to_string(k), values.data(), values.size()).c_str());
+		}
+	}
+
+	void print_inserted(const std::string& label, const MetaPointCloud& cloud)
+	{
+		auto map = bit_map();
+		std::vector<BitVoxelMeaning> meanings;
+		for (uint16_t k = 0; k < cloud.getNumberOfPointclouds(); ++k)
+			meanings.push_back(static_cast<BitVoxelMeaning>(11 + k));
+		map->insertMetaPointCloud(cloud, meanings);
+		print_bit_map(label, *map);
+	}
+
+	/// Clouds that are added later or change their size: what the device copy (inserted into a map) and the host copy then hold.
 	void grow()
 	{
-		const RobotCloud a = robot_block(1, 3, 1, 1, 1, 1, 0), b = robot_block(5, 6, 5, 5, 2, 2, 0), bigger = robot_block(1, 4, 3, 3, 3, 3, 0);
+		const auto a = to_points(robot_grow_cloud(0)), b = to_points(robot_grow_cloud(1)), bigger = to_points(robot_grow_cloud(2));
 		{
-			MetaPointCloud cloud(std::vector<std::vector<Vector3f>>{ to_points(a), to_points(b) });
-			cloud.updatePointCloud(uint16_t(0), to_points(bigger), true);
-			auto map = bit_map();
-			map->insertMetaPointCloud(cloud, to_meanings({ 11, 12 }));
-			print_bit_map("grow resized", *map);
+			MetaPointCloud cloud(std::vector<std::vector<Vector3f>>{ a, b });
+			cloud.updatePointCloud(uint16_t(0), bigger, true);
+			print_inserted("grow resized device", cloud);
+			print_host("grow resized host", cloud);
 		}
 		{
-			MetaPointCloud cloud(std::vector<std::vector<Vector3f>>{ to_points(a) });
-			cloud.addCloud(to_points(b), true);
-			auto map = bit_map();
-			map->insertMetaPointCloud(cloud, to_meanings({ 11, 12 }));
-			print_bit_map("grow added", *map);
+			MetaPointCloud cloud(std::vector<std::vector<Vector3f>>{ a, b });
+			const std::vector<Vector3f>& points = bigger;
+			cloud.updatePointCloud(uint16_t(1), thrust::device_vector<Vector3f>(points.begin(), points.end()));
+			print_inserted("grow resized_from_device device", cloud);
+			print_host("grow resized_from_device host", cloud);
+		}
+		{
+			MetaPointCloud cloud(std::vector<std::vector<Vector3f>>{ a });
+			cloud.addCloud(b, true);
+			print_inserted("grow added device", cloud);
+			print_host("grow added host", cloud);
+		}
+		{
+			// the way the URDF robot builds its cloud: from nothing, named, synchronised at the end
+			MetaPointCloud cloud;
+			cloud.addCloud(a, false, "first");
+			cloud.addCloud(b, false, "second");
+			cloud.addCloud(bigger, false, "third");
+			cloud.syncToDevice();
+			print_inserted("grow from_empty device", cloud);
+			print_host("grow from_empty host", cloud);
+		}
+		{
+			// the transformed points exist only on the device: a resize of another sub cloud must keep them
+			MetaPointCloud cloud(std::vector<std::vector<Vector3f>>{ a, b });
+			cloud.transformSelfSubCloud(1, to_matrix(robot_grow_shift()));
+			cloud.updatePointCloud(uint16_t(0), bigger, true);
+			print_inserted("grow keeps_device_points device", cloud);
+		}
+	}
+
+	/// A link cloud with another number of points.
+	void resize_link()
+	{
+		using C = Chain<robot::CLASSIC>;
+		const auto links = robot_links(robot::CLASSIC);
+		{
+			C c(links);
+			c.set(robot_all_joints(701));
+			(void)c.chain->getTransformedClouds();
+			c.chain->updatePointcloud("hand", to_points(robot_resized_link_cloud()));
+			print_clouds("resize after_transform", *c.chain->getTransformedClouds());
+			c.set(robot_all_joints(702));
+			print_clouds("resize then_move", *c.chain->getTransformedClouds());
+		}
+		{
+			C c(links);
+			c.chain->updatePointcloud("hand", to_points(robot_resized_link_cloud()));
+			c.set(robot_all_joints(701));
+			print_clouds("resize before_transform", *c.chain->getTransformedClouds());
 		}
 	}
 }
@@ -540,21 +597,10 @@ int main(int argc, char* argv[])
 	icl_core::logging::initialize(argc, argv);
 	if (argc < 2)
 	{
-		std::fprintf(stderr, "usage: cuda_robot_dump <scratch directory> [whole | grow]\n");
+		std::fprintf(stderr, "usage: cuda_robot_dump <scratch directory>\n");
 		return 1;
 	}
 	scratch = argv[1];
-	const std::string mode = argc > 2 ? argv[2] : "";
-	if (mode == "whole")
-	{
-		whole_transformations();
-		return 0;
-	}
-	if (mode == "grow")
-	{
-		grow();
-		return 0;
-	}
 
 	dh_matrices();
 	chain_sequence<robot::CLASSIC>("classic");
@@ -567,5 +613,7 @@ int main(int argc, char* argv[])
 	self_collisions();
 	pipeline();
 	octree();
+	grow();
+	resize_link();
 	return 0;
 }

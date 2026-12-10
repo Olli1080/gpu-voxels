@@ -115,16 +115,15 @@ namespace gpu_voxels
 		template<DHConvention convention>
 		void KinematicChain<convention>::recompute_transforms(size_t until) const
 		{
-			if (until == 0) //because of unsigned loop comparison
-				return;
-
-			for (size_t i = dirty_transforms; i < until - 1; ++i)
+			// m_transforms[0 .. dirty_transforms] are up to date; compute up to m_transforms[until - 1]
+			for (size_t i = dirty_transforms; i + 1 < until; ++i)
 			{
 				Matrix4f m_dh_transformation;
 				m_links.at(m_linknames[i])->getMatrixRepresentation(m_dh_transformation);
 				m_transforms[i + 1] = m_transforms[i] * m_dh_transformation;
 			}
-			dirty_transforms = m_transforms.size();
+			if (until > 0)
+				dirty_transforms = (std::max)(dirty_transforms, until - 1);
 		}
 
 		template<DHConvention convention>
@@ -136,16 +135,13 @@ namespace gpu_voxels
 		template<DHConvention convention>
 		bool KinematicChain<convention>::is_transform_dirty() const
 		{
-			return dirty_transforms < m_transforms.size();
+			return dirty_transforms + 1 < m_transforms.size();
 		}
 
 		template<DHConvention convention>
 		void KinematicChain<convention>::set_transform_dirty(size_t i)
 		{
-			if (i >= dirty_transforms)
-				return;
-
-			dirty_transforms = i;
+			dirty_transforms = (std::min)(i, dirty_transforms);
 			dirty_pcl = (std::min)(i, dirty_pcl);
 		}
 
@@ -163,8 +159,7 @@ namespace gpu_voxels
 
 				link->setJointValue(joint_values.at(name));
 
-				if (dirty_transforms > 0)
-					set_transform_dirty(std::distance(m_linknames.begin(), std::ranges::find(m_linknames, name)));
+				set_transform_dirty(std::distance(m_linknames.begin(), std::ranges::find(m_linknames, name)));
 			}
 		}
 
@@ -209,8 +204,11 @@ namespace gpu_voxels
 		void KinematicChain<convention>::updatePointcloud(const std::string& link_name, const std::vector<Vector3f>& cloud)
 		{
 			//TODO:: potentially only this pointcloud has to be transformed but it does also transform all following ones
-			dirty_pcl = std::distance(m_linknames.begin(), std::ranges::find(m_linknames, link_name));
+			// clouds of earlier links that are still outdated must stay marked
+			dirty_pcl = (std::min)(dirty_pcl, static_cast<size_t>(std::distance(m_linknames.begin(), std::ranges::find(m_linknames, link_name))));
 			m_links_meta_cloud->updatePointCloud(link_name, cloud, true);
+			// the target of the transformation needs sub clouds of the same sizes (its other sub clouds keep their transformed points)
+			m_transformed_links_meta_cloud->updatePointCloud(link_name, cloud, true);
 		}
 
 		template<DHConvention convention>

@@ -227,6 +227,11 @@ namespace gpu_voxels
          * new cloud is added.
          */
         void destruct();
+
+        /*!
+         * \brief reallocate Allocates sub clouds of the new sizes. Sub clouds with the same size as before keep their points on host and device.
+         */
+        void reallocate(const thrust::host_vector<uint32_t>& new_sizes);
         
         std::map<uint16_t, std::string> m_point_cloud_names;
         

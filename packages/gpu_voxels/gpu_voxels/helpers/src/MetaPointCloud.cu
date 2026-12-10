@@ -239,23 +239,33 @@ namespace gpu_voxels
         syncToDevice();
     }
 
+    void MetaPointCloud::reallocate(const thrust::host_vector<uint32_t>& new_sizes)
+    {
+        const thrust::host_vector<uint32_t> old_sizes = getPointcloudSizes();
+        // Host and device copy are saved separately: either one can be the newer one (transformations write the device copy only).
+        const std::vector<Vector3f> host_points = m_accumulated_cloud;
+        const thrust::device_vector<Vector3f> device_points = m_dev_ptr_to_accumulated_cloud;
+
+        destruct();
+        init(new_sizes);
+
+        uint32_t old_offset = 0;
+        for (size_t i = 0; i < old_sizes.size() && i < new_sizes.size(); ++i)
+        {
+            if (old_sizes[i] == new_sizes[i])
+            {
+                std::copy_n(host_points.begin() + old_offset, old_sizes[i], m_point_clouds_local->clouds_base_addresses[i]);
+                thrust::copy_n(device_points.begin() + old_offset, old_sizes[i], m_dev_ptrs_to_addrs[i]);
+            }
+            old_offset += old_sizes[i];
+        }
+    }
+
     void MetaPointCloud::addCloud(uint32_t cloud_size)
     {
         auto new_sizes = getPointcloudSizes();
         new_sizes.push_back(cloud_size);
-
-        // backup the current clouds
-        auto tmp_clouds = m_accumulated_cloud;
-
-        // Destruct current clouds on host and device
-        destruct();
-        // Allocate new mem
-        init(new_sizes);
-
-        // Restore previous data to new mem addresses
-        m_accumulated_cloud = std::move(tmp_clouds);
-
-        //delete[] tmp_clouds;
+        reallocate(new_sizes);
     }
 
     void MetaPointCloud::addCloud(const PointCloud& cloud, const std::string& name)
@@ -349,12 +359,16 @@ namespace gpu_voxels
 
     void MetaPointCloud::syncToDevice()
     {
+        if (empty())
+            return;
         // copy all clouds to the device
         thrust::copy_n(m_point_clouds_local->clouds_base_addresses.front(), getAccumulatedPointcloudSize(), m_dev_ptrs_to_addrs.front());
     }
 
     void MetaPointCloud::syncToHost()
     {
+        if (empty())
+            return;
         thrust::copy_n(m_dev_ptrs_to_addrs.front(), getAccumulatedPointcloudSize(), m_point_clouds_local->clouds_base_addresses.front());
     }
 
@@ -385,52 +399,14 @@ namespace gpu_voxels
     void MetaPointCloud::updatePointCloud(uint16_t cloud, const thrust::device_vector<Vector3f>& pointcloud)
     {
         assert(getNumberOfPointclouds() >= cloud);
-        
-        if (pointcloud.size() == getPointCloudSize(cloud))
-        {
-            // Copy the cloud to host memory
-            thrust::copy_n(pointcloud.begin(), pointcloud.size(), m_point_clouds_local->clouds_base_addresses[cloud]);
-        }
-        else
-        {
-            //    LOGGING_WARNING_C(Gpu_voxels_helpers, MetaPointCloud,
-            //                    "Size of pointcloud changed! Rearanging memory" << icl_core::logging::endl);
 
+        if (pointcloud.size() != getPointCloudSize(cloud))
+        {
             auto new_sizes = getPointcloudSizes();
             new_sizes[cloud] = static_cast<uint32_t>(pointcloud.size());
-
-            // backup the current clouds
-            std::vector<std::vector<Vector3f>> tmp_clouds;
-            for (uint16_t i = 0; i < getNumberOfPointclouds(); i++)
-            {
-                if (i != cloud)
-                {
-                    const auto original_cloud = getPointCloud(i);
-                    std::vector<Vector3f> tmp_cloud(original_cloud.begin(), original_cloud.end());
-
-                    tmp_clouds.emplace_back(std::move(tmp_cloud));
-                }
-                else {
-                    // skip the modified cloud
-                }
-            }
-            destruct();      // Destruct current clouds on host and device
-            init(new_sizes); // Allocate new mem
-            // Restore previous data to new mem addresses
-            uint16_t j = 0;
-            for (uint16_t i = 0; i < getNumberOfPointclouds(); i++)
-            {
-                if (i != cloud)
-                {
-                    std::copy_n(tmp_clouds[j].begin(), getPointCloudSize(i), m_point_clouds_local->clouds_base_addresses[i]);
-                    ++j;
-                }
-                else 
-                {
-                    thrust::copy_n(pointcloud.begin(), getPointCloudSize(i), m_point_clouds_local->clouds_base_addresses[i]);
-                }
-            }
+            reallocate(new_sizes);
         }
+        thrust::copy_n(pointcloud.begin(), pointcloud.size(), m_point_clouds_local->clouds_base_addresses[cloud]);
         thrust::copy_n(pointcloud.begin(), m_point_clouds_local->cloud_sizes[cloud], m_dev_ptrs_to_addrs[cloud]);
     }
 
@@ -445,51 +421,14 @@ namespace gpu_voxels
     {
         assert(getNumberOfPointclouds() >= cloud);
 
-        if (pointcloud_size == m_point_clouds_local->cloud_sizes[cloud])
+        if (pointcloud_size != m_point_clouds_local->cloud_sizes[cloud])
         {
-            // Copy the cloud to host memory
-            std::copy_n(pointcloud, pointcloud_size, m_point_clouds_local->clouds_base_addresses[cloud]);
-        }
-        else
-        {
-            //    LOGGING_WARNING_C(Gpu_voxels_helpers, MetaPointCloud,
-            //                    "Size of pointcloud changed! Rearanging memory" << icl_core::logging::endl);
-
             auto new_sizes = getPointcloudSizes();
             new_sizes[cloud] = pointcloud_size;
-
-            // backup the current clouds
-            std::vector<std::vector<Vector3f>> tmp_clouds;
-            for (uint16_t i = 0; i < getNumberOfPointclouds(); i++)
-            {
-                if (i != cloud)
-                {
-                    const auto original_cloud = getPointCloud(i);
-                    std::vector<Vector3f> tmp_cloud(original_cloud.begin(), original_cloud.end());
-
-                    tmp_clouds.emplace_back(std::move(tmp_cloud));
-                }
-                else {
-                    // skip the modified cloud
-                }
-            }
-            destruct();      // Destruct current clouds on host and device
-            init(new_sizes); // Allocate new mem
-            // Restore previous data to new mem addresses
-            uint16_t j = 0;
-            for (uint16_t i = 0; i < getNumberOfPointclouds(); i++)
-            {
-                if (i != cloud)
-                {
-                    std::copy_n(tmp_clouds[j].begin(), getPointCloudSize(i), m_point_clouds_local->clouds_base_addresses[i]);
-                    ++j;
-                }
-                else 
-                {
-                    std::copy_n(pointcloud, getPointCloudSize(i), m_point_clouds_local->clouds_base_addresses[i]);
-                }
-            }
+            reallocate(new_sizes);
         }
+        // Copy the cloud to host memory
+        std::copy_n(pointcloud, pointcloud_size, m_point_clouds_local->clouds_base_addresses[cloud]);
         if (sync)
         {
             syncToDevice(cloud);
@@ -604,8 +543,10 @@ namespace gpu_voxels
         if (empty())
             return;
         
-        thrust::transform(thrust::cuda::par_nosync, *m_dev_ptrs_to_addrs.begin(), *m_dev_ptrs_to_addrs.end(), 
-            *transformed_cloud.m_dev_ptrs_to_addrs.begin(), KernelTransform(transformation));
+        // the sub clouds are stored one after the other
+        const auto begin = m_dev_ptrs_to_addrs.front();
+        thrust::transform(thrust::cuda::par_nosync, begin, begin + getAccumulatedPointcloudSize(),
+            transformed_cloud.m_dev_ptrs_to_addrs.front(), KernelTransform(transformation));
         HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
     }
 

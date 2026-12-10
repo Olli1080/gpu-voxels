@@ -105,16 +105,11 @@ namespace gpu_voxels
 				return m_dh_parameters.joint_type;
             }
 
+            //! The value given to setJointValue(); the DH offset (theta or d) is not included.
             __host__
             [[nodiscard]] float getJointValue() const
             {
-	            if (m_dh_parameters.joint_type == PRISMATIC)
-	                return m_dh_parameters.d + m_dh_parameters.value;
-	            
-	            if (m_dh_parameters.joint_type == REVOLUTE)
-	                return m_dh_parameters.theta + m_dh_parameters.value;
-
-	            return 0;
+	            return m_dh_parameters.value;
             }
 
             __host__

@@ -140,6 +140,8 @@ namespace gpu_voxels {
 			bool* points_outside_map, BitVector<BIT_VECTOR_LENGTH>* colliding_subclouds)
 		{
 			BitVector<BIT_VECTOR_LENGTH> masked;
+			BitVector<BIT_VECTOR_LENGTH> found; // collisions of this thread, added to the result atomically at the end
+			found.clear();
 
 			const uint32_t sub_cloud_upper_bound = meta_point_cloud->cloud_sizes[sub_cloud];
 
@@ -159,14 +161,17 @@ namespace gpu_voxels {
 					BitVectorVoxel* voxel = &voxelmap[getVoxelIndexUnsigned(dimensions, uint_coords)];
 					masked.clear();
 					masked = voxel->bitVector() & coll_masks[sub_cloud];
+					// several threads can write the same voxel: set the bits atomically (a voxel is 8 words of 32 bit)
+					uint32_t* words = reinterpret_cast<uint32_t*>(voxel);
 					if (!masked.noneButEmpty())
 					{
-						*colliding_subclouds |= masked; // copy the meanings of the colliding voxel, except the masked ones
-						colliding_subclouds->setBit(voxel_meanings[sub_cloud]); // also set collisions for own meaning
-						voxel->insert(eBVM_COLLISION); // Mark voxel as colliding
+						found |= masked; // copy the meanings of the colliding voxel, except the masked ones
+						found.setBit(voxel_meanings[sub_cloud]); // also set collisions for own meaning
+						atomicOr(&words[eBVM_COLLISION / 32], 1u << (eBVM_COLLISION % 32)); // Mark voxel as colliding
 					}
 
-					voxel->insert(voxel_meanings[sub_cloud]); // insert subclouds point
+					const uint32_t meaning = voxel_meanings[sub_cloud];
+					atomicOr(&words[meaning / 32], 1u << (meaning % 32)); // insert subclouds point
 
 
 					//        printf("Inserted Point @(%u,%u,%u) with meaning %u into the voxel map \n",
@@ -185,6 +190,15 @@ namespace gpu_voxels {
 				}
 
 			} // grid stride loop
+
+			uint32_t* result_words = reinterpret_cast<uint32_t*>(colliding_subclouds);
+			for (uint32_t w = 0; w < sizeof(found) / sizeof(uint32_t); ++w)
+			{
+				uint32_t word;
+				memcpy(&word, reinterpret_cast<const uint8_t*>(&found) + w * sizeof(uint32_t), sizeof(uint32_t));
+				if (word != 0)
+					atomicOr(&result_words[w], word);
+			}
 		  //    unsigned int foo = atomicInc(global_sub_cloud_control, *global_sub_cloud_control);
 		  //    printf("This thread inserted point %d, which was last of subcloud. Incrementing global control value to %d ...\n", i, (foo+1));
 		}
@@ -196,24 +210,13 @@ namespace gpu_voxels {
 		void kernelInsertMetaPointCloud(DistanceVoxel* voxelmap, const MetaPointCloudStruct* meta_point_cloud,
 			BitVoxelMeaning* voxel_meanings, Vector3ui map_dim,
 			float voxel_side_length,
-			bool* points_outside_map)
+			bool* points_outside_map, uint16_t sub_cloud)
 		{
-			uint16_t sub_cloud = 0;
-			uint32_t sub_cloud_upper_bound = meta_point_cloud->cloud_sizes[sub_cloud];
-
-			for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i < meta_point_cloud->accumulated_cloud_size;
+			for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i < meta_point_cloud->cloud_sizes[sub_cloud];
 				i += blockDim.x * gridDim.x)
 			{
-				// find out, to which sub_cloud our point belongs
-				while (i >= sub_cloud_upper_bound)
-				{
-					sub_cloud++;
-					sub_cloud_upper_bound += meta_point_cloud->cloud_sizes[sub_cloud];
-				}
-
-
 				const Vector3ui uint_coordinates = mapToVoxelsOrOutside(voxel_side_length,
-					meta_point_cloud->clouds_base_addresses[0][i]);
+					meta_point_cloud->clouds_base_addresses[sub_cloud][i]);
 
 				//        printf("Point @(%f,%f,%f)\n",
 				//               meta_point_cloud->clouds_base_addresses[0][i].x,

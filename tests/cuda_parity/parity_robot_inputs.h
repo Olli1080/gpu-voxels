@@ -101,6 +101,9 @@ namespace gvl_parity
 		return robot_random_cloud(600 + 7 * index + variant, link.points, 0.5f);
 	}
 
+	/// A new cloud of the link "hand" (index 4) with more points than the old one.
+	inline RobotCloud robot_resized_link_cloud() { return robot_random_cloud(660, 11, 0.5f); }
+
 	inline std::vector<RobotMatrix> robot_base_matrices()
 	{
 		return { { 0, -1, 0, 1, 1, 0, 0, 2, 0, 0, 1, 3, 0, 0, 0, 1 }, robot_matrix(0.7f, -0.4f, -0.5f, 0.25f, 1.5f) };
@@ -150,6 +153,19 @@ namespace gvl_parity
 	{
 		return { robot_matrix(0.3f, 1.1f, 1, -2, 0.5f), robot_matrix(-1.7f, 0.2f, -3, 0, 4), robot_matrix(2.4f, -2.9f, 0.25f, 0.5f, -1) };
 	}
+
+	// ------------------------------------------------------------------ clouds that are added or change their size
+	/// 0, 1: the clouds at the start; 2: a bigger one
+	inline RobotCloud robot_grow_cloud(int which)
+	{
+		const int y[] = { 1, 5, 3 }, count[] = { 3, 2, 4 };
+		RobotCloud cloud;
+		for (int x = 0; x < count[which]; ++x)
+			cloud.push_back({ 1.5f + x + 4 * (which == 1), y[which] + 0.5f, which + 1.5f });
+		return cloud;
+	}
+
+	inline RobotMatrix robot_grow_shift() { return { 1, 0, 0, 2, 0, 1, 0, 3, 0, 0, 1, 1, 0, 0, 0, 1 }; }
 
 	// ------------------------------------------------------------------ insertion into maps and lists
 	inline RobotPoint robot_centre(int x, int y, int z) { return { x + 0.5f, y + 0.5f, z + 0.5f }; }

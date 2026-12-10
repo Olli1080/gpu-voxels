@@ -277,7 +277,7 @@ namespace gpu_voxels {
 				for (uint32_t mask_id = 0; mask_id < num_links; ++mask_id)
 				{
 					collision_masks[mask_id] = tmp_coll_mask; // set all to True
-					collision_masks[mask_id].clearBit(eBVM_SWEPT_VOLUME_START + mask_id); // except own one
+					collision_masks[mask_id].clearBit(voxel_meanings[mask_id]); // except own one
 				}
 			}
 			else {

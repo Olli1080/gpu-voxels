@@ -808,17 +808,22 @@ namespace gpu_voxels
 			HANDLE_CUDA_ERROR(cudaMemset((void*)m_dev_points_outside_map, 0, sizeof(bool)));
 			bool points_outside_map;
 
-			computeLinearLoad(meta_point_cloud.getAccumulatedPointcloudSize(), m_blocks, m_threads);
-
 			BitVoxelMeaning* voxel_meanings_d;
 			const size_t size = voxel_meanings.size() * sizeof(BitVoxelMeaning);
 			HANDLE_CUDA_ERROR(cudaMalloc(&voxel_meanings_d, size));
 			HANDLE_CUDA_ERROR(cudaMemcpy(voxel_meanings_d, voxel_meanings.data(), size, cudaMemcpyHostToDevice));
 
-			kernelInsertMetaPointCloud<<<m_blocks, m_threads>>>(
-				m_dev_data.data().get(), meta_point_cloud.getDeviceConstPointer().get(), voxel_meanings_d, m_dim, m_voxel_side_length,
-				m_dev_points_outside_map);
-			CHECK_CUDA_ERROR();
+			// the sub clouds one after the other (the launches of one stream do not overlap)
+			for (uint16_t sub_cloud = 0; sub_cloud < meta_point_cloud.getNumberOfPointclouds(); ++sub_cloud)
+			{
+				if (meta_point_cloud.getPointCloudSize(sub_cloud) == 0)
+					continue;
+				computeLinearLoad(meta_point_cloud.getPointCloudSize(sub_cloud), m_blocks, m_threads);
+				kernelInsertMetaPointCloud<<<m_blocks, m_threads>>>(
+					m_dev_data.data().get(), meta_point_cloud.getDeviceConstPointer().get(), voxel_meanings_d, m_dim, m_voxel_side_length,
+					m_dev_points_outside_map, sub_cloud);
+				CHECK_CUDA_ERROR();
+			}
 
 			HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
 			HANDLE_CUDA_ERROR(cudaMemcpy(&points_outside_map, m_dev_points_outside_map, sizeof(bool), cudaMemcpyDeviceToHost));

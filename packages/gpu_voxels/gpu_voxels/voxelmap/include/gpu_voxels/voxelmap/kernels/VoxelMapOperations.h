@@ -526,14 +526,14 @@ namespace gpu_voxels
 		void kernelInsertMetaPointCloud(Voxel* voxelmap, const MetaPointCloudStruct* meta_point_cloud,
 			BitVoxelMeaning* voxel_meanings, Vector3ui map_dim,
 			float voxel_side_length,
-			bool* points_outside_map);
+			bool* points_outside_map, uint16_t sub_cloud);
 
 		template<>
 		__global__
 		void kernelInsertMetaPointCloud(DistanceVoxel* voxelmap, const MetaPointCloudStruct* meta_point_cloud,
 			BitVoxelMeaning* voxel_meanings, Vector3ui map_dim,
 			float voxel_side_length,
-			bool* points_outside_map);
+			bool* points_outside_map, uint16_t sub_cloud);
 
 		template<class BitVectorVoxel>
 		__global__
