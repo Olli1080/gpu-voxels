@@ -6,6 +6,8 @@ Status: **Tested** against an independent brute force reference and, since 2026-
 ## Data model
 One 32-bit word per voxel with the position of the **nearest obstacle** packed as `x | y << 10 | z << 20` (CUDA `DistanceVoxel`); 1023 in all three coordinates = uninitialised. Hence at most **1023 voxels per axis** (user decision: keep the CUDA format). An obstacle is a voxel that stores its own position. The squared distance of a voxel is computed from its position and the stored obstacle (`squaredObstacleDistance`, `INT_MAX` if uninitialised).
 Usage: insert obstacles (points, coordinates, meta clouds, `merge_occupied(ProbVoxelMap)`), `compute_distances(algorithm)`, query (`squared_obstacle_distance`, `obstacle_distance` = truncated root, batch `squared_distances` / `distances` by linear index, `extract_distances(robot_radius)` = int8 free-space map with the CUDA border rules and cap 127, `download_obstacles`).
+
+**`distance_map_converter::extract_given_distances(map, min, max, bit list)`** (CUDA `DistanceMapConverter`, since 2026-12-11, equal to CUDA in 50 lines of the [small functions page](../../Analysis/2026-12-11_cuda_parity_small.md)): the voxels whose free space distance (`extract_distances(0)`, 0 to 127) lies in [min, max] become entries of a bit list (`eBVM_OCCUPIED` + swept volume bits 4 .. 4 + distance - 1), ids ascending; the list must have the dimensions and voxel side length of the map.
 Because an obstacle is "stores its own position", the computation can be **repeated after inserting more obstacles** (CUDA needs `clearMap` in between; stale foreign sites are ignored / reset, `clear_map()` forgets all obstacles).
 
 ## Two algorithms (user decision: both)

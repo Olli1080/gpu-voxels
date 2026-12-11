@@ -1,0 +1,34 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "prob_common.glsl"
+// Centre of mass of a ProbVoxelMap (CUDA getCenterOfMass): sums of the coordinates of the voxels with isOccupied(0.0f), i.e. occupancy >= 0
+// (unknown voxels are -128 and never count), inside the box [lower, upper); see com_sum.glsl.
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer Map { uint voxels[]; };
+layout(std430, set = 0, binding = 1) buffer Result { uint result[7]; };
+layout(push_constant) uniform Push { uint voxel_count, dim_x, dim_y, dim_z, lower_x, lower_y, lower_z, upper_x, upper_y, upper_z; } pc;
+#include "com_sum.glsl"
+
+void main()
+{
+    uint count = 0u;
+    uvec3 sum_lo = uvec3(0u);
+    uvec3 sum_hi = uvec3(0u);
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
+    {
+        const uvec3 c = uvec3(i % pc.dim_x, (i / pc.dim_x) % pc.dim_y, i / (pc.dim_x * pc.dim_y));
+        if (any(lessThan(c, uvec3(pc.lower_x, pc.lower_y, pc.lower_z))) || any(greaterThanEqual(c, uvec3(pc.upper_x, pc.upper_y, pc.upper_z))))
+            continue;
+        if (int(voxels[i]) < 0)
+            continue;
+        ++count;
+        for (uint a = 0u; a < 3u; ++a)
+        {
+            const uvec2 s = add64(uvec2(sum_lo[a], sum_hi[a]), c[a]);
+            sum_lo[a] = s.x;
+            sum_hi[a] = s.y;
+        }
+    }
+    reduce_and_store(count, sum_lo, sum_hi);
+}

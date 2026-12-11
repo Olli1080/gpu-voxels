@@ -1,0 +1,200 @@
+[
+ {
+  "name": "C1 bit centre: FREE bit counts as occupied",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_com.comp",
+  "old": "uint bits = words[base] & 0xFFFFFFFEu;",
+  "new": "uint bits = words[base] & 0xFFFFFFFFu;"
+ },
+ {
+  "name": "C2 prob centre: occupancy 0 not counted",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/prob_com.comp",
+  "old": "if (int(voxels[i]) < 0)",
+  "new": "if (int(voxels[i]) <= 0)"
+ },
+ {
+  "name": "C3 centre: upper bound inclusive",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_com.comp",
+  "old": "any(greaterThanEqual(c,",
+  "new": "any(greaterThan(c,"
+ },
+ {
+  "name": "C4 centre: lower bound exclusive",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/prob_com.comp",
+  "old": "any(lessThan(c,",
+  "new": "any(lessThanEqual(c,"
+ },
+ {
+  "name": "C5 centre: carry of the 64 bit sum lost",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/com_sum.glsl",
+  "old": "const uint carry = (old + v.x) < old ? 1u : 0u;",
+  "new": "const uint carry = 0u;"
+ },
+ {
+  "name": "C6 centre: reduction drops half the group",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/com_sum.glsl",
+  "old": "for (uint step = 32u; step > 0u; step >>= 1u)",
+  "new": "for (uint step = 16u; step > 0u; step >>= 1u)"
+ },
+ {
+  "name": "C7 centre host: side applied after the division",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MapReduce.h",
+  "old": "(static_cast<float>(sum) * voxel_side_length) / static_cast<float>(count)",
+  "new": "(static_cast<float>(sum) / static_cast<float>(count)) * voxel_side_length"
+ },
+ {
+  "name": "C8 centre host: single voxel box is empty",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MapReduce.h",
+  "old": "if (count == 0)",
+  "new": "if (count <= 1)"
+ },
+ {
+  "name": "C9 bit map centre: default box one voxel short",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "return center_of_mass(Coord3ui{ 0, 0, 0 }, Coord3ui{ dimensions_.x, dimensions_.y, dimensions_.z });",
+  "new": "return center_of_mass(Coord3ui{ 0, 0, 0 }, Coord3ui{ dimensions_.x - 1, dimensions_.y, dimensions_.z });"
+ },
+ {
+  "name": "C10 list centre: upper bound inclusive",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "c.x >= upper.x ||",
+  "new": "c.x > upper.x ||"
+ },
+ {
+  "name": "B1 clear_bits: sets instead of clears",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_clear_bits.comp",
+  "old": "&= ~pc.mask[w];",
+  "new": "|= pc.mask[w];"
+ },
+ {
+  "name": "B2 clear_bits: last word skipped",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_clear_bits.comp",
+  "old": "for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)",
+  "new": "for (uint w = 0u; w < WORDS_PER_VOXEL - 1u; ++w)"
+ },
+ {
+  "name": "B3 clear_bit: index 256 accepted",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "if (bit_index >= kBitLength)",
+  "new": "if (bit_index > kBitLength)"
+ },
+ {
+  "name": "E1 erode: keep needs one more neighbour",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_erode.comp",
+  "old": "const bool keep = count >= kmin[total];",
+  "new": "const bool keep = count > kmin[total];"
+ },
+ {
+  "name": "E2 erode: neighbour past the last column counts",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_erode.comp",
+  "old": "nx >= int(pc.dim_x)",
+  "new": "nx > int(pc.dim_x)"
+ },
+ {
+  "name": "E3 erode: FREE bit counts as occupied",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_erode.comp",
+  "old": "uint bits = src[base] & 0xFFFFFFFEu;",
+  "new": "uint bits = src[base] & 0xFFFFFFFFu;"
+ },
+ {
+  "name": "E4 erode: nothing is erased",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_erode.comp",
+  "old": "keep ? src[i * WORDS_PER_VOXEL + w] : 0u",
+  "new": "src[i * WORDS_PER_VOXEL + w]"
+ },
+ {
+  "name": "E5 erode lonely: threshold 0",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "erode_into(dest, FLT_EPSILON);",
+  "new": "erode_into(dest, 0.0f);"
+ },
+ {
+  "name": "E6 closing: halved erosion threshold",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "buffer.erode_into(*this, erode_threshold);",
+  "new": "buffer.erode_into(*this, erode_threshold * 0.5f);"
+ },
+ {
+  "name": "G1 sphere: distance summed (x^2 + y^2) + z^2",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "return std::sqrt(x * x + (y * y + z * z));",
+  "new": "return std::sqrt((x * x + y * y) + z * z);"
+ },
+ {
+  "name": "G2 range: upper bound excluded",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "for (float current = start; current <= end;)",
+  "new": "for (float current = start; current < end;)"
+ },
+ {
+  "name": "G3 cylinder: distance includes z",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "std::sqrt((center.x - x) * (center.x - x) + (center.y - y) * (center.y - y)) <= radius",
+  "new": "std::sqrt((center.x - x) * (center.x - x) + (center.y - y) * (center.y - y) + (center.z - z) * (center.z - z)) <= radius"
+ },
+ {
+  "name": "G4 cylinder coordinates: radius excluded",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "if (std::sqrt(dx * dx + dy * dy) > rx)",
+  "new": "if (std::sqrt(dx * dx + dy * dy) >= rx)"
+ },
+ {
+  "name": "G5 step: floor instead of round",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "return to_unsigned(std::round(delta / voxel_side_length));",
+  "new": "return to_unsigned(std::floor(delta / voxel_side_length));"
+ },
+ {
+  "name": "G6 box coordinates: floor instead of ceil",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "to_unsigned(std::ceil(v / voxel_side_length))",
+  "new": "to_unsigned(std::floor(v / voxel_side_length))"
+ },
+ {
+  "name": "G7 sphere coordinates: floor instead of round on x",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "coordinates.push_back({ to_unsigned(std::round(p.x / voxel_side_length)),",
+  "new": "coordinates.push_back({ to_unsigned(std::floor(p.x / voxel_side_length)),"
+ },
+ {
+  "name": "G8 oriented box: sign of one rotation term",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "cy * sp * sr - sy * cr,",
+  "new": "cy * sp * sr + sy * cr,"
+ },
+ {
+  "name": "G9 checkerboard: white one voxel further",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/GeometryGeneration.cpp",
+  "old": "board.white.push_back({ (i * 2 + 1) * side_length",
+  "new": "board.white.push_back({ (i * 2 + 2) * side_length"
+ },
+ {
+  "name": "D1 converter: lower bound exclusive",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceMapConverter.cpp",
+  "old": "distances[i] < min_dist",
+  "new": "distances[i] <= min_dist"
+ },
+ {
+  "name": "D2 converter: swept volume offset 5",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceMapConverter.cpp",
+  "old": "free_space + eBVM_SWEPT_VOLUME_START",
+  "new": "free_space + eBVM_SWEPT_VOLUME_START + 1"
+ },
+ {
+  "name": "D3 converter: occupied bit missing",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceMapConverter.cpp",
+  "old": "set_bit(eBVM_OCCUPIED);\n",
+  "new": "\n"
+ },
+ {
+  "name": "D4 converter: one swept bit too many",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceMapConverter.cpp",
+  "old": "sv_id < free_space; ++sv_id",
+  "new": "sv_id <= free_space; ++sv_id"
+ },
+ {
+  "name": "D5 converter: count one too high",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceMapConverter.cpp",
+  "old": "return ids.size();",
+  "new": "return ids.size() + 1;"
+ }
+]

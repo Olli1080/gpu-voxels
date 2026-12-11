@@ -23,6 +23,8 @@
 
 #include <gpu_voxels/helpers/GeometryGeneration.h>
 
+#include <cmath>
+
 namespace gpu_voxels
 {
     namespace geometry_generation
@@ -286,7 +288,10 @@ namespace gpu_voxels
                     {
                         Vector3f point = Vector3f(x_dim, y_dim, z_dim);
 
-                        if ((center - point).norm() <= radius)
+                        // K57: the distance to the AXIS (parallel to z), not to the centre point: that made the cylinder a sphere cut off at the end faces
+                        const float dx = center.x() - point.x();
+                        const float dy = center.y() - point.y();
+                        if (std::sqrt(dx * dx + dy * dy) <= radius)
                         {
                             cylinder_cloud.push_back(point);
                         }
@@ -319,7 +324,11 @@ namespace gpu_voxels
                     {
                         Vector3ui point = Vector3ui(x_dim, y_dim, z_dim);
 
-                        if ((centerCoords - point).norm() <= (radius / voxel_side_length))
+                        // K57: the distance to the AXIS, as float. Before it was the three dimensional distance to the centre point, computed on unsigned
+                        // integers (Eigen's norm() of an integer vector truncates the square root to whole voxels).
+                        const float dx = static_cast<float>(x_dim) - static_cast<float>(centerCoords.x());
+                        const float dy = static_cast<float>(y_dim) - static_cast<float>(centerCoords.y());
+                        if (std::sqrt(dx * dx + dy * dy) <= (radius / voxel_side_length))
                         {
                             cylinder_coordinates.push_back(point);
                         }

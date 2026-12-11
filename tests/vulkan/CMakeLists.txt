@@ -7,6 +7,8 @@ gvl_add_test(test_vulkan
     test_context.cpp
     test_cuda_parity.cpp
     test_cuda_parity_ops.cpp
+    test_cuda_parity_small.cpp
+    test_small_functions.cpp
     test_cuda_parity_octree.cpp
     test_cuda_parity_height.cpp
     test_cuda_parity_sensor.cpp

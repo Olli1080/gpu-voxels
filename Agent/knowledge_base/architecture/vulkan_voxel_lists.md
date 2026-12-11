@@ -1,7 +1,7 @@
 # Vulkan voxel lists (slice S4, 2026-10-23)
 
 Classes in `gpu_voxels_vulkan` (`VoxelList.h`): `VoxelListBase` (shared behaviour), `BitVoxelList` (BitVoxel<256>), `CountingVoxelList` (int8 count), plus `BitVoxelMap::merge_voxel_list()` and `BitVoxelMap::voxel_buffer()`. Primitives behind them: exclusive scan and stable radix sort ([Primitives.h](../../../packages/gpu_voxels/gpu_voxels/vulkan/include/gpu_voxels/vulkan/Primitives.h), slice P2).
-Status: **Tested** against an independent CPU reference. Parity of the counting list since 2026-12-10 ([analysis](../../Analysis/2026-12-10_cuda_parity_counting_rebuild.md); CUDA's `subtract` and `equals` of counting lists were repaired for it, K52). Not part of S4: `ProbabilisticVoxelList`, offset collisions, `collideWithTypes` / bit-mask collision of lists (both S7-5: [vulkan_gpu_voxels_examples.md](vulkan_gpu_voxels_examples.md)), disk I/O, `getCenterOfMass`, `extractCubes`, `clone`/`equals`, the abstract CUDA/Vulkan interface.
+Status: **Tested** against an independent CPU reference. Parity of the counting list since 2026-12-10 ([analysis](../../Analysis/2026-12-10_cuda_parity_counting_rebuild.md); CUDA's `subtract` and `equals` of counting lists were repaired for it, K52). Not part of S4: `ProbabilisticVoxelList`, offset collisions, `collideWithTypes` / bit-mask collision of lists (both S7-5: [vulkan_gpu_voxels_examples.md](vulkan_gpu_voxels_examples.md)), disk I/O, `extractCubes`, `clone`/`equals`, the abstract CUDA/Vulkan interface.
 
 ## Data model
 A list = three parallel device buffers: `ids` (linear voxel index of the *reference map*, `z*dx*dy + y*dx + x`, uint32), `coordinates` (3 x uint32), payload (Bit: 8 words per entry, bit i = meaning i; Counting: one word holding the sign extended int8 count). Invariant after every public operation: sorted by id, ids unique. Buffers never have size 0 (an empty list holds one dummy element), `size()` is the entry count.
@@ -27,6 +27,8 @@ A list = three parallel device buffers: `ids` (linear voxel index of the *refere
 5. `clearBitVoxelMeaning`, `insertMetaPointCloudWithSelfCollisionCheck`, `merge` of lists are "not yet supported" in CUDA for lists; not ported.
 6. Counting voxels are int8: more than 127 points in one voxel wrap to negative counts (130 -> -126, 256 -> 0, the entry stays). Reproduced on purpose and tested; `remove_underpopulated(0)` therefore deletes wrapped entries.
 7. Entry order inside `make_unique` is irrelevant for the result (OR / addition commute), so the parallel group reduction is deterministic.
+
+**Added later:** `center_of_mass(lower, upper)` (CUDA `getCenterOfMass`, since 2026-12-11, equal to CUDA): host side from the downloaded coordinates, `std::optional`, 64 bit sums.
 
 ## Limits
 - At most `VoxelListBase::kMaxEntries` = 16 776 960 entries per list (`Primitives::kMaxSortElements`: 65 535 sort tile groups x 256); larger inputs throw `VulkanError`. The merge counts the old and the new entries before it removes duplicates, so a full list rejects every further insert and stays as it was; one insert of more entries than the limit is rejected by the same merge (coordinates and points arrive in chunks of 4 Mi, a meta point cloud in one piece). Tested at the limit and one above, K34. Inputs are uploaded in chunks of 4 Mi points; each chunk is merged into the list before the next one starts.

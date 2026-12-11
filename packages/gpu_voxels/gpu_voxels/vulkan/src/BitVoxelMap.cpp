@@ -6,12 +6,14 @@
 #include <gpu_voxels/vulkan/BitVoxelMap.h>
 
 #include <algorithm>
+#include <cfloat>
 
 #include <gpu_voxels/vulkan/CoordinateDilation.h>
 #include <gpu_voxels/vulkan/Log.h>
 #include <gpu_voxels/vulkan/ProbVoxelMap.h>
 #include <gpu_voxels/vulkan/VoxelList.h>
 
+#include "MapReduce.h"
 #include "Shaders.h"
 
 namespace gpu_voxels::vulkan
@@ -25,6 +27,9 @@ namespace gpu_voxels::vulkan
 		struct InsertPointsPush { uint32_t dim_x, dim_y, dim_z, count, meaning; float voxel_side_length; };
 		struct InsertCoordsPush { uint32_t dim_x, dim_y, dim_z, count, meaning; };
 		struct ClearMeaningPush { uint32_t voxel_count, meaning; };
+		struct ClearBitsPush { uint32_t voxel_count; uint32_t mask[8]; };
+		struct ErodePush { uint32_t dim_x, dim_y, dim_z, voxel_count; };
+		struct CenterPush { uint32_t voxel_count, dim_x, dim_y, dim_z, lower_x, lower_y, lower_z, upper_x, upper_y, upper_z; };
 		struct CollidePush { uint32_t voxel_count, dim_x, dim_y, dim_z; int32_t off_x, off_y, off_z; };
 		struct CollideTypesPush { uint32_t voxel_count, window; };
 		struct ShiftPush { uint32_t voxel_count, shift; };
@@ -52,7 +57,10 @@ namespace gpu_voxels::vulkan
 			  shift_ids(context, GVL_SHADER_SPAN(bit_voxel_shift_comp), 1, sizeof(ShiftPush)),
 			  collide_prob(context, GVL_SHADER_SPAN(bit_voxel_collide_prob_comp), 3, sizeof(CollideProbPush)),
 			  insert_meta(context, GVL_SHADER_SPAN(bit_voxel_insert_meta_comp), 5, sizeof(InsertMetaPush)),
-			  insert_meta_selfcoll(context, GVL_SHADER_SPAN(bit_voxel_insert_meta_selfcoll_comp), 5, sizeof(SelfCollPush))
+			  insert_meta_selfcoll(context, GVL_SHADER_SPAN(bit_voxel_insert_meta_selfcoll_comp), 5, sizeof(SelfCollPush)),
+			  clear_bits(context, GVL_SHADER_SPAN(bit_voxel_clear_bits_comp), 1, sizeof(ClearBitsPush)),
+			  erode(context, GVL_SHADER_SPAN(bit_voxel_erode_comp), 3, sizeof(ErodePush)),
+			  center(context, GVL_SHADER_SPAN(bit_voxel_com_comp), 2, sizeof(CenterPush))
 		{
 		}
 
@@ -65,6 +73,9 @@ namespace gpu_voxels::vulkan
 		ComputePipeline collide_prob;
 		ComputePipeline insert_meta;
 		ComputePipeline insert_meta_selfcoll;
+		ComputePipeline clear_bits;
+		ComputePipeline erode;
+		ComputePipeline center;
 	};
 
 	BitVoxelMap::BitVoxelMap(Context& context, Dim3ui dimensions, float voxel_side_length)
@@ -116,6 +127,70 @@ namespace gpu_voxels::vulkan
 		CommandBatch batch(context_);
 		batch.dispatch(kernels_->clear_meaning, { &voxels_ }, group_count(context_, voxel_count()), push);
 		batch.submit_and_wait();
+	}
+
+	void BitVoxelMap::clear_bit(uint32_t bit_index)
+	{
+		if (bit_index >= kBitLength)
+			throw VulkanError("BitVoxelMap::clear_bit: bit index above 255");
+		clear_bit_voxel_meaning(static_cast<uint8_t>(bit_index));
+	}
+
+	void BitVoxelMap::clear_bits(const BitVector256& bits)
+	{
+		ClearBitsPush push{ static_cast<uint32_t>(voxel_count()), {} };
+		std::copy(bits.begin(), bits.end(), push.mask);
+		CommandBatch batch(context_);
+		batch.dispatch(kernels_->clear_bits, { &voxels_ }, group_count(context_, voxel_count()), push);
+		batch.submit_and_wait();
+	}
+
+	void BitVoxelMap::erode_into(BitVoxelMap& dest, float erode_threshold) const
+	{
+		if (&dest.context_ != &context_)
+			throw VulkanError("BitVoxelMap::erode_into: different contexts");
+		if (&dest == this)
+			throw VulkanError("BitVoxelMap::erode_into: the destination must be another map");
+		if (!(dest.dimensions_ == dimensions_))
+			throw VulkanError("BitVoxelMap::erode_into: dimensions differ");
+		const std::vector<uint32_t> kmin = detail::erode_keep_table(erode_threshold);
+		DeviceBuffer kmin_buffer(context_, kmin.size() * sizeof(uint32_t));
+		kmin_buffer.upload(kmin.data(), kmin.size() * sizeof(uint32_t));
+		const ErodePush push{ dimensions_.x, dimensions_.y, dimensions_.z, static_cast<uint32_t>(voxel_count()) };
+		CommandBatch batch(context_);
+		batch.dispatch(kernels_->erode, { &voxels_, &dest.voxels_, &kmin_buffer }, group_count(context_, voxel_count()), push);
+		batch.submit_and_wait();
+	}
+
+	void BitVoxelMap::erode_lonely_into(BitVoxelMap& dest) const
+	{
+		erode_into(dest, FLT_EPSILON);
+	}
+
+	uint32_t BitVoxelMap::insert_closed_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, float erode_threshold)
+	{
+		BitVoxelMap buffer(context_, dimensions_, voxel_side_length_);
+		const uint32_t outside = buffer.insert_dilated_coordinate_list(coordinates, meaning);
+		buffer.erode_into(*this, erode_threshold);
+		return outside;
+	}
+
+	std::optional<Point3f> BitVoxelMap::center_of_mass(Coord3ui lower, Coord3ui upper) const
+	{
+		DeviceBuffer sums(context_, 7 * sizeof(uint32_t));
+		const CenterPush push{ static_cast<uint32_t>(voxel_count()), dimensions_.x, dimensions_.y, dimensions_.z, lower.x, lower.y, lower.z, upper.x, upper.y, upper.z };
+		CommandBatch batch(context_);
+		batch.fill(sums, 0);
+		batch.dispatch(kernels_->center, { &voxels_, &sums }, group_count(context_, voxel_count()), push);
+		batch.submit_and_wait();
+		const auto r = sums.download_vector<uint32_t>(7);
+		const auto word64 = [&](int i) { return static_cast<uint64_t>(r[i]) | (static_cast<uint64_t>(r[i + 1]) << 32); };
+		return detail::center_of_mass_from_sums(r[0], word64(1), word64(3), word64(5), voxel_side_length_);
+	}
+
+	std::optional<Point3f> BitVoxelMap::center_of_mass() const
+	{
+		return center_of_mass(Coord3ui{ 0, 0, 0 }, Coord3ui{ dimensions_.x, dimensions_.y, dimensions_.z });
 	}
 
 	uint32_t BitVoxelMap::insert_point_cloud(std::span<const Point3f> points, uint8_t meaning)

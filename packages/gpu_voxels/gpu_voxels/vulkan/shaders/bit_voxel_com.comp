@@ -1,0 +1,43 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "bit_voxel_common.glsl"
+// Centre of mass of a BitVoxelMap (CUDA getCenterOfMass): sums of the coordinates of the occupied voxels (any bit except eBVM_FREE, CUDA
+// BitVector::anyNotEmpty) inside the box [lower, upper); see com_sum.glsl.
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer Map { uint words[]; };
+layout(std430, set = 0, binding = 1) buffer Result { uint result[7]; };
+layout(push_constant) uniform Push { uint voxel_count, dim_x, dim_y, dim_z, lower_x, lower_y, lower_z, upper_x, upper_y, upper_z; } pc;
+#include "com_sum.glsl"
+
+bool occupied(uint voxel)
+{
+    const uint base = voxel * WORDS_PER_VOXEL;
+    uint bits = words[base] & 0xFFFFFFFEu;
+    for (uint w = 1u; w < WORDS_PER_VOXEL; ++w)
+        bits |= words[base + w];
+    return bits != 0u;
+}
+
+void main()
+{
+    uint count = 0u;
+    uvec3 sum_lo = uvec3(0u);
+    uvec3 sum_hi = uvec3(0u);
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
+    {
+        const uvec3 c = uvec3(i % pc.dim_x, (i / pc.dim_x) % pc.dim_y, i / (pc.dim_x * pc.dim_y));
+        if (any(lessThan(c, uvec3(pc.lower_x, pc.lower_y, pc.lower_z))) || any(greaterThanEqual(c, uvec3(pc.upper_x, pc.upper_y, pc.upper_z))))
+            continue;
+        if (!occupied(i))
+            continue;
+        ++count;
+        for (uint a = 0u; a < 3u; ++a)
+        {
+            const uvec2 s = add64(uvec2(sum_lo[a], sum_hi[a]), c[a]);
+            sum_lo[a] = s.x;
+            sum_hi[a] = s.y;
+        }
+    }
+    reduce_and_store(count, sum_lo, sum_hi);
+}

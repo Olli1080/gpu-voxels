@@ -1,0 +1,823 @@
+com bit full x=40e49648 y=40f23d29 z=40f3c496 (7.143345 7.569966 7.617747)
+com prob full x=40fc041d y=40efef8d z=40e43db0 (7.875502 7.497992 7.13253)
+com bitlist full x=40e8199a y=40f5cccd z=40f64ccd (7.253125 7.68125 7.696875)
+com countlist full x=40e8199a y=40f5cccd z=40f64ccd (7.253125 7.68125 7.696875)
+com bit inner x=40c9999a y=40ca83a8 z=40e50750 (6.3 6.328571 7.157143)
+com prob inner x=40e62cea y=40baf287 z=40ba62cf (7.192983 5.842105 5.824562)
+com bitlist inner x=40cf368f y=40b9b476 z=40d714fc (6.47541 5.803279 6.721312)
+com countlist inner x=40cf368f y=40b9b476 z=40d714fc (6.47541 5.803279 6.721312)
+com bit corner x=4021af28 y=408286bd z=4041af28 (2.526316 4.078948 3.026316)
+com prob corner x=40838e39 y=40638e39 z=403b425f (4.111111 3.555556 2.925926)
+com bitlist corner x=404e8ba3 y=406a2e8c z=4042e8ba (3.227273 3.659091 3.045455)
+com countlist corner x=404e8ba3 y=406a2e8c z=4042e8ba (3.227273 3.659091 3.045455)
+com bit slab x=40dbe5be y=41089d8a z=401be5be (6.871795 8.538462 2.435897)
+com prob slab x=40eeaaab y=40fd5555 z=401eaaab (7.458333 7.916667 2.479167)
+com bitlist slab x=40c00000 y=40e29837 z=4020dd68 (6 7.081081 2.513514)
+com countlist slab x=40c00000 y=40e29837 z=4020dd68 (6 7.081081 2.513514)
+com bit wall x=40a00000 y=41000000 z=41222e8c (5 8 10.13636)
+com prob wall x=40a00000 y=40e00000 z=40d66666 (5 7 6.7)
+com bitlist wall x=40a00000 y=40fb3333 z=40e1999a (5 7.85 7.05)
+com countlist wall x=40a00000 y=40fb3333 z=40e1999a (5 7.85 7.05)
+com bit beyond x=410a818b y=410c6f09 z=411643db (8.656627 8.777108 9.391566)
+com prob beyond x=4115b497 y=41115d45 z=4109cc67 (9.356589 9.085271 8.612403)
+com bitlist beyond x=410ca2e9 y=4118d174 z=4113e8ba (8.789773 9.551136 9.244318)
+com countlist beyond x=410ca2e9 y=4118d174 z=4113e8ba (8.789773 9.551136 9.244318)
+com bit nothing empty
+com prob nothing empty
+com bitlist nothing empty
+com countlist nothing empty
+com bit inverted empty
+com prob inverted empty
+com bitlist inverted empty
+com countlist inverted empty
+com bit default x=40e49648 y=40f23d29 z=40f3c496 (7.143345 7.569966 7.617747)
+com prob default x=40fc041d y=40efef8d z=40e43db0 (7.875502 7.497992 7.13253)
+com bitlist default x=40e8199a y=40f5cccd z=40f64ccd (7.253125 7.68125 7.696875)
+clear mask 0 hash=e8ef5f6c6d7536a3
+clear mask 1 hash=00b960345cb5fbd1
+clear mask 2 hash=967919b59454d8d3
+clear mask 3 hash=2b68cabf5d9411c5
+clear mask 4 hash=e8ef5f6c6d7536a3
+clear mask 5 hash=87eaa9b79fdb9d35
+clear mask 6 hash=cf948707a11565b3
+clear mask 7 hash=9c1bda7f8c872325
+clear bit 0 hash=00b960345cb5fbd1
+clear bit 1 hash=967919b59454d8d3
+clear bit 4 hash=e8ef5f6c6d7536a3
+clear bit 5 hash=2b68cabf5d9411c5
+clear bit 33 hash=e8ef5f6c6d7536a3
+clear bit 40 hash=1e087494b55d1a11
+clear bit 100 hash=e8ef5f6c6d7536a3
+clear bit 130 hash=6a7b7a77461a72b1
+clear bit 200 hash=cf948707a11565b3
+clear bit 255 hash=e8ef5f6c6d7536a3
+biterode source hash=ce46f263489f53ed
+biterode thr=0.000000 hash=ce46f263489f53ed
+biterode thr=0.100000 hash=394952a3a23c0b44
+biterode thr=0.300000 hash=9735ae8752666766
+biterode thr=0.500000 hash=91ee7952fe539cde
+biterode thr=0.600000 hash=36e6bf07df3b7921
+biterode thr=0.800000 hash=2a99aa739faf8865
+biterode thr=1.000000 hash=2a99aa739faf8865
+biterode lonely hash=94d694199e12abfd
+biterode dilate spaced meaning=1 hash=bd4f484c9ba45325
+biterode closed spaced meaning=1 erode=0.000000 hash=bd4f484c9ba45325
+biterode closed spaced meaning=1 erode=0.100000 hash=bd4f484c9ba45325
+biterode closed spaced meaning=1 erode=0.500000 hash=692511d44ab22ba5
+biterode closed spaced meaning=1 erode=1.000000 hash=3d76dd685259b565
+biterode dilate spaced meaning=100 hash=6e71aa5aeff21925
+biterode closed spaced meaning=100 erode=0.000000 hash=6e71aa5aeff21925
+biterode closed spaced meaning=100 erode=0.100000 hash=6e71aa5aeff21925
+biterode closed spaced meaning=100 erode=0.500000 hash=79ae35c3db37eaf5
+biterode closed spaced meaning=100 erode=1.000000 hash=918997a80a0a17d0
+biterode dilate spaced meaning=0 hash=507d660cb3f8d125
+biterode closed spaced meaning=0 erode=0.000000 hash=507d660cb3f8d125
+biterode closed spaced meaning=0 erode=0.100000 hash=9c1bda7f8c872325
+biterode closed spaced meaning=0 erode=0.500000 hash=9c1bda7f8c872325
+biterode closed spaced meaning=0 erode=1.000000 hash=9c1bda7f8c872325
+biterode dilate blob meaning=1 hash=7a086146653a5b65
+biterode closed blob meaning=1 erode=0.000000 hash=7a086146653a5b65
+biterode closed blob meaning=1 erode=0.100000 hash=7a086146653a5b65
+biterode closed blob meaning=1 erode=0.500000 hash=052f827015362ea5
+biterode closed blob meaning=1 erode=1.000000 hash=4ea147fe9f89fea5
+biterode dilate blob meaning=100 hash=1be386a3b091cea0
+biterode closed blob meaning=100 erode=0.000000 hash=1be386a3b091cea0
+biterode closed blob meaning=100 erode=0.100000 hash=1be386a3b091cea0
+biterode closed blob meaning=100 erode=0.500000 hash=3be1727515e38fa5
+biterode closed blob meaning=100 erode=1.000000 hash=b7eee8050f875625
+biterode dilate blob meaning=0 hash=93450a6585903a44
+biterode closed blob meaning=0 erode=0.000000 hash=93450a6585903a44
+biterode closed blob meaning=0 erode=0.100000 hash=9c1bda7f8c872325
+biterode closed blob meaning=0 erode=0.500000 hash=9c1bda7f8c872325
+biterode closed blob meaning=0 erode=1.000000 hash=9c1bda7f8c872325
+biterode dilate border meaning=1 hash=7c0005e224cf6625
+biterode closed border meaning=1 erode=0.000000 hash=7c0005e224cf6625
+biterode closed border meaning=1 erode=0.100000 hash=7c0005e224cf6625
+biterode closed border meaning=1 erode=0.500000 hash=2e3bb44adc6782a5
+biterode closed border meaning=1 erode=1.000000 hash=090fb49f4702f9e5
+biterode dilate border meaning=100 hash=4e605ce8475aa925
+biterode closed border meaning=100 erode=0.000000 hash=4e605ce8475aa925
+biterode closed border meaning=100 erode=0.100000 hash=4e605ce8475aa925
+biterode closed border meaning=100 erode=0.500000 hash=f2fca6c2fcfaaf65
+biterode closed border meaning=100 erode=1.000000 hash=804803010a789ae0
+biterode dilate border meaning=0 hash=6a7e1f8ccafdde65
+biterode closed border meaning=0 erode=0.000000 hash=6a7e1f8ccafdde65
+biterode closed border meaning=0 erode=0.100000 hash=9c1bda7f8c872325
+biterode closed border meaning=0 erode=0.500000 hash=9c1bda7f8c872325
+biterode closed border meaning=0 erode=1.000000 hash=9c1bda7f8c872325
+biterode dilate dense meaning=1 hash=3c5aa46e518f92e5
+biterode closed dense meaning=1 erode=0.000000 hash=3c5aa46e518f92e5
+biterode closed dense meaning=1 erode=0.100000 hash=3c5aa46e518f92e5
+biterode closed dense meaning=1 erode=0.500000 hash=fe7671f49b90d1e5
+biterode closed dense meaning=1 erode=1.000000 hash=28868ec860d16c65
+biterode dilate dense meaning=100 hash=fdd5b851f3546b10
+biterode closed dense meaning=100 erode=0.000000 hash=fdd5b851f3546b10
+biterode closed dense meaning=100 erode=0.100000 hash=fdd5b851f3546b10
+biterode closed dense meaning=100 erode=0.500000 hash=f17472df207b57f0
+biterode closed dense meaning=100 erode=1.000000 hash=b26ea343ad62e540
+biterode dilate dense meaning=0 hash=17cb8e5bb7f06874
+biterode closed dense meaning=0 erode=0.000000 hash=17cb8e5bb7f06874
+biterode closed dense meaning=0 erode=0.100000 hash=9c1bda7f8c872325
+biterode closed dense meaning=0 erode=0.500000 hash=9c1bda7f8c872325
+biterode closed dense meaning=0 erode=1.000000 hash=9c1bda7f8c872325
+geo boxf example n=9261 hash=367b9d69d6de8781
+geo boxu example n=10648 hash=61170df6a9b03f45
+geo boxf unit n=125 hash=bafbe41fd0253922
+geo boxu unit n=125 hash=f7f35dd7b30c6c11
+geo boxf odd n=35 hash=079db2df06940e85
+geo boxu odd n=140 hash=3b8de5341040f8b5
+geo boxf point n=1 hash=97fdaa78d631a5c8
+geo boxu point n=1 hash=0516a5bbdea90cf0
+geo boxf wide n=14 hash=07894c3375902ca9
+geo boxu wide n=14 hash=f1f41e1b7f78b1c6
+geo boxf stride2 n=54 hash=1169756b10b657d9
+geo boxu stride2 n=54 hash=54974eca600b68a7
+geo boxf fraction n=216 hash=1b50d841d9f448e5
+geo boxu fraction n=216 hash=47f46a8262b254e5
+geo boxf negative n=45 hash=00b6200d6be08502
+geo spheref example n=4161 hash=62e534f16e9575b0
+geo sphereu example n=4161 hash=e56352883330b6c9
+geo spheref boundary n=120 hash=24f2d1dd0369d367
+geo sphereu boundary n=120 hash=aab0cc5a853847b8
+geo spheref grid n=257 hash=beccfb117343d5c8
+geo sphereu grid n=257 hash=22a39f408d7d5d99
+geo spheref point n=1 hash=0c4ee914583640b4
+geo sphereu point n=1 hash=9597b700ae21e983
+geo spheref stride2 n=31 hash=0ff2d43cfc7b9ec2
+geo sphereu stride2 n=31 hash=60dcb006550ab81d
+geo spheref order1 n=105 hash=1237059aa21660ef
+geo sphereu order1 n=105 hash=adcdcde2cbf6758c
+geo spheref order2 n=910 hash=ff42e2ec4f31d35f
+geo sphereu order2 n=910 hash=06672a6973220995
+geo spheref order3 n=114 hash=c659a97c51cdede3
+geo sphereu order3 n=114 hash=d68c0dccdea481ca
+geo spheref negative n=257 hash=dfde2500089b776b
+geo cylinderf example n=6573 hash=bea0f8940c20ab84
+geo cylinderu example n=6657 hash=1e95200a1dac9af5
+geo cylinderf long n=77 hash=cf1b1e79e5f2400d
+geo cylinderu long n=91 hash=3451f57d7863beec
+geo cylinderf disk n=58 hash=ccf19d731696f57d
+geo cylinderu disk n=87 hash=afe1424264f26f62
+geo cylinderf grid n=441 hash=499831df218339e8
+geo cylinderu grid n=441 hash=ea2eb76c76c00559
+geo cylinderf stride2 n=55 hash=a41671cd4f879afa
+geo cylinderu stride2 n=65 hash=a48164f4a7701a9d
+obox edges aligned n=68
+obox edges aligned 0 0.5 2.25 3.125
+obox edges aligned 1 0.5 2.25 2.875
+obox edges aligned 2 0.5 1.75 3.125
+obox edges aligned 3 0.5 1.75 2.875
+obox edges aligned 4 0.625 2.25 3.125
+obox edges aligned 5 0.625 2.25 2.875
+obox edges aligned 6 0.625 1.75 3.125
+obox edges aligned 7 0.625 1.75 2.875
+obox edges aligned 8 0.75 2.25 3.125
+obox edges aligned 9 0.75 2.25 2.875
+obox edges aligned 10 0.75 1.75 3.125
+obox edges aligned 11 0.75 1.75 2.875
+obox edges aligned 12 0.875 2.25 3.125
+obox edges aligned 13 0.875 2.25 2.875
+obox edges aligned 14 0.875 1.75 3.125
+obox edges aligned 15 0.875 1.75 2.875
+obox edges aligned 16 1 2.25 3.125
+obox edges aligned 17 1 2.25 2.875
+obox edges aligned 18 1 1.75 3.125
+obox edges aligned 19 1 1.75 2.875
+obox edges aligned 20 1.125 2.25 3.125
+obox edges aligned 21 1.125 2.25 2.875
+obox edges aligned 22 1.125 1.75 3.125
+obox edges aligned 23 1.125 1.75 2.875
+obox edges aligned 24 1.25 2.25 3.125
+obox edges aligned 25 1.25 2.25 2.875
+obox edges aligned 26 1.25 1.75 3.125
+obox edges aligned 27 1.25 1.75 2.875
+obox edges aligned 28 1.375 2.25 3.125
+obox edges aligned 29 1.375 2.25 2.875
+obox edges aligned 30 1.375 1.75 3.125
+obox edges aligned 31 1.375 1.75 2.875
+obox edges aligned 32 1.5 2.25 3.125
+obox edges aligned 33 1.5 2.25 2.875
+obox edges aligned 34 1.5 1.75 3.125
+obox edges aligned 35 1.5 1.75 2.875
+obox edges aligned 36 1.5 1.75 3.125
+obox edges aligned 37 1.5 1.75 2.875
+obox edges aligned 38 0.5 1.75 3.125
+obox edges aligned 39 0.5 1.75 2.875
+obox edges aligned 40 1.5 1.875 3.125
+obox edges aligned 41 1.5 1.875 2.875
+obox edges aligned 42 0.5 1.875 3.125
+obox edges aligned 43 0.5 1.875 2.875
+obox edges aligned 44 1.5 2 3.125
+obox edges aligned 45 1.5 2 2.875
+obox edges aligned 46 0.5 2 3.125
+obox edges aligned 47 0.5 2 2.875
+obox edges aligned 48 1.5 2.125 3.125
+obox edges aligned 49 1.5 2.125 2.875
+obox edges aligned 50 0.5 2.125 3.125
+obox edges aligned 51 0.5 2.125 2.875
+obox edges aligned 52 1.5 2.25 3.125
+obox edges aligned 53 1.5 2.25 2.875
+obox edges aligned 54 0.5 2.25 3.125
+obox edges aligned 55 0.5 2.25 2.875
+obox edges aligned 56 1.5 2.25 2.875
+obox edges aligned 57 1.5 1.75 2.875
+obox edges aligned 58 0.5 2.25 2.875
+obox edges aligned 59 0.5 1.75 2.875
+obox edges aligned 60 1.5 2.25 3
+obox edges aligned 61 1.5 1.75 3
+obox edges aligned 62 0.5 2.25 3
+obox edges aligned 63 0.5 1.75 3
+obox edges aligned 64 1.5 2.25 3.125
+obox edges aligned 65 1.5 1.75 3.125
+obox edges aligned 66 0.5 2.25 3.125
+obox edges aligned 67 0.5 1.75 3.125
+obox solid aligned n=135
+obox solid aligned 0 0.5 1.75 2.875
+obox solid aligned 1 0.5 1.75 3
+obox solid aligned 2 0.5 1.75 3.125
+obox solid aligned 3 0.5 1.875 2.875
+obox solid aligned 4 0.5 1.875 3
+obox solid aligned 5 0.5 1.875 3.125
+obox solid aligned 6 0.5 2 2.875
+obox solid aligned 7 0.5 2 3
+obox solid aligned 8 0.5 2 3.125
+obox solid aligned 9 0.5 2.125 2.875
+obox solid aligned 10 0.5 2.125 3
+obox solid aligned 11 0.5 2.125 3.125
+obox solid aligned 12 0.5 2.25 2.875
+obox solid aligned 13 0.5 2.25 3
+obox solid aligned 14 0.5 2.25 3.125
+obox solid aligned 15 0.625 1.75 2.875
+obox solid aligned 16 0.625 1.75 3
+obox solid aligned 17 0.625 1.75 3.125
+obox solid aligned 18 0.625 1.875 2.875
+obox solid aligned 19 0.625 1.875 3
+obox solid aligned 20 0.625 1.875 3.125
+obox solid aligned 21 0.625 2 2.875
+obox solid aligned 22 0.625 2 3
+obox solid aligned 23 0.625 2 3.125
+obox solid aligned 24 0.625 2.125 2.875
+obox solid aligned 25 0.625 2.125 3
+obox solid aligned 26 0.625 2.125 3.125
+obox solid aligned 27 0.625 2.25 2.875
+obox solid aligned 28 0.625 2.25 3
+obox solid aligned 29 0.625 2.25 3.125
+obox solid aligned 30 0.75 1.75 2.875
+obox solid aligned 31 0.75 1.75 3
+obox solid aligned 32 0.75 1.75 3.125
+obox solid aligned 33 0.75 1.875 2.875
+obox solid aligned 34 0.75 1.875 3
+obox solid aligned 35 0.75 1.875 3.125
+obox solid aligned 36 0.75 2 2.875
+obox solid aligned 37 0.75 2 3
+obox solid aligned 38 0.75 2 3.125
+obox solid aligned 39 0.75 2.125 2.875
+obox solid aligned 40 0.75 2.125 3
+obox solid aligned 41 0.75 2.125 3.125
+obox solid aligned 42 0.75 2.25 2.875
+obox solid aligned 43 0.75 2.25 3
+obox solid aligned 44 0.75 2.25 3.125
+obox solid aligned 45 0.875 1.75 2.875
+obox solid aligned 46 0.875 1.75 3
+obox solid aligned 47 0.875 1.75 3.125
+obox solid aligned 48 0.875 1.875 2.875
+obox solid aligned 49 0.875 1.875 3
+obox solid aligned 50 0.875 1.875 3.125
+obox solid aligned 51 0.875 2 2.875
+obox solid aligned 52 0.875 2 3
+obox solid aligned 53 0.875 2 3.125
+obox solid aligned 54 0.875 2.125 2.875
+obox solid aligned 55 0.875 2.125 3
+obox solid aligned 56 0.875 2.125 3.125
+obox solid aligned 57 0.875 2.25 2.875
+obox solid aligned 58 0.875 2.25 3
+obox solid aligned 59 0.875 2.25 3.125
+obox solid aligned 60 1 1.75 2.875
+obox solid aligned 61 1 1.75 3
+obox solid aligned 62 1 1.75 3.125
+obox solid aligned 63 1 1.875 2.875
+obox solid aligned 64 1 1.875 3
+obox solid aligned 65 1 1.875 3.125
+obox solid aligned 66 1 2 2.875
+obox solid aligned 67 1 2 3
+obox solid aligned 68 1 2 3.125
+obox solid aligned 69 1 2.125 2.875
+obox solid aligned 70 1 2.125 3
+obox solid aligned 71 1 2.125 3.125
+obox solid aligned 72 1 2.25 2.875
+obox solid aligned 73 1 2.25 3
+obox solid aligned 74 1 2.25 3.125
+obox solid aligned 75 1.125 1.75 2.875
+obox solid aligned 76 1.125 1.75 3
+obox solid aligned 77 1.125 1.75 3.125
+obox solid aligned 78 1.125 1.875 2.875
+obox solid aligned 79 1.125 1.875 3
+obox solid aligned 80 1.125 1.875 3.125
+obox solid aligned 81 1.125 2 2.875
+obox solid aligned 82 1.125 2 3
+obox solid aligned 83 1.125 2 3.125
+obox solid aligned 84 1.125 2.125 2.875
+obox solid aligned 85 1.125 2.125 3
+obox solid aligned 86 1.125 2.125 3.125
+obox solid aligned 87 1.125 2.25 2.875
+obox solid aligned 88 1.125 2.25 3
+obox solid aligned 89 1.125 2.25 3.125
+obox solid aligned 90 1.25 1.75 2.875
+obox solid aligned 91 1.25 1.75 3
+obox solid aligned 92 1.25 1.75 3.125
+obox solid aligned 93 1.25 1.875 2.875
+obox solid aligned 94 1.25 1.875 3
+obox solid aligned 95 1.25 1.875 3.125
+obox solid aligned 96 1.25 2 2.875
+obox solid aligned 97 1.25 2 3
+obox solid aligned 98 1.25 2 3.125
+obox solid aligned 99 1.25 2.125 2.875
+obox solid aligned 100 1.25 2.125 3
+obox solid aligned 101 1.25 2.125 3.125
+obox solid aligned 102 1.25 2.25 2.875
+obox solid aligned 103 1.25 2.25 3
+obox solid aligned 104 1.25 2.25 3.125
+obox solid aligned 105 1.375 1.75 2.875
+obox solid aligned 106 1.375 1.75 3
+obox solid aligned 107 1.375 1.75 3.125
+obox solid aligned 108 1.375 1.875 2.875
+obox solid aligned 109 1.375 1.875 3
+obox solid aligned 110 1.375 1.875 3.125
+obox solid aligned 111 1.375 2 2.875
+obox solid aligned 112 1.375 2 3
+obox solid aligned 113 1.375 2 3.125
+obox solid aligned 114 1.375 2.125 2.875
+obox solid aligned 115 1.375 2.125 3
+obox solid aligned 116 1.375 2.125 3.125
+obox solid aligned 117 1.375 2.25 2.875
+obox solid aligned 118 1.375 2.25 3
+obox solid aligned 119 1.375 2.25 3.125
+obox solid aligned 120 1.5 1.75 2.875
+obox solid aligned 121 1.5 1.75 3
+obox solid aligned 122 1.5 1.75 3.125
+obox solid aligned 123 1.5 1.875 2.875
+obox solid aligned 124 1.5 1.875 3
+obox solid aligned 125 1.5 1.875 3.125
+obox solid aligned 126 1.5 2 2.875
+obox solid aligned 127 1.5 2 3
+obox solid aligned 128 1.5 2 3.125
+obox solid aligned 129 1.5 2.125 2.875
+obox solid aligned 130 1.5 2.125 3
+obox solid aligned 131 1.5 2.125 3.125
+obox solid aligned 132 1.5 2.25 2.875
+obox solid aligned 133 1.5 2.25 3
+obox solid aligned 134 1.5 2.25 3.125
+obox edges rotated n=68
+obox edges rotated 0 0.580374241 1.62063277 3.09010935
+obox edges rotated 1 0.536054492 1.6964314 2.85603595
+obox edges rotated 2 1.01939118 1.43012607 2.94529462
+obox edges rotated 3 0.97507143 1.5059247 2.71122122
+obox edges rotated 4 0.635943532 1.7298131 3.11494303
+obox edges rotated 5 0.591623783 1.80561173 2.88086963
+obox edges rotated 6 1.07496047 1.5393064 2.9701283
+obox edges rotated 7 1.03064072 1.61510503 2.7360549
+obox edges rotated 8 0.691512823 1.83899343 3.13977671
+obox edges rotated 9 0.647193074 1.91479206 2.90570331
+obox edges rotated 10 1.13052976 1.64848673 2.99496198
+obox edges rotated 11 1.08621001 1.72428536 2.76088858
+obox edges rotated 12 0.747082114 1.94817376 3.16461039
+obox edges rotated 13 0.702762365 2.02397227 2.93053699
+obox edges rotated 14 1.18609905 1.75766706 3.01979566
+obox edges rotated 15 1.1417793 1.8334657 2.78572226
+obox edges rotated 16 0.802651405 2.05735397 3.18944407
+obox edges rotated 17 0.758331656 2.13315272 2.95537066
+obox edges rotated 18 1.24166834 1.86684728 3.04462934
+obox edges rotated 19 1.19734859 1.94264591 2.81055593
+obox edges rotated 20 0.858220696 2.16653442 3.21427774
+obox edges rotated 21 0.813900948 2.24233294 2.98020434
+obox edges rotated 22 1.29723763 1.97602761 3.06946301
+obox edges rotated 23 1.25291789 2.05182624 2.83538961
+obox edges rotated 24 0.913789988 2.27571464 3.23911142
+obox edges rotated 25 0.869470239 2.35151339 3.00503802
+obox edges rotated 26 1.35280693 2.08520794 3.09429669
+obox edges rotated 27 1.30848718 2.16100669 2.86022329
+obox edges rotated 28 0.969359279 2.38489509 3.2639451
+obox edges rotated 29 0.92503953 2.4606936 3.0298717
+obox edges rotated 30 1.40837622 2.19438839 3.11913037
+obox edges rotated 31 1.36405647 2.2701869 2.88505697
+obox edges rotated 32 1.02492857 2.4940753 3.28877878
+obox edges rotated 33 0.980608821 2.56987381 3.05470538
+obox edges rotated 34 1.46394551 2.3035686 3.14396405
+obox edges rotated 35 1.41962576 2.37936735 2.90989065
+obox edges rotated 36 1.46394551 2.3035686 3.14396405
+obox edges rotated 37 1.41962576 2.37936735 2.90989065
+obox edges rotated 38 1.01939118 1.43012607 2.94529462
+obox edges rotated 39 0.97507143 1.5059247 2.71122122
+obox edges rotated 40 1.3541913 2.35119534 3.18016768
+obox edges rotated 41 1.30987155 2.42699385 2.94609427
+obox edges rotated 42 0.909636915 1.47775269 2.98149824
+obox edges rotated 43 0.865317166 1.55355144 2.74742508
+obox edges rotated 44 1.2444371 2.39882183 3.2163713
+obox edges rotated 45 1.20011735 2.47462058 2.9822979
+obox edges rotated 46 0.79988265 1.52537942 3.0177021
+obox edges rotated 47 0.755562901 1.60117805 2.7836287
+obox edges rotated 48 1.13468289 2.44644856 3.25257492
+obox edges rotated 49 1.09036303 2.52224731 3.01850176
+obox edges rotated 50 0.690128446 1.57300615 3.05390573
+obox edges rotated 51 0.645808697 1.64880466 2.81983232
+obox edges rotated 52 1.02492857 2.4940753 3.28877878
+obox edges rotated 53 0.980608821 2.56987381 3.05470538
+obox edges rotated 54 0.580374241 1.62063277 3.09010935
+obox edges rotated 55 0.536054492 1.6964314 2.85603595
+obox edges rotated 56 0.980608821 2.56987381 3.05470538
+obox edges rotated 57 1.41962576 2.37936735 2.90989065
+obox edges rotated 58 0.536054492 1.6964314 2.85603595
+obox edges rotated 59 0.97507143 1.5059247 2.71122122
+obox edges rotated 60 1.00276875 2.53197455 3.17174196
+obox edges rotated 61 1.44178569 2.34146786 3.02692723
+obox edges rotated 62 0.558214307 1.65853214 2.97307277
+obox edges rotated 63 0.997231245 1.46802545 2.82825804
+obox edges rotated 64 1.02492857 2.4940753 3.28877878
+obox edges rotated 65 1.46394551 2.3035686 3.14396405
+obox edges rotated 66 0.580374241 1.62063277 3.09010935
+obox edges rotated 67 1.01939118 1.43012607 2.94529462
+obox solid rotated n=135
+obox solid rotated 0 0.97507143 1.5059247 2.71122122
+obox solid rotated 1 0.997231245 1.46802545 2.82825804
+obox solid rotated 2 1.01939118 1.43012607 2.94529462
+obox solid rotated 3 0.865317166 1.55355144 2.74742508
+obox solid rotated 4 0.88747704 1.51565206 2.86446166
+obox solid rotated 5 0.909636915 1.47775269 2.98149824
+obox solid rotated 6 0.755562901 1.60117805 2.7836287
+obox solid rotated 7 0.777722836 1.56327868 2.90066528
+obox solid rotated 8 0.79988265 1.52537942 3.0177021
+obox solid rotated 9 0.645808697 1.64880466 2.81983232
+obox solid rotated 10 0.667968571 1.61090541 2.93686891
+obox solid rotated 11 0.690128446 1.57300615 3.05390573
+obox solid rotated 12 0.536054492 1.6964314 2.85603595
+obox solid rotated 13 0.558214307 1.65853214 2.97307277
+obox solid rotated 14 0.580374241 1.62063277 3.09010935
+obox solid rotated 15 1.03064072 1.61510503 2.7360549
+obox solid rotated 16 1.05280054 1.57720566 2.85309172
+obox solid rotated 17 1.07496047 1.5393064 2.9701283
+obox solid rotated 18 0.920886457 1.66273165 2.77225876
+obox solid rotated 19 0.943046331 1.62483239 2.88929534
+obox solid rotated 20 0.965206206 1.58693314 3.00633192
+obox solid rotated 21 0.811132193 1.71035838 2.80846238
+obox solid rotated 22 0.833292127 1.67245913 2.92549896
+obox solid rotated 23 0.855452001 1.63455975 3.04253578
+obox solid rotated 24 0.701377988 1.757985 2.844666
+obox solid rotated 25 0.723537862 1.72008574 2.96170259
+obox solid rotated 26 0.745697737 1.68218637 3.0787394
+obox solid rotated 27 0.591623783 1.80561173 2.88086963
+obox solid rotated 28 0.613783598 1.76771235 2.99790645
+obox solid rotated 29 0.635943532 1.7298131 3.11494303
+obox solid rotated 30 1.08621001 1.72428536 2.76088858
+obox solid rotated 31 1.10836983 1.68638599 2.8779254
+obox solid rotated 32 1.13052976 1.64848673 2.99496198
+obox solid rotated 33 0.976455748 1.77191198 2.79709244
+obox solid rotated 34 0.998615623 1.73401272 2.91412902
+obox solid rotated 35 1.02077556 1.69611335 3.0311656
+obox solid rotated 36 0.866701484 1.81953871 2.83329606
+obox solid rotated 37 0.888861418 1.78163934 2.95033264
+obox solid rotated 38 0.911021292 1.74374008 3.06736922
+obox solid rotated 39 0.756947279 1.86716533 2.86949968
+obox solid rotated 40 0.779107153 1.82926607 2.98653626
+obox solid rotated 41 0.801267028 1.7913667 3.10357308
+obox solid rotated 42 0.647193074 1.91479206 2.90570331
+obox solid rotated 43 0.669352949 1.87689269 3.02274013
+obox solid rotated 44 0.691512823 1.83899343 3.13977671
+obox solid rotated 45 1.1417793 1.8334657 2.78572226
+obox solid rotated 46 1.16393924 1.79556632 2.90275908
+obox solid rotated 47 1.18609905 1.75766706 3.01979566
+obox solid rotated 48 1.0320251 1.88109231 2.82192588
+obox solid rotated 49 1.05418491 1.84319305 2.9389627
+obox solid rotated 50 1.07634485 1.80529368 3.05599928
+obox solid rotated 51 0.922270834 1.92871904 2.85812974
+obox solid rotated 52 0.944430709 1.89081967 2.97516632
+obox solid rotated 53 0.966590583 1.85292041 3.0922029
+obox solid rotated 54 0.81251657 1.97634566 2.89433336
+obox solid rotated 55 0.834676504 1.9384464 3.01136994
+obox solid rotated 56 0.856836319 1.90054703 3.12840676
+obox solid rotated 57 0.702762365 2.02397227 2.93053699
+obox solid rotated 58 0.72492224 1.98607302 3.0475738
+obox solid rotated 59 0.747082114 1.94817376 3.16461039
+obox solid rotated 60 1.19734859 1.94264591 2.81055593
+obox solid rotated 61 1.21950841 1.90474665 2.92759252
+obox solid rotated 62 1.24166834 1.86684728 3.04462934
+obox solid rotated 63 1.08759439 1.99027264 2.84675956
+obox solid rotated 64 1.1097542 1.95237327 2.96379638
+obox solid rotated 65 1.13191414 1.91447401 3.08083296
+obox solid rotated 66 0.977840126 2.03789926 2.88296342
+obox solid rotated 67 1 2 3
+obox solid rotated 68 1.02215993 1.96210074 3.11703658
+obox solid rotated 69 0.868085861 2.08552599 2.91916704
+obox solid rotated 70 0.890245795 2.04762673 3.03620362
+obox solid rotated 71 0.91240567 2.00972748 3.15324044
+obox solid rotated 72 0.758331656 2.13315272 2.95537066
+obox solid rotated 73 0.780491531 2.09525347 3.07240748
+obox solid rotated 74 0.802651405 2.05735397 3.18944407
+obox solid rotated 75 1.25291789 2.05182624 2.83538961
+obox solid rotated 76 1.27507782 2.01392698 2.9524262
+obox solid rotated 77 1.29723763 1.97602761 3.06946301
+obox solid rotated 78 1.14316368 2.09945297 2.87159324
+obox solid rotated 79 1.1653235 2.06155372 2.98863006
+obox solid rotated 80 1.18748343 2.02365422 3.10566664
+obox solid rotated 81 1.03340936 2.14707971 2.9077971
+obox solid rotated 82 1.05556929 2.10918021 3.02483368
+obox solid rotated 83 1.07772923 2.07128096 3.14187026
+obox solid rotated 84 0.923655212 2.1947062 2.94400072
+obox solid rotated 85 0.945815086 2.15680695 3.0610373
+obox solid rotated 86 0.967974961 2.11890769 3.17807412
+obox solid rotated 87 0.813900948 2.24233294 2.98020434
+obox solid rotated 88 0.836060822 2.20443368 3.09724092
+obox solid rotated 89 0.858220696 2.16653442 3.21427774
+obox solid rotated 90 1.30848718 2.16100669 2.86022329
+obox solid rotated 91 1.33064699 2.12310719 2.97725987
+obox solid rotated 92 1.35280693 2.08520794 3.09429669
+obox solid rotated 93 1.19873297 2.20863318 2.89642692
+obox solid rotated 94 1.22089279 2.17073393 3.01346374
+obox solid rotated 95 1.24305272 2.13283467 3.13050032
+obox solid rotated 96 1.08897877 2.25625992 2.93263078
+obox solid rotated 97 1.11113858 2.21836066 3.04966736
+obox solid rotated 98 1.13329852 2.18046141 3.16670394
+obox solid rotated 99 0.979224503 2.30388665 2.9688344
+obox solid rotated 100 1.00138438 2.2659874 3.08587098
+obox solid rotated 101 1.02354419 2.2280879 3.20290756
+obox solid rotated 102 0.869470239 2.35151339 3.00503802
+obox solid rotated 103 0.891630113 2.31361389 3.1220746
+obox solid rotated 104 0.913789988 2.27571464 3.23911142
+obox solid rotated 105 1.36405647 2.2701869 2.88505697
+obox solid rotated 106 1.3862164 2.23228765 3.00209355
+obox solid rotated 107 1.40837622 2.19438839 3.11913037
+obox solid rotated 108 1.25430226 2.31781363 2.9212606
+obox solid rotated 109 1.27646208 2.27991438 3.03829741
+obox solid rotated 110 1.29862201 2.24201488 3.155334
+obox solid rotated 111 1.14454806 2.36544037 2.95746422
+obox solid rotated 112 1.16670787 2.32754087 3.07450104
+obox solid rotated 113 1.18886781 2.28964162 3.19153762
+obox solid rotated 114 1.03479373 2.41306686 2.99366808
+obox solid rotated 115 1.05695367 2.37516761 3.11070466
+obox solid rotated 116 1.07911348 2.33726835 3.22774124
+obox solid rotated 117 0.92503953 2.4606936 3.0298717
+obox solid rotated 118 0.947199404 2.42279434 3.14690828
+obox solid rotated 119 0.969359279 2.38489509 3.2639451
+obox solid rotated 120 1.41962576 2.37936735 2.90989065
+obox solid rotated 121 1.44178569 2.34146786 3.02692723
+obox solid rotated 122 1.46394551 2.3035686 3.14396405
+obox solid rotated 123 1.30987155 2.42699385 2.94609427
+obox solid rotated 124 1.33203149 2.38909459 3.06313109
+obox solid rotated 125 1.3541913 2.35119534 3.18016768
+obox solid rotated 126 1.20011735 2.47462058 2.9822979
+obox solid rotated 127 1.22227716 2.43672132 3.09933472
+obox solid rotated 128 1.2444371 2.39882183 3.2163713
+obox solid rotated 129 1.09036303 2.52224731 3.01850176
+obox solid rotated 130 1.11252296 2.48434782 3.13553834
+obox solid rotated 131 1.13468289 2.44644856 3.25257492
+obox solid rotated 132 0.980608821 2.56987381 3.05470538
+obox solid rotated 133 1.00276875 2.53197455 3.17174196
+obox solid rotated 134 1.02492857 2.4940753 3.28877878
+obox edges yaw n=60
+obox edges yaw 0 -0.300000012 -0.299999982 0.300000012
+obox edges yaw 1 -0.300000012 -0.299999982 -0.300000012
+obox edges yaw 2 0.299999952 -0.300000012 0.300000012
+obox edges yaw 3 0.299999952 -0.300000012 -0.300000012
+obox edges yaw 4 -0.299999982 -0.149999976 0.300000012
+obox edges yaw 5 -0.299999982 -0.149999976 -0.300000012
+obox edges yaw 6 0.299999982 -0.150000021 0.300000012
+obox edges yaw 7 0.299999982 -0.150000021 -0.300000012
+obox edges yaw 8 -0.299999982 1.78813941e-08 0.300000012
+obox edges yaw 9 -0.299999982 1.78813941e-08 -0.300000012
+obox edges yaw 10 0.299999982 -1.78813941e-08 0.300000012
+obox edges yaw 11 0.299999982 -1.78813941e-08 -0.300000012
+obox edges yaw 12 -0.299999982 0.150000021 0.300000012
+obox edges yaw 13 -0.299999982 0.150000021 -0.300000012
+obox edges yaw 14 0.299999982 0.149999976 0.300000012
+obox edges yaw 15 0.299999982 0.149999976 -0.300000012
+obox edges yaw 16 -0.299999952 0.300000012 0.300000012
+obox edges yaw 17 -0.299999952 0.300000012 -0.300000012
+obox edges yaw 18 0.300000012 0.299999982 0.300000012
+obox edges yaw 19 0.300000012 0.299999982 -0.300000012
+obox edges yaw 20 0.300000012 0.299999982 0.300000012
+obox edges yaw 21 0.300000012 0.299999982 -0.300000012
+obox edges yaw 22 0.299999952 -0.300000012 0.300000012
+obox edges yaw 23 0.299999952 -0.300000012 -0.300000012
+obox edges yaw 24 0.150000006 0.299999982 0.300000012
+obox edges yaw 25 0.150000006 0.299999982 -0.300000012
+obox edges yaw 26 0.149999976 -0.300000012 0.300000012
+obox edges yaw 27 0.149999976 -0.300000012 -0.300000012
+obox edges yaw 28 1.78813941e-08 0.299999982 0.300000012
+obox edges yaw 29 1.78813941e-08 0.299999982 -0.300000012
+obox edges yaw 30 -1.78813941e-08 -0.299999982 0.300000012
+obox edges yaw 31 -1.78813941e-08 -0.299999982 -0.300000012
+obox edges yaw 32 -0.149999976 0.300000012 0.300000012
+obox edges yaw 33 -0.149999976 0.300000012 -0.300000012
+obox edges yaw 34 -0.150000006 -0.299999982 0.300000012
+obox edges yaw 35 -0.150000006 -0.299999982 -0.300000012
+obox edges yaw 36 -0.299999952 0.300000012 0.300000012
+obox edges yaw 37 -0.299999952 0.300000012 -0.300000012
+obox edges yaw 38 -0.300000012 -0.299999982 0.300000012
+obox edges yaw 39 -0.300000012 -0.299999982 -0.300000012
+obox edges yaw 40 -0.299999952 0.300000012 -0.300000012
+obox edges yaw 41 0.300000012 0.299999982 -0.300000012
+obox edges yaw 42 -0.300000012 -0.299999982 -0.300000012
+obox edges yaw 43 0.299999952 -0.300000012 -0.300000012
+obox edges yaw 44 -0.299999952 0.300000012 -0.150000006
+obox edges yaw 45 0.300000012 0.299999982 -0.150000006
+obox edges yaw 46 -0.300000012 -0.299999982 -0.150000006
+obox edges yaw 47 0.299999952 -0.300000012 -0.150000006
+obox edges yaw 48 -0.299999952 0.300000012 0
+obox edges yaw 49 0.300000012 0.299999982 0
+obox edges yaw 50 -0.300000012 -0.299999982 0
+obox edges yaw 51 0.299999952 -0.300000012 0
+obox edges yaw 52 -0.299999952 0.300000012 0.150000006
+obox edges yaw 53 0.300000012 0.299999982 0.150000006
+obox edges yaw 54 -0.300000012 -0.299999982 0.150000006
+obox edges yaw 55 0.299999952 -0.300000012 0.150000006
+obox edges yaw 56 -0.299999952 0.300000012 0.300000012
+obox edges yaw 57 0.300000012 0.299999982 0.300000012
+obox edges yaw 58 -0.300000012 -0.299999982 0.300000012
+obox edges yaw 59 0.299999952 -0.300000012 0.300000012
+obox solid yaw n=125
+obox solid yaw 0 0.299999952 -0.300000012 -0.300000012
+obox solid yaw 1 0.299999952 -0.300000012 -0.150000006
+obox solid yaw 2 0.299999952 -0.300000012 0
+obox solid yaw 3 0.299999952 -0.300000012 0.150000006
+obox solid yaw 4 0.299999952 -0.300000012 0.300000012
+obox solid yaw 5 0.149999976 -0.300000012 -0.300000012
+obox solid yaw 6 0.149999976 -0.300000012 -0.150000006
+obox solid yaw 7 0.149999976 -0.300000012 0
+obox solid yaw 8 0.149999976 -0.300000012 0.150000006
+obox solid yaw 9 0.149999976 -0.300000012 0.300000012
+obox solid yaw 10 -1.78813941e-08 -0.299999982 -0.300000012
+obox solid yaw 11 -1.78813941e-08 -0.299999982 -0.150000006
+obox solid yaw 12 -1.78813941e-08 -0.299999982 0
+obox solid yaw 13 -1.78813941e-08 -0.299999982 0.150000006
+obox solid yaw 14 -1.78813941e-08 -0.299999982 0.300000012
+obox solid yaw 15 -0.150000006 -0.299999982 -0.300000012
+obox solid yaw 16 -0.150000006 -0.299999982 -0.150000006
+obox solid yaw 17 -0.150000006 -0.299999982 0
+obox solid yaw 18 -0.150000006 -0.299999982 0.150000006
+obox solid yaw 19 -0.150000006 -0.299999982 0.300000012
+obox solid yaw 20 -0.300000012 -0.299999982 -0.300000012
+obox solid yaw 21 -0.300000012 -0.299999982 -0.150000006
+obox solid yaw 22 -0.300000012 -0.299999982 0
+obox solid yaw 23 -0.300000012 -0.299999982 0.150000006
+obox solid yaw 24 -0.300000012 -0.299999982 0.300000012
+obox solid yaw 25 0.299999982 -0.150000021 -0.300000012
+obox solid yaw 26 0.299999982 -0.150000021 -0.150000006
+obox solid yaw 27 0.299999982 -0.150000021 0
+obox solid yaw 28 0.299999982 -0.150000021 0.150000006
+obox solid yaw 29 0.299999982 -0.150000021 0.300000012
+obox solid yaw 30 0.149999976 -0.150000006 -0.300000012
+obox solid yaw 31 0.149999976 -0.150000006 -0.150000006
+obox solid yaw 32 0.149999976 -0.150000006 0
+obox solid yaw 33 0.149999976 -0.150000006 0.150000006
+obox solid yaw 34 0.149999976 -0.150000006 0.300000012
+obox solid yaw 35 -8.94069707e-09 -0.149999991 -0.300000012
+obox solid yaw 36 -8.94069707e-09 -0.149999991 -0.150000006
+obox solid yaw 37 -8.94069707e-09 -0.149999991 0
+obox solid yaw 38 -8.94069707e-09 -0.149999991 0.150000006
+obox solid yaw 39 -8.94069707e-09 -0.149999991 0.300000012
+obox solid yaw 40 -0.150000006 -0.149999991 -0.300000012
+obox solid yaw 41 -0.150000006 -0.149999991 -0.150000006
+obox solid yaw 42 -0.150000006 -0.149999991 0
+obox solid yaw 43 -0.150000006 -0.149999991 0.150000006
+obox solid yaw 44 -0.150000006 -0.149999991 0.300000012
+obox solid yaw 45 -0.299999982 -0.149999976 -0.300000012
+obox solid yaw 46 -0.299999982 -0.149999976 -0.150000006
+obox solid yaw 47 -0.299999982 -0.149999976 0
+obox solid yaw 48 -0.299999982 -0.149999976 0.150000006
+obox solid yaw 49 -0.299999982 -0.149999976 0.300000012
+obox solid yaw 50 0.299999982 -1.78813941e-08 -0.300000012
+obox solid yaw 51 0.299999982 -1.78813941e-08 -0.150000006
+obox solid yaw 52 0.299999982 -1.78813941e-08 0
+obox solid yaw 53 0.299999982 -1.78813941e-08 0.150000006
+obox solid yaw 54 0.299999982 -1.78813941e-08 0.300000012
+obox solid yaw 55 0.149999991 -8.94069707e-09 -0.300000012
+obox solid yaw 56 0.149999991 -8.94069707e-09 -0.150000006
+obox solid yaw 57 0.149999991 -8.94069707e-09 0
+obox solid yaw 58 0.149999991 -8.94069707e-09 0.150000006
+obox solid yaw 59 0.149999991 -8.94069707e-09 0.300000012
+obox solid yaw 60 0 0 -0.300000012
+obox solid yaw 61 0 0 -0.150000006
+obox solid yaw 62 0 0 0
+obox solid yaw 63 0 0 0.150000006
+obox solid yaw 64 0 0 0.300000012
+obox solid yaw 65 -0.149999991 8.94069707e-09 -0.300000012
+obox solid yaw 66 -0.149999991 8.94069707e-09 -0.150000006
+obox solid yaw 67 -0.149999991 8.94069707e-09 0
+obox solid yaw 68 -0.149999991 8.94069707e-09 0.150000006
+obox solid yaw 69 -0.149999991 8.94069707e-09 0.300000012
+obox solid yaw 70 -0.299999982 1.78813941e-08 -0.300000012
+obox solid yaw 71 -0.299999982 1.78813941e-08 -0.150000006
+obox solid yaw 72 -0.299999982 1.78813941e-08 0
+obox solid yaw 73 -0.299999982 1.78813941e-08 0.150000006
+obox solid yaw 74 -0.299999982 1.78813941e-08 0.300000012
+obox solid yaw 75 0.299999982 0.149999976 -0.300000012
+obox solid yaw 76 0.299999982 0.149999976 -0.150000006
+obox solid yaw 77 0.299999982 0.149999976 0
+obox solid yaw 78 0.299999982 0.149999976 0.150000006
+obox solid yaw 79 0.299999982 0.149999976 0.300000012
+obox solid yaw 80 0.150000006 0.149999991 -0.300000012
+obox solid yaw 81 0.150000006 0.149999991 -0.150000006
+obox solid yaw 82 0.150000006 0.149999991 0
+obox solid yaw 83 0.150000006 0.149999991 0.150000006
+obox solid yaw 84 0.150000006 0.149999991 0.300000012
+obox solid yaw 85 8.94069707e-09 0.149999991 -0.300000012
+obox solid yaw 86 8.94069707e-09 0.149999991 -0.150000006
+obox solid yaw 87 8.94069707e-09 0.149999991 0
+obox solid yaw 88 8.94069707e-09 0.149999991 0.150000006
+obox solid yaw 89 8.94069707e-09 0.149999991 0.300000012
+obox solid yaw 90 -0.149999976 0.150000006 -0.300000012
+obox solid yaw 91 -0.149999976 0.150000006 -0.150000006
+obox solid yaw 92 -0.149999976 0.150000006 0
+obox solid yaw 93 -0.149999976 0.150000006 0.150000006
+obox solid yaw 94 -0.149999976 0.150000006 0.300000012
+obox solid yaw 95 -0.299999982 0.150000021 -0.300000012
+obox solid yaw 96 -0.299999982 0.150000021 -0.150000006
+obox solid yaw 97 -0.299999982 0.150000021 0
+obox solid yaw 98 -0.299999982 0.150000021 0.150000006
+obox solid yaw 99 -0.299999982 0.150000021 0.300000012
+obox solid yaw 100 0.300000012 0.299999982 -0.300000012
+obox solid yaw 101 0.300000012 0.299999982 -0.150000006
+obox solid yaw 102 0.300000012 0.299999982 0
+obox solid yaw 103 0.300000012 0.299999982 0.150000006
+obox solid yaw 104 0.300000012 0.299999982 0.300000012
+obox solid yaw 105 0.150000006 0.299999982 -0.300000012
+obox solid yaw 106 0.150000006 0.299999982 -0.150000006
+obox solid yaw 107 0.150000006 0.299999982 0
+obox solid yaw 108 0.150000006 0.299999982 0.150000006
+obox solid yaw 109 0.150000006 0.299999982 0.300000012
+obox solid yaw 110 1.78813941e-08 0.299999982 -0.300000012
+obox solid yaw 111 1.78813941e-08 0.299999982 -0.150000006
+obox solid yaw 112 1.78813941e-08 0.299999982 0
+obox solid yaw 113 1.78813941e-08 0.299999982 0.150000006
+obox solid yaw 114 1.78813941e-08 0.299999982 0.300000012
+obox solid yaw 115 -0.149999976 0.300000012 -0.300000012
+obox solid yaw 116 -0.149999976 0.300000012 -0.150000006
+obox solid yaw 117 -0.149999976 0.300000012 0
+obox solid yaw 118 -0.149999976 0.300000012 0.150000006
+obox solid yaw 119 -0.149999976 0.300000012 0.300000012
+obox solid yaw 120 -0.299999952 0.300000012 -0.300000012
+obox solid yaw 121 -0.299999952 0.300000012 -0.150000006
+obox solid yaw 122 -0.299999952 0.300000012 0
+obox solid yaw 123 -0.299999952 0.300000012 0.150000006
+obox solid yaw 124 -0.299999952 0.300000012 0.300000012
+geo equidistant small n=50 hash=d66825c41894a761
+geo black small n=50 hash=d66825c41894a761
+geo white small n=50 hash=9685c4d807584a4f
+geo equidistant all n=24 hash=09a037c8b771e1c5
+geo black all n=24 hash=09a037c8b771e1c5
+geo white all n=24 hash=16b3da57860e3fc5
+geo equidistant none n=0 hash=cbf29ce484222325
+geo black none n=0 hash=cbf29ce484222325
+geo white none n=0 hash=cbf29ce484222325
+geo equidistant odd n=7 hash=fc8e637d1a697990
+geo black odd n=7 hash=fc8e637d1a697990
+geo white odd n=7 hash=2ec9c431ded2aafd
+distconv empty min=0 max=0 returned=0 entries=0 hash=cbf29ce484222325
+distconv empty min=1 max=1 returned=0 entries=0 hash=cbf29ce484222325
+distconv empty min=0 max=5 returned=0 entries=0 hash=cbf29ce484222325
+distconv empty min=3 max=10 returned=0 entries=0 hash=cbf29ce484222325
+distconv empty min=5 max=127 returned=131072 entries=131072 hash=4624db9d99476325
+distconv empty min=0 max=127 returned=131072 entries=131072 hash=4624db9d99476325
+distconv empty min=-3 max=2 returned=0 entries=0 hash=cbf29ce484222325
+distconv empty min=10 max=5 returned=0 entries=0 hash=cbf29ce484222325
+distconv empty min=127 max=127 returned=131072 entries=131072 hash=4624db9d99476325
+distconv empty min=20 max=60 returned=0 entries=0 hash=cbf29ce484222325
+distconv three min=0 max=0 returned=3 entries=3 hash=4bbea902f644a7d1
+distconv three min=1 max=1 returned=78 entries=78 hash=4fea40c8d269e143
+distconv three min=0 max=5 returned=2587 entries=2587 hash=b031f9778f8ecf01
+distconv three min=3 max=10 returned=13532 entries=13532 hash=2283f5f49c4db719
+distconv three min=5 max=127 returned=129642 entries=129642 hash=6307bcc7285613db
+distconv three min=0 max=127 returned=131072 entries=131072 hash=2a7d8559ac13fb16
+distconv three min=-3 max=2 returned=279 entries=279 hash=b4c67fb09003e2b3
+distconv three min=10 max=5 returned=0 entries=0 hash=cbf29ce484222325
+distconv three min=127 max=127 returned=0 entries=0 hash=cbf29ce484222325
+distconv three min=20 max=60 returned=76221 entries=76221 hash=cb664184209a145b
+distconv random300 min=0 max=0 returned=300 entries=300 hash=9fa98c1e4cd04c57
+distconv random300 min=1 max=1 returned=7542 entries=7542 hash=de861aeae4b465db
+distconv random300 min=0 max=5 returned=160261 entries=160261 hash=79bb176dd43295b4
+distconv random300 min=3 max=10 returned=234043 entries=234043 hash=3a85f86dda69164f
+distconv random300 min=5 max=127 returned=155111 entries=155111 hash=73f043b676ea3e96
+distconv random300 min=0 max=127 returned=262144 entries=262144 hash=68bff222f8602c40
+distconv random300 min=-3 max=2 returned=25896 entries=25896 hash=68457efaf58338db
+distconv random300 min=10 max=5 returned=0 entries=0 hash=cbf29ce484222325
+distconv random300 min=127 max=127 returned=0 entries=0 hash=cbf29ce484222325
+distconv random300 min=20 max=60 returned=0 entries=0 hash=cbf29ce484222325
+distconv walls min=0 max=0 returned=6080 entries=6080 hash=9e7e83bea3c69b25
+distconv walls min=1 max=1 returned=11776 entries=11776 hash=4a66f22a9ddf8125
+distconv walls min=0 max=5 returned=59840 entries=59840 hash=6ca37b2e84734325
+distconv walls min=3 max=10 returned=60672 entries=60672 hash=0796f6c0dc49c025
+distconv walls min=5 max=127 returned=80960 entries=80960 hash=0f4d04e3adf2aa25
+distconv walls min=0 max=127 returned=131072 entries=131072 hash=783db4381557a125
+distconv walls min=-3 max=2 returned=29120 entries=29120 hash=d163983da0739e25
+distconv walls min=10 max=5 returned=0 entries=0 hash=cbf29ce484222325
+distconv walls min=127 max=127 returned=0 entries=0 hash=cbf29ce484222325
+distconv walls min=20 max=60 returned=13056 entries=13056 hash=df84f30d5121ad25
+distconv flat min=0 max=0 returned=40 entries=40 hash=962010e43573a881
+distconv flat min=1 max=1 returned=314 entries=314 hash=a641579d732d2083
+distconv flat min=0 max=5 returned=2768 entries=2768 hash=d0afb96793cb7445
+distconv flat min=3 max=10 returned=3062 entries=3062 hash=895c9ac02231100e
+distconv flat min=5 max=127 returned=1982 entries=1982 hash=84a4473a4fa7fc54
+distconv flat min=0 max=127 returned=4096 entries=4096 hash=c7713e4be9f20fb9
+distconv flat min=-3 max=2 returned=918 entries=918 hash=7fc46543f0019d71
+distconv flat min=10 max=5 returned=0 entries=0 hash=cbf29ce484222325
+distconv flat min=127 max=127 returned=0 entries=0 hash=cbf29ce484222325
+distconv flat min=20 max=60 returned=0 entries=0 hash=cbf29ce484222325

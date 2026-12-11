@@ -1,0 +1,53 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "bit_voxel_common.glsl"
+// Erosion of a BitVoxelMap (CUDA kernelErode with BitVoxel, structuring element size 1). For every voxel the 26 neighbours that lie inside
+// the map are counted (`total`, fewer at the borders) and the occupied ones among them (`occupied`: any bit except eBVM_FREE, CUDA
+// BitVoxel::isOccupied = BitVector::anyNotEmpty). The voxel is copied from src if occupied >= kmin[total], otherwise it becomes empty
+// (all bits zero, CUDA Voxel()). kmin[t] is computed on the host as the smallest k with !(float(k) / float(t) < erode_threshold), so the
+// comparison is exactly the float division of CUDA (a voxel without neighbours, CUDA 0 / 0 = NaN, is kept).
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer Src { uint src[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer Dst { uint dst[]; };
+layout(std430, set = 0, binding = 2) readonly buffer KMin { uint kmin[27]; };
+layout(push_constant) uniform Push { uint dim_x; uint dim_y; uint dim_z; uint voxel_count; } pc;
+
+bool occupied(uint voxel)
+{
+    const uint base = voxel * WORDS_PER_VOXEL;
+    uint bits = src[base] & 0xFFFFFFFEu;
+    for (uint w = 1u; w < WORDS_PER_VOXEL; ++w)
+        bits |= src[base + w];
+    return bits != 0u;
+}
+
+void main()
+{
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
+    {
+        const uint x = i % pc.dim_x;
+        const uint y = (i / pc.dim_x) % pc.dim_y;
+        const uint z = i / (pc.dim_x * pc.dim_y);
+        uint total = 0u;
+        uint count = 0u;
+        for (int dz = -1; dz <= 1; ++dz)
+            for (int dy = -1; dy <= 1; ++dy)
+                for (int dx = -1; dx <= 1; ++dx)
+                {
+                    if (dx == 0 && dy == 0 && dz == 0)
+                        continue;
+                    const int nx = int(x) + dx;
+                    const int ny = int(y) + dy;
+                    const int nz = int(z) + dz;
+                    if (nx < 0 || ny < 0 || nz < 0 || nx >= int(pc.dim_x) || ny >= int(pc.dim_y) || nz >= int(pc.dim_z))
+                        continue;
+                    ++total;
+                    if (occupied((uint(nz) * pc.dim_y + uint(ny)) * pc.dim_x + uint(nx)))
+                        ++count;
+                }
+        const bool keep = count >= kmin[total];
+        for (uint w = 0u; w < WORDS_PER_VOXEL; ++w)
+            dst[i * WORDS_PER_VOXEL + w] = keep ? src[i * WORDS_PER_VOXEL + w] : 0u;
+    }
+}

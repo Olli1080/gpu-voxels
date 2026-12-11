@@ -18,6 +18,7 @@
 #include <gpu_voxels/vulkan/Primitives.h>
 #include <gpu_voxels/vulkan/ProbVoxelMap.h>
 
+#include "MapReduce.h"
 #include "Shaders.h"
 
 namespace gpu_voxels::vulkan
@@ -386,6 +387,26 @@ namespace gpu_voxels::vulkan
 	{
 		const uint32_t n = size();
 		return n == 0 ? std::vector<uint32_t>{} : impl_->entries.ids.download_vector<uint32_t>(n);
+	}
+
+	std::optional<Point3f> VoxelListBase::center_of_mass(Coord3ui lower, Coord3ui upper) const
+	{
+		uint64_t count = 0, sum_x = 0, sum_y = 0, sum_z = 0;
+		for (const Coord3ui& c : download_coordinates())
+		{
+			if (c.x < lower.x || c.y < lower.y || c.z < lower.z || c.x >= upper.x || c.y >= upper.y || c.z >= upper.z)
+				continue;
+			++count;
+			sum_x += c.x;
+			sum_y += c.y;
+			sum_z += c.z;
+		}
+		return detail::center_of_mass_from_sums(count, sum_x, sum_y, sum_z, voxel_side_length_);
+	}
+
+	std::optional<Point3f> VoxelListBase::center_of_mass() const
+	{
+		return center_of_mass(Coord3ui{ 0, 0, 0 }, Coord3ui{ dimensions_.x, dimensions_.y, dimensions_.z });
 	}
 
 	std::vector<Coord3ui> VoxelListBase::download_coordinates() const

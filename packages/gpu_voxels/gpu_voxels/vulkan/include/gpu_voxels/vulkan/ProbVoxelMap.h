@@ -15,6 +15,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -128,6 +129,12 @@ namespace gpu_voxels::vulkan
 		/// \return number of coordinates outside the map
 		uint32_t insert_closed_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, float erode_threshold,
 			float occupied_threshold = 0.0f, const UpdateOptions& options = {});
+		/// CUDA getCenterOfMass(lower, upper): the mean position (in metres: coordinate sum * voxel side length / count) of the voxels in the box
+		/// lower <= c < upper with an occupancy >= 0 (CUDA isOccupied(0.0f); unknown voxels never count). Nothing if there is none (CUDA: NaN).
+		/// Deviation: the coordinate sums have 64 bits (CUDA 32 bits, they wrap for large maps). The voxel itself counts as 1, not by its probability.
+		[[nodiscard]] std::optional<Point3f> center_of_mass(Coord3ui lower, Coord3ui upper) const;
+		/// The same for the whole map.
+		[[nodiscard]] std::optional<Point3f> center_of_mass() const;
 		/// All sub clouds with the same meaning. \return number of points outside the map.
 		uint32_t insert_meta_point_cloud(const MetaPointCloud& cloud, uint8_t meaning, const UpdateOptions& options = {});
 		/// Sub cloud k with meanings[k]; sub clouds are applied one after the other in this order (matters for UNKNOWN).

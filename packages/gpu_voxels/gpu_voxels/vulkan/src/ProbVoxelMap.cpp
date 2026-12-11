@@ -17,6 +17,7 @@
 #include <gpu_voxels/vulkan/CoordinateDilation.h>
 #include <gpu_voxels/vulkan/Primitives.h>
 
+#include "MapReduce.h"
 #include "Shaders.h"
 
 namespace gpu_voxels::vulkan
@@ -42,6 +43,7 @@ namespace gpu_voxels::vulkan
 		struct CountPush { uint32_t n; };
 		struct CollidePush { uint32_t voxel_count, dim_x, dim_y, dim_z; int32_t off_x, off_y, off_z; uint32_t other_is_bit; int32_t threshold_this, threshold_other, mark_increment; };
 		struct ErodePush { uint32_t dim_x, dim_y, dim_z, voxel_count; int32_t occ_min; };
+		struct CenterPush { uint32_t voxel_count, dim_x, dim_y, dim_z, lower_x, lower_y, lower_z, upper_x, upper_y, upper_z; };
 
 		uint32_t group_count(const Context& context, uint64_t items)
 		{
@@ -94,7 +96,8 @@ namespace gpu_voxels::vulkan
 			  events_fold(context, GVL_SHADER_SPAN(prob_events_fold_comp), 3, sizeof(CountPush)),
 			  apply_accumulated(context, GVL_SHADER_SPAN(prob_apply_accumulated_comp), 3, sizeof(CountPush)),
 			  collide(context, GVL_SHADER_SPAN(prob_collide_comp), 3, sizeof(CollidePush)),
-			  erode(context, GVL_SHADER_SPAN(prob_erode_comp), 3, sizeof(ErodePush))
+			  erode(context, GVL_SHADER_SPAN(prob_erode_comp), 3, sizeof(ErodePush)),
+			  center(context, GVL_SHADER_SPAN(prob_com_comp), 2, sizeof(CenterPush))
 		{
 		}
 
@@ -105,6 +108,7 @@ namespace gpu_voxels::vulkan
 		ComputePipeline apply_accumulated;
 		ComputePipeline collide;
 		ComputePipeline erode;
+		ComputePipeline center;
 	};
 
 	/// A range of measurements inside a device buffer.
@@ -521,14 +525,7 @@ namespace gpu_voxels::vulkan
 			throw VulkanError("ProbVoxelMap::erode_into: dimensions differ");
 
 		// CUDA keeps a voxel unless float(occupied) / total < erode_threshold; kmin[total] = smallest occupied count that keeps it.
-		std::vector<uint32_t> kmin(27);
-		for (uint32_t total = 0; total <= 26; ++total)
-		{
-			uint32_t k = 0;
-			while (k <= total && static_cast<float>(k) / total < erode_threshold)
-				++k;
-			kmin[total] = k; // total + 1 if no count keeps the voxel
-		}
+		const std::vector<uint32_t> kmin = detail::erode_keep_table(erode_threshold);
 		// isOccupied(float): float(occupancy) >= occupied_threshold, in integer form for the integers -128 .. 127
 		int32_t occ_min = 128; // NaN: nothing is occupied
 		if (!std::isnan(occupied_threshold))
@@ -540,6 +537,24 @@ namespace gpu_voxels::vulkan
 		CommandBatch batch(*context_);
 		batch.dispatch(kernels_->erode, { &voxels_, &dest.voxels_, &kmin_buffer }, group_count(*context_, voxel_count()), push);
 		batch.submit_and_wait();
+	}
+
+	std::optional<Point3f> ProbVoxelMap::center_of_mass(Coord3ui lower, Coord3ui upper) const
+	{
+		DeviceBuffer sums(*context_, 7 * sizeof(uint32_t));
+		const CenterPush push{ static_cast<uint32_t>(voxel_count()), dimensions_.x, dimensions_.y, dimensions_.z, lower.x, lower.y, lower.z, upper.x, upper.y, upper.z };
+		CommandBatch batch(*context_);
+		batch.fill(sums, 0);
+		batch.dispatch(kernels_->center, { &voxels_, &sums }, group_count(*context_, voxel_count()), push);
+		batch.submit_and_wait();
+		const auto r = sums.download_vector<uint32_t>(7);
+		const auto word64 = [&](int i) { return static_cast<uint64_t>(r[i]) | (static_cast<uint64_t>(r[i + 1]) << 32); };
+		return detail::center_of_mass_from_sums(r[0], word64(1), word64(3), word64(5), voxel_side_length_);
+	}
+
+	std::optional<Point3f> ProbVoxelMap::center_of_mass() const
+	{
+		return center_of_mass(Coord3ui{ 0, 0, 0 }, Coord3ui{ dimensions_.x, dimensions_.y, dimensions_.z });
 	}
 
 	void ProbVoxelMap::erode_lonely_into(ProbVoxelMap& dest, float occupied_threshold) const

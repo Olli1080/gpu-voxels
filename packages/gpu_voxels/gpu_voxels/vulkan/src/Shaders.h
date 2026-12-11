@@ -14,6 +14,12 @@ namespace gpu_voxels::vulkan::shaders
 	extern const std::size_t bit_voxel_insert_coords_comp_words;
 	extern const uint32_t bit_voxel_clear_meaning_comp[];
 	extern const std::size_t bit_voxel_clear_meaning_comp_words;
+	extern const uint32_t bit_voxel_clear_bits_comp[];
+	extern const std::size_t bit_voxel_clear_bits_comp_words;
+	extern const uint32_t bit_voxel_erode_comp[];
+	extern const std::size_t bit_voxel_erode_comp_words;
+	extern const uint32_t bit_voxel_com_comp[];
+	extern const std::size_t bit_voxel_com_comp_words;
 	extern const uint32_t bit_voxel_collide_types_comp[];
 	extern const std::size_t bit_voxel_collide_types_comp_words;
 	extern const uint32_t bit_voxel_shift_comp[];
@@ -132,6 +138,8 @@ namespace gpu_voxels::vulkan::shaders
 	extern const std::size_t prob_collide_comp_words;
 	extern const uint32_t prob_erode_comp[];
 	extern const std::size_t prob_erode_comp_words;
+	extern const uint32_t prob_com_comp[];
+	extern const std::size_t prob_com_comp_words;
 	extern const uint32_t prob_events_count_comp[];
 	extern const std::size_t prob_events_count_comp_words;
 	extern const uint32_t prob_events_fold_comp[];

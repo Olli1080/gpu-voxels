@@ -94,6 +94,13 @@ namespace gpu_voxels::vulkan
 		/// Sub cloud k uses meanings[k] (one meaning per sub cloud). \return number of dropped points.
 		uint32_t insert_meta_point_cloud(const MetaPointCloud& cloud, std::span<const uint8_t> meanings);
 
+		/// CUDA getCenterOfMass(lower, upper): the mean position (coordinate sum * voxel side length / count, in metres) of the entries whose
+		/// coordinates lie in the box lower <= c < upper. Nothing if there is none (CUDA logs it and returns an uninitialised vector).
+		/// Computed on the host from the downloaded coordinates; the sums have 64 bits (CUDA 32 bits, they wrap for large lists).
+		[[nodiscard]] std::optional<Point3f> center_of_mass(Coord3ui lower, Coord3ui upper) const;
+		/// The same for all entries (the box is the reference map).
+		[[nodiscard]] std::optional<Point3f> center_of_mass() const;
+
 		// ---- host access (blocking copies) ----
 		[[nodiscard]] std::vector<uint32_t> download_ids() const;
 		[[nodiscard]] std::vector<Coord3ui> download_coordinates() const;

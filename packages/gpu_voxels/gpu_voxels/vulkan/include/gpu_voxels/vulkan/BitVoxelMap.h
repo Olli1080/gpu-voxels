@@ -16,6 +16,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -53,6 +54,29 @@ namespace gpu_voxels::vulkan
 		void clear_map();
 		/// Clears one meaning (bit) in all voxels.
 		void clear_bit_voxel_meaning(uint8_t meaning);
+		/// CUDA clearBit(bit_index): the same for a bit index. \throws VulkanError for an index above 255 (undefined in CUDA)
+		void clear_bit(uint32_t bit_index);
+		/// CUDA clearBits(bits): voxel &= ~bits in every voxel.
+		void clear_bits(const BitVector256& bits);
+
+		/// CUDA erodeInto: writes into `dest` (replacing all its voxels) a copy of this map in which every voxel is empty (all bits zero) whose
+		/// share of occupied neighbours is below `erode_threshold`. The neighbours are the 26 voxels around it inside the map (fewer at the
+		/// borders); a voxel is occupied if any bit except eBVM_FREE is set (CUDA BitVoxel::isOccupied; its `occupied_threshold` parameter is
+		/// ignored for bit voxels, so it does not exist here). 0.0 erodes nothing, 1.0 erodes every voxel with an empty neighbour. A voxel
+		/// without neighbours (1x1x1 map) is kept. \throws VulkanError if `dest` is this map, belongs to another context or has other dimensions
+		void erode_into(BitVoxelMap& dest, float erode_threshold) const;
+		/// CUDA erodeLonelyInto: erode_into(dest, FLT_EPSILON), i.e. only voxels without occupied neighbours go.
+		void erode_lonely_into(BitVoxelMap& dest) const;
+		/// CUDA insertClosedCoordinateList: dilates the coordinates into a fresh empty buffer map (insert_dilated_coordinate_list) and erodes
+		/// that buffer INTO THIS MAP; as in CUDA this replaces all voxels of this map. \return number of coordinates outside the map
+		uint32_t insert_closed_coordinate_list(std::span<const Coord3ui> coordinates, uint8_t meaning, float erode_threshold);
+
+		/// CUDA getCenterOfMass(lower, upper): the mean position (coordinate sum * voxel side length / count, in metres) of the occupied voxels
+		/// (any bit except eBVM_FREE) in the box lower <= c < upper. Nothing if there is none (CUDA: NaN). Deviation: the coordinate sums
+		/// have 64 bits (CUDA 32 bits, they wrap for large maps).
+		[[nodiscard]] std::optional<Point3f> center_of_mass(Coord3ui lower, Coord3ui upper) const;
+		/// The same for the whole map.
+		[[nodiscard]] std::optional<Point3f> center_of_mass() const;
 
 		/// CUDA clone: copies all voxels of `other` into this map (device to device).
 		/// \return false (error logged, this map unchanged, as in CUDA) if the dimensions or the voxel side length differ

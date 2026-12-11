@@ -1,0 +1,10 @@
+geo cylinderf example n=4160 hash=c8d7408118b933b5
+geo cylinderu example n=5497 hash=cb76790e2d4fe3f5
+geo cylinderf long n=30 hash=cc3a5f73e26a6fda
+geo cylinderu long n=93 hash=707281c8c4d0aff6
+geo cylinderf disk n=50 hash=5015764f1a0e23a5
+geo cylinderu disk n=135 hash=0fc61d6e5325f142
+geo cylinderf grid n=257 hash=beccfb117343d5c8
+geo cylinderu grid n=485 hash=340f8300403fe699
+geo cylinderf stride2 n=31 hash=0ff2d43cfc7b9ec2
+geo cylinderu stride2 n=81 hash=c7dc2d7718e1c61d

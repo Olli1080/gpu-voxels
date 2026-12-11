@@ -17,7 +17,9 @@ target_sources(${PROJECT_NAME}
     src/ComputePipeline.cpp
     src/Context.cpp
     src/DeviceBuffer.cpp
+    src/DistanceMapConverter.cpp
     src/DistanceVoxelMap.cpp
+    src/GeometryGeneration.cpp
     src/GpuVoxels.cpp
     src/KinematicChain.cpp
     src/Log.cpp
@@ -40,7 +42,9 @@ target_sources(${PROJECT_NAME}
     ${INCLUDE_DIR}/ComputePipeline.h
     ${INCLUDE_DIR}/Context.h
     ${INCLUDE_DIR}/DeviceBuffer.h
+    ${INCLUDE_DIR}/DistanceMapConverter.h
     ${INCLUDE_DIR}/DistanceVoxelMap.h
+    ${INCLUDE_DIR}/GeometryGeneration.h
     ${INCLUDE_DIR}/GpuVoxels.h
     ${INCLUDE_DIR}/KinematicChain.h
     ${INCLUDE_DIR}/Log.h
@@ -95,7 +99,10 @@ target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
 gvl_embed_shaders(${PROJECT_NAME}
   INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/shaders
   SOURCES
+    shaders/bit_voxel_clear_bits.comp
     shaders/bit_voxel_clear_meaning.comp
+    shaders/bit_voxel_com.comp
+    shaders/bit_voxel_erode.comp
     shaders/bit_voxel_collide.comp
     shaders/bit_voxel_collide_prob.comp
     shaders/bit_voxel_collide_types.comp
@@ -188,6 +195,7 @@ gvl_embed_shaders(${PROJECT_NAME}
     shaders/pba_transpose.comp
     shaders/prob_apply_accumulated.comp
     shaders/prob_collide.comp
+    shaders/prob_com.comp
     shaders/prob_erode.comp
     shaders/prob_events_count.comp
     shaders/prob_events_fold.comp

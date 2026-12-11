@@ -26,6 +26,7 @@ One 32-bit word per voxel holding the sign extended int8 log-odds occupancy; **-
 | `insertSensorData` (+ `RayCaster`, `DummyRayCaster`, `cut_real_robot`) | `insert_sensor_data(points, pose, raycasting, robot_map, robot_bit, options)` | returns `{outside, cut_by_robot}`; robot map = `BitVoxelMap` with the same dimensions |
 | `clearBitVoxelMeaning` | `clear_bit_voxel_meaning` | only `eBVM_OCCUPIED` (clears the map); other meanings throw (CUDA logs an error) |
 | `collideWith(BitVoxelMap / ProbVoxelMap, threshold, offset)` (`DefaultCollider(float)`) | `collide_with(other, threshold, model, offset)` (offset since 2026-12-11, equals CUDA) | threshold -> `probability_from_float` (default 1.0 -> 127); side effect: colliding voxels of *this* get `insert(eBVM_COLLISION)` = one update with `model.occupied_update` |
+| `center_of_mass(lower, upper)` | `getCenterOfMass` | voxels with occupancy >= 0 (`isOccupied(0.0f)`); see [vulkan_bit_voxel_map.md](vulkan_bit_voxel_map.md); shader `prob_com.comp`; equal to CUDA |
 | `BitVoxelMap::collideWith(ProbVoxelMap, threshold, offset)` | `BitVoxelMap::collide_with(ProbVoxelMap, threshold, offset)` | marks the bit map's `eBVM_COLLISION` bit |
 | `floatToProbability` / `probabilityToFloat` | `probability_from_float` / `probability_to_float` | NaN -> 1.0 -> 127 as in CUDA (`std::min(1, NaN)`) |
 

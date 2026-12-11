@@ -7,7 +7,10 @@ Status: **Tested** against an independent CPU reference; **not Parity** (no CUDA
 | Function | CUDA counterpart | Notes |
 |---|---|---|
 | constructor / `clear_map()` | `TemplateVoxelMap<BitVectorVoxel>::clearMap` | zeroes all words (state "eBVM_FREE", not UNKNOWN - as in CUDA) via `vkCmdFillBuffer` |
-| `clear_bit_voxel_meaning(m)` | `kernelClearVoxelMap(..., bit_index)` | one thread per voxel |
+| `clear_bit_voxel_meaning(m)`, `clear_bit(index)` | `clearBit` = `kernelClearVoxelMap(..., bit_index)` | one thread per voxel; an index above 255 throws (undefined in CUDA) |
+| `clear_bits(BitVector256)` | `clearBits` | voxel &= ~mask; equal to CUDA (2026-12-11) |
+| `erode_into(dest, thr)`, `erode_lonely_into(dest)`, `insert_closed_coordinate_list(coords, meaning, thr)` | `erodeInto`, `erodeLonelyInto`, `insertClosedCoordinateList` (template members of `TemplateVoxelMap`) | 26 neighbours inside the map, a voxel is occupied if any bit but `eBVM_FREE` is set (`BitVoxel::isOccupied` ignores its threshold, so there is no `occupied_threshold`); an eroded voxel becomes empty; shader `bit_voxel_erode.comp`, keep table as for the prob. map; equal to CUDA (2026-12-11) |
+| `center_of_mass(lower, upper)` | `getCenterOfMass` | mean position of the occupied voxels in the box, `std::optional` (CUDA: NaN when empty), sums with 64 bits (CUDA 32); shader `bit_voxel_com.comp` + `com_sum.glsl`; equal to CUDA bit for bit |
 | `insert_point_cloud(points, m)` | `kernelInsertGlobalPointCloud` | returns the number of points outside (CUDA: only a warning flag + log) |
 | `insert_coordinate_list(coords, m)` | `kernelInsertCoordinateTuples` | same |
 | `collide_with(other, offset)` | `collideWith` = `collisionCheckWithCounterRelativeTransform` / `kernelCollideVoxelMapsDebug` with `DefaultCollider` | counts colliding voxels, sets `eBVM_COLLISION` in *this*. **Offset since 2026-12-11** (per axis: voxel c of `other` meets c + offset of this map, leaving the map = no collision; shader include `map_offset.glsl`; equals CUDA in all 150 lines of parity scenario 3). `collide_with_types` has no offset in CUDA either (the parameter is unused there) |
