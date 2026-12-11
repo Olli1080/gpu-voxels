@@ -1,21 +1,26 @@
 #version 450
 #extension GL_GOOGLE_include_directive : enable
-// Collision of a ProbVoxelMap with a map of the same dimensions (CUDA kernelCollideVoxelMapsDebug + DefaultCollider):
+// Collision of a ProbVoxelMap with a map of the same dimensions (CUDA kernelCollideVoxelMapsDebug + DefaultCollider; voxel i of the other map
+// meets the voxel of this map `offset` further, map_offset.glsl):
 // this voxel must be >= threshold_this and the other one occupied (bit map: any bit except FREE, probabilistic map:
 // >= threshold_other). Colliding voxels receive the CUDA insert(eBVM_COLLISION): one update with mark_increment.
 layout(local_size_x = 64) in;
 #include "prob_common.glsl"
+#include "map_offset.glsl"
 layout(std430, set = 0, binding = 0) buffer This { uint voxels[]; };
 layout(std430, set = 0, binding = 1) readonly buffer Other { uint other[]; };
 layout(std430, set = 0, binding = 2) buffer Counter { uint counter; };
-layout(push_constant) uniform Push { uint voxel_count; uint other_is_bit; int threshold_this; int threshold_other; int mark_increment; } pc;
+layout(push_constant) uniform Push { uint voxel_count, dim_x, dim_y, dim_z; int off_x, off_y, off_z; uint other_is_bit; int threshold_this; int threshold_other; int mark_increment; } pc;
 
 void main()
 {
     const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
     for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
     {
-        const int value = int(voxels[i]);
+        uint target;
+        if (!shifted_index(i, uvec3(pc.dim_x, pc.dim_y, pc.dim_z), ivec3(pc.off_x, pc.off_y, pc.off_z), target))
+            continue;
+        const int value = int(voxels[target]);
         if (value < pc.threshold_this)
             continue;
         bool other_occupied;
@@ -30,7 +35,7 @@ void main()
             other_occupied = int(other[i]) >= pc.threshold_other;
         if (other_occupied)
         {
-            voxels[i] = uint(prob_apply(value, pc.mark_increment));
+            voxels[target] = uint(prob_apply(value, pc.mark_increment));
             atomicAdd(counter, 1u);
         }
     }

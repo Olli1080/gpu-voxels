@@ -210,3 +210,12 @@ index dim=1023,1023,1023 off=-30,0,0 value=-30
 index dim=1023,1023,1023 off=5,7,-2 value=-2085892
 index dim=1023,1023,1023 off=0,100,0 value=102300
 index dim=1023,1023,1023 off=15,-15,3 value=3124257
+listtypes a_b count=16 bits=0,1,5,40,77,130,200,
+listtypes b_a count=16 bits=0,1,5,40,77,130,200,
+listtypes a_a2 count=320 bits=0,1,5,40,77,130,200,
+listtypes near count=48 bits=100,101,102,103,105,106,108,109,
+listtypes near_reversed count=48 bits=100,101,102,103,105,106,108,109,
+listtypes with_empty count=0 bits=
+listtypes empty_with count=0 bits=
+listtypes disjoint count=0 bits=
+listtypes high_bits count=1 bits=231,250,

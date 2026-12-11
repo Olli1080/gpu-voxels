@@ -1,13 +1,15 @@
 #version 450
 #extension GL_GOOGLE_include_directive : enable
 #include "bit_voxel_common.glsl"
+#include "map_offset.glsl"
 // Collision of a BitVoxelMap with a ProbVoxelMap (CUDA DefaultCollider::collide(BitVoxel, ProbabilisticVoxel)): the bit
-// voxel has a bit except FREE and the probabilistic voxel is >= threshold. Colliding bit voxels get eBVM_COLLISION.
+// voxel has a bit except FREE and the probabilistic voxel is >= threshold. Colliding bit voxels get eBVM_COLLISION. Voxel i of the
+// probabilistic map meets the bit voxel `offset` further (map_offset.glsl).
 layout(local_size_x = 64) in;
 layout(std430, set = 0, binding = 0) buffer This { uint voxels[]; };
 layout(std430, set = 0, binding = 1) readonly buffer Other { uint other[]; };
 layout(std430, set = 0, binding = 2) buffer Counter { uint counter; };
-layout(push_constant) uniform Push { uint voxel_count; int threshold; } pc;
+layout(push_constant) uniform Push { uint voxel_count, dim_x, dim_y, dim_z; int off_x, off_y, off_z; int threshold; } pc;
 
 void main()
 {
@@ -16,7 +18,10 @@ void main()
     {
         if (int(other[i]) < pc.threshold)
             continue;
-        const uint base = i * WORDS_PER_VOXEL;
+        uint target;
+        if (!shifted_index(i, uvec3(pc.dim_x, pc.dim_y, pc.dim_z), ivec3(pc.off_x, pc.off_y, pc.off_z), target))
+            continue;
+        const uint base = target * WORDS_PER_VOXEL;
         uint bits = voxels[base] & 0xFFFFFFFEu;
         for (uint w = 1u; w < WORDS_PER_VOXEL; ++w)
             bits |= voxels[base + w];

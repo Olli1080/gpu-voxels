@@ -305,6 +305,39 @@ TEST_F(VulkanTest, CudaParityListMatchingCountingBitcheck)
 	compare(read_lines("ops_cuda.txt", "listbitcheck_near "), near_bits);
 }
 
+// Scenario 8f: collideWithTypes(list x list), added to Vulkan on 2026-12-11
+TEST_F(VulkanTest, CudaParityListCollideWithTypes)
+{
+	GpuVoxels gvl(ctx());
+	gvl.initialize(kDims, 1.0f);
+	std::vector<std::string> mine;
+	const auto line = [&](const std::string& name, const BitVoxelList& a, const BitVoxelList& b) {
+		const BitVoxelList::TypeCollision result = a.collide_with_types(b);
+		mine.push_back(gvl_parity::list_types_line(name, result.count, result.types));
+	};
+	BitVoxelList& a = fresh_list(gvl, "ta", gvl_parity::list_sets());
+	BitVoxelList& b = fresh_list(gvl, "tb", gvl_parity::merge_target_sets());
+	line("a_b", a, b);
+	line("b_a", b, a);
+	line("a_a2", a, fresh_list(gvl, "ta2", gvl_parity::list_sets()));
+	BitVoxelList& na = fresh_list(gvl, "tna", gvl_parity::bitcheck_near_sets(0));
+	BitVoxelList& nb = fresh_list(gvl, "tnb", gvl_parity::bitcheck_near_sets(1));
+	line("near", na, nb);
+	line("near_reversed", nb, na);
+	line("with_empty", a, fresh_list(gvl, "tempty", {}));
+	line("empty_with", fresh_list(gvl, "tempty2", {}), a);
+	line("disjoint", fresh_list(gvl, "tfa", { gvl_parity::PointSet{ 3, { { 1.5f, 1.5f, 1.5f }, { 2.5f, 1.5f, 1.5f } } } }),
+		fresh_list(gvl, "tfb", { gvl_parity::PointSet{ 4, { { 8.5f, 8.5f, 8.5f } } } }));
+	line("high_bits", fresh_list(gvl, "tha", { gvl_parity::PointSet{ 250, { { 3.5f, 3.5f, 3.5f }, { 4.5f, 3.5f, 3.5f } } } }),
+		fresh_list(gvl, "thb", { gvl_parity::PointSet{ 231, { { 3.5f, 3.5f, 3.5f }, { 9.5f, 3.5f, 3.5f } } } }));
+	compare(read_lines("ops_cuda.txt", "listtypes "), mine);
+
+	// nothing is marked and the lists are unchanged
+	EXPECT_EQ(gvl_parity::hash_entries(list_entries(a)), gvl_parity::hash_entries(list_entries(fresh_list(gvl, "ta3", gvl_parity::list_sets()))));
+	const BitVoxelList other_dimensions(ctx(), { kDims.x + 1, kDims.y, kDims.z }, 1.0f);
+	EXPECT_THROW((void)a.collide_with_types(other_dimensions), VulkanError);
+}
+
 // Scenario 8e: shiftLeftSweptVolumeIDs of a list
 TEST_F(VulkanTest, CudaParityListShift)
 {

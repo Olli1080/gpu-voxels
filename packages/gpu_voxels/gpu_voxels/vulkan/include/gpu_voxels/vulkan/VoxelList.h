@@ -225,6 +225,11 @@ uint32_t count_common_entries(const VoxelListBase& other, const int8_t* threshol
 			uint32_t count = 0;        ///< number of colliding entries
 			BitVector256 types{};      ///< OR of the bits of the colliding entries (before eBVM_COLLISION was added)
 		};
+		/// CUDA collideWithTypes(list) (zero offset: an offset is an error there): entries whose id occurs in both lists collide. `count` is the number of
+		/// such entries of this list; `types` the OR of the bit vectors of those entries in **both** lists. Marks nothing. The two lists are matched
+		/// with find_matching_voxels() and OR-ed on the host (a download of the matching entries). Deviation: no `threshold` / `offset` parameters.
+		/// \throws VulkanError for another context or reference dimensions
+		[[nodiscard]] TypeCollision collide_with_types(const BitVoxelList& other) const;
 		/// CUDA collideWithTypes(map): entries whose map voxel is occupied collide, whatever their own voxel holds. A bit map voxel is occupied with
 		/// any bit besides FREE (`threshold` is ignored, as in CUDA); a probabilistic voxel if float(occupancy) >= threshold, **without** the
 		/// conversion of collide_with(): the default 1.0 means occupancy >= 1, not 127. Offset and marking as in collide_with().

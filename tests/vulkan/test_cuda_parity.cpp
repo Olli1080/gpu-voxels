@@ -387,9 +387,9 @@ TEST_F(VulkanTest, CudaParityOctreePointCloudNegativeCoordinates)
 }
 
 // Scenario 3: voxel map x voxel map collisions with an offset (CUDA BitVoxelMap / ProbVoxelMap::collideWith(map, threshold, offset); K41 made them
-// unusable until the kernel host functions were fixed). Vulkan has no map x map offset, so the offset lines are compared with a host model of the 3D rule
-// that CUDA now implements (the voxel at c of the other map meets the voxel at c + offset of this map, a voxel that leaves the map does not collide); the
-// lines with offset 0 are also run on the Vulkan classes. The model must reproduce the unfixed CUDA run (linear offset) with the linear rule as well.
+// unusable until the kernel host functions were fixed). Every line is run on the Vulkan classes (offset forms since 2026-12-11) and compared with CUDA;
+// the host model of the 3D rule that CUDA implements (the voxel at c of the other map meets the voxel at c + offset of this map, a voxel that leaves the
+// map does not collide) is checked against CUDA as well, and must reproduce the unfixed CUDA run (linear offset) with the linear rule.
 namespace
 {
 	struct MapMapResult
@@ -450,14 +450,15 @@ namespace
 
 	std::string map_map_text(const gvl_parity::MapCall& c, const MapMapResult& r) { return gvl_parity::map_line(c, r.count, r.hash); }
 
-	/// The same line from the Vulkan classes (offset 0 only).
+	/// The same line from the Vulkan classes.
 	std::string map_map_vulkan(GpuVoxels& gvl, const gvl_parity::MapCall& c)
 	{
 		MapMapResult r;
+		const Offset3i offset{ c.offset[0], c.offset[1], c.offset[2] };
 		if (!c.this_prob)
 		{
 			BitVoxelMap& a = *gvl.get_map("ma")->as<BitVoxelMap>();
-			r.count = c.other_prob ? a.collide_with(*gvl.get_map("mb")->as<ProbVoxelMap>(), c.threshold) : a.collide_with(*gvl.get_map("mb")->as<BitVoxelMap>());
+			r.count = c.other_prob ? a.collide_with(*gvl.get_map("mb")->as<ProbVoxelMap>(), c.threshold, offset) : a.collide_with(*gvl.get_map("mb")->as<BitVoxelMap>(), offset);
 			const auto words = a.download_words();
 			std::vector<std::vector<int>> voxels;
 			for (std::size_t i = 0; i < words.size() / 8; ++i)
@@ -472,7 +473,7 @@ namespace
 		else
 		{
 			ProbVoxelMap& a = *gvl.get_map("ma")->as<ProbVoxelMap>();
-			r.count = c.other_prob ? a.collide_with(*gvl.get_map("mb")->as<ProbVoxelMap>(), c.threshold) : a.collide_with(*gvl.get_map("mb")->as<BitVoxelMap>(), c.threshold);
+			r.count = c.other_prob ? a.collide_with(*gvl.get_map("mb")->as<ProbVoxelMap>(), c.threshold, {}, offset) : a.collide_with(*gvl.get_map("mb")->as<BitVoxelMap>(), c.threshold, {}, offset);
 			std::vector<int> values;
 			for (const int8_t v : a.download_occupancy())
 				values.push_back(v);
@@ -494,7 +495,7 @@ TEST_F(VulkanTest, CudaParityMapMapCollisions)
 
 	GpuVoxels gvl(ctx());
 	gvl.initialize({ gvl_parity::kDim, gvl_parity::kDim, gvl_parity::kDim }, 1.0f);
-	std::vector<std::string> model_3d, model_linear, golden_with_unfixed, vulkan_zero, golden_zero;
+	std::vector<std::string> model_3d, model_linear, golden_with_unfixed, vulkan_all;
 	std::size_t index = 0;
 	for (const gvl_parity::MapCall& c : gvl_parity::map_calls())
 	{
@@ -513,11 +514,7 @@ TEST_F(VulkanTest, CudaParityMapMapCollisions)
 			model_linear.push_back(map_map_text(c, map_map_model(c, self, other, true)));
 			golden_with_unfixed.push_back(golden[index]);
 		}
-		if (c.offset == std::array<int, 3>{ 0, 0, 0 })
-		{
-			vulkan_zero.push_back(map_map_vulkan(gvl, c));
-			golden_zero.push_back(golden[index]);
-		}
+		vulkan_all.push_back(map_map_vulkan(gvl, c));
 		++index;
 	}
 
@@ -535,11 +532,11 @@ TEST_F(VulkanTest, CudaParityMapMapCollisions)
 			ADD_FAILURE() << "CUDA before the border fix differs from the linear offset model:\nCUDA:  " << unfixed[i] << "\nmodel: " << model_linear[i];
 		border_lines += unfixed[i] != golden_with_unfixed[i] ? 1 : 0;
 	}
-	ASSERT_EQ(vulkan_zero.size(), golden_zero.size());
-	for (std::size_t i = 0; i < golden_zero.size(); ++i)
-		if (vulkan_zero[i] != golden_zero[i] && vs_vulkan++ < 20)
-			ADD_FAILURE() << "Vulkan differs from CUDA:\nCUDA:   " << golden_zero[i] << "\nVulkan: " << vulkan_zero[i];
-	std::cout << "[parity] " << golden.size() << " map x map lines (" << vulkan_zero.size() << " also on the Vulkan classes); the border fix of CUDA changed "
+	ASSERT_EQ(vulkan_all.size(), golden.size());
+	for (std::size_t i = 0; i < golden.size(); ++i)
+		if (vulkan_all[i] != golden[i] && vs_vulkan++ < 20)
+			ADD_FAILURE() << "Vulkan differs from CUDA:\nCUDA:   " << golden[i] << "\nVulkan: " << vulkan_all[i];
+	std::cout << "[parity] " << golden.size() << " map x map lines, all on the Vulkan classes; the border fix of CUDA changed "
 	          << border_lines << ", " << nonzero << " lines have collisions\n";
 	EXPECT_EQ(vs_model, 0u);
 	EXPECT_EQ(vs_unfixed, 0u);

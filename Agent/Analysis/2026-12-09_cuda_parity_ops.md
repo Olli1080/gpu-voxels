@@ -32,6 +32,7 @@ This machine has no admin rights for an installer and no CUDA toolkit (checked: 
 
 ## What was NOT verified
 - One CUDA GPU (sm_61, GTX 1060, Release). The RTX 4090 recording of scenarios 1 - 5 equals it (evidence 2), the new scenarios were not recorded on the 4090.
+- Added 2026-12-11: `BitVoxelList::collide_with_types(list)` (CUDA `collideWithTypes(list)`: both orders, near lists, an empty list, disjoint lists; 9 lines `listtypes` (one with meanings in the last bit word: a first mutant survived without it), `CudaParityListCollideWithTypes`, equal on both GPUs; with the map x map offset 16 mutants in `tools/mutation/specs/map_offset_list_types.json`, all killed).
 - Counting-list variants of `collideWithBitcheck`, `HeightMapLoader`, `DepthCamera`, `KinectV2`, the octree: no CUDA comparison (no CUDA counterpart for the Kinect classes, the others not in this slice).
 - The race of finding 2 may also differ on other GPUs.
 - The `-maxrregcount=64` property was only needed and tested for sm_61.

@@ -156,9 +156,11 @@ namespace gpu_voxels::vulkan
 		/// update with model.occupied_update (insert(eBVM_COLLISION)).
 		/// \param threshold probability in [0, 1] converted with probability_from_float() (CUDA default 1.0 -> 127)
 		/// \return number of colliding voxels
-		uint32_t collide_with(const BitVoxelMap& other, float threshold = 1.0f, const SensorModel& model = {});
+		/// `offset` (CUDA collideWith(map, threshold, offset)): voxel c of `other` meets voxel c + offset of this map, per axis; a voxel that would
+		/// leave the map does not collide (an offset of a whole axis or more collides nothing).
+		uint32_t collide_with(const BitVoxelMap& other, float threshold = 1.0f, const SensorModel& model = {}, Offset3i offset = {});
 		/// Both voxels >= the threshold. Same side effect on *this*.
-		uint32_t collide_with(const ProbVoxelMap& other, float threshold = 1.0f, const SensorModel& model = {});
+		uint32_t collide_with(const ProbVoxelMap& other, float threshold = 1.0f, const SensorModel& model = {}, Offset3i offset = {});
 
 		/// Occupancy of `voxel_count` voxels from `first_voxel` (-128 = unknown).
 		[[nodiscard]] std::vector<int8_t> download_occupancy(uint64_t first_voxel = 0, uint64_t voxel_count = UINT64_MAX) const;
@@ -188,7 +190,7 @@ namespace gpu_voxels::vulkan
 		SensorResult apply_events(const EventSource& source, const EventParams& params, const UpdateOptions& options);
 		SensorResult apply_event_chunk(const EventSource& source, const EventParams& params, const UpdateOptions& options);
 		SensorResult apply_sequential(const EventSource& source, const EventParams& params, uint32_t max_events);
-		uint32_t collide(const DeviceBuffer& other, bool other_is_bit, float threshold, const SensorModel& model);
+		uint32_t collide(const DeviceBuffer& other, bool other_is_bit, float threshold, const SensorModel& model, Offset3i offset);
 		Primitives& primitives();
 
 		Context* context_;

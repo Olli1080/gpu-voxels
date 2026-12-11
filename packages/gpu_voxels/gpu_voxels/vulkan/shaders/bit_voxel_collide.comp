@@ -1,14 +1,15 @@
 #version 450
 #extension GL_GOOGLE_include_directive : enable
 #include "bit_voxel_common.glsl"
-// Collide two maps of identical size voxel by voxel. A voxel is occupied when any bit except
-// eBVM_FREE (bit 0) is set; two voxels collide when both are occupied. Colliding voxels of the first map get
+#include "map_offset.glsl"
+// Collide two maps of identical size: voxel i of the other map against the voxel of the first map `offset` further (map_offset.glsl). A voxel is
+// occupied when any bit except eBVM_FREE (bit 0) is set; two voxels collide when both are occupied. Colliding voxels of the first map get
 // the eBVM_COLLISION bit (like the CUDA kernelCollideVoxelMapsDebug). The number of collisions is added to total.
 layout(local_size_x = 64) in;
 layout(std430, set = 0, binding = 0) buffer Mine { uint mine[]; };
 layout(std430, set = 0, binding = 1) readonly buffer Other { uint other[]; };
 layout(std430, set = 0, binding = 2) buffer Total { uint total; };
-layout(push_constant) uniform Push { uint voxel_count; } pc;
+layout(push_constant) uniform Push { uint voxel_count, dim_x, dim_y, dim_z; int off_x, off_y, off_z; } pc;
 
 shared uint group_count;
 
@@ -38,8 +39,11 @@ void main()
     const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
     for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
     {
-        const uint base = i * WORDS_PER_VOXEL;
-        if (occupied_mine(base) && occupied_other(base))
+        uint target;
+        if (!shifted_index(i, uvec3(pc.dim_x, pc.dim_y, pc.dim_z), ivec3(pc.off_x, pc.off_y, pc.off_z), target))
+            continue;
+        const uint base = target * WORDS_PER_VOXEL;
+        if (occupied_mine(base) && occupied_other(i * WORDS_PER_VOXEL))
         {
             mine[base + meaning_word(BVM_COLLISION)] |= meaning_mask(BVM_COLLISION);
             ++local_count;

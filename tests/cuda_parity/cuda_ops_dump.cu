@@ -225,6 +225,36 @@ int main(int argc, char* argv[])
 			std::printf("%s\n", bitcheck_line(margin, na->collideWithBitcheck(nb, static_cast<uint8_t>(margin)), true).c_str());
 	}
 
+	// scenario 8f: collideWithTypes(list x list): both orders of the lists of 8b, the lists of 8d (same coordinates), lists without a common voxel and an empty list
+	{
+		const auto types_line = [&](const std::string& name, voxellist::BitVectorVoxelList* a, voxellist::BitVectorVoxelList* b) {
+			BitVectorVoxel types;
+			const size_t count = a->collideWithTypes(b, types, 1.0f);
+			std::array<uint32_t, 8> words{};
+			for (int bit = 0; bit < 256; ++bit)
+				if (types.bitVector().getBit(bit))
+					words[bit / 32] |= 1u << (bit % 32);
+			std::printf("%s\n", list_types_line(name, count, words).c_str());
+		};
+		auto* a = fresh_list(gvl, "ta", list_sets());
+		auto* b = fresh_list(gvl, "tb", merge_target_sets());
+		types_line("a_b", a, b);
+		types_line("b_a", b, a);
+		types_line("a_a2", a, fresh_list(gvl, "ta2", list_sets())); // an identical list (a list with itself would lock one mutex twice)
+		auto* na = fresh_list(gvl, "tna", bitcheck_near_sets(0));
+		auto* nb = fresh_list(gvl, "tnb", bitcheck_near_sets(1));
+		types_line("near", na, nb);
+		types_line("near_reversed", nb, na);
+		types_line("with_empty", a, fresh_list(gvl, "tempty", {}));
+		types_line("empty_with", fresh_list(gvl, "tempty2", {}), a);
+		auto* far_a = fresh_list(gvl, "tfa", { PointSet{ 3, { { 1.5f, 1.5f, 1.5f }, { 2.5f, 1.5f, 1.5f } } } });
+		auto* far_b = fresh_list(gvl, "tfb", { PointSet{ 4, { { 8.5f, 8.5f, 8.5f } } } });
+		types_line("disjoint", far_a, far_b);
+		// meanings in the last word of the bit vector (224 .. 255), one shared voxel
+		types_line("high_bits", fresh_list(gvl, "tha", { PointSet{ 250, { { 3.5f, 3.5f, 3.5f }, { 4.5f, 3.5f, 3.5f } } } }),
+			fresh_list(gvl, "thb", { PointSet{ 231, { { 3.5f, 3.5f, 3.5f }, { 9.5f, 3.5f, 3.5f } } } }));
+	}
+
 	// scenario 8e: shiftLeftSweptVolumeIDs of a list
 	for (const int shift : list_shift_sizes())
 	{

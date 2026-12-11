@@ -25,8 +25,8 @@ One 32-bit word per voxel holding the sign extended int8 log-odds occupancy; **-
 | `insertPointCloud` / `insertCoordinateList` / `insertMetaPointCloud` (TemplateVoxelMap, `voxel->insert(meaning)`) | `insert_point_cloud`, `insert_coordinate_list`, `insert_meta_point_cloud` | meta clouds: sub clouds in order; neighbours with equal updates are applied as one batch (a pure speed-up: equal updates have the same sign, so the result cannot differ) |
 | `insertSensorData` (+ `RayCaster`, `DummyRayCaster`, `cut_real_robot`) | `insert_sensor_data(points, pose, raycasting, robot_map, robot_bit, options)` | returns `{outside, cut_by_robot}`; robot map = `BitVoxelMap` with the same dimensions |
 | `clearBitVoxelMeaning` | `clear_bit_voxel_meaning` | only `eBVM_OCCUPIED` (clears the map); other meanings throw (CUDA logs an error) |
-| `collideWith(BitVoxelMap / ProbVoxelMap, threshold)` (`DefaultCollider(float)`) | `collide_with(...)` | threshold -> `probability_from_float` (default 1.0 -> 127); side effect: colliding voxels of *this* get `insert(eBVM_COLLISION)` = one update with `model.occupied_update` |
-| `BitVoxelMap::collideWith(ProbVoxelMap)` | `BitVoxelMap::collide_with(ProbVoxelMap, threshold)` | marks the bit map's `eBVM_COLLISION` bit |
+| `collideWith(BitVoxelMap / ProbVoxelMap, threshold, offset)` (`DefaultCollider(float)`) | `collide_with(other, threshold, model, offset)` (offset since 2026-12-11, equals CUDA) | threshold -> `probability_from_float` (default 1.0 -> 127); side effect: colliding voxels of *this* get `insert(eBVM_COLLISION)` = one update with `model.occupied_update` |
+| `BitVoxelMap::collideWith(ProbVoxelMap, threshold, offset)` | `BitVoxelMap::collide_with(ProbVoxelMap, threshold, offset)` | marks the bit map's `eBVM_COLLISION` bit |
 | `floatToProbability` / `probabilityToFloat` | `probability_from_float` / `probability_to_float` | NaN -> 1.0 -> 127 as in CUDA (`std::min(1, NaN)`) |
 
 ## CUDA behaviour found while porting (and what the Vulkan code does)

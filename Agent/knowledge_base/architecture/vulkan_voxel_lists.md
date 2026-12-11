@@ -21,7 +21,7 @@ A list = three parallel device buffers: `ids` (linear voxel index of the *refere
 
 ## CUDA behaviour found while porting (and what the Vulkan code does)
 1. `kernelInsertGlobalPointCloud` for lists has no bounds check; `remove_out_of_bounds` later filters on the coordinates, and negative points saturate to voxel 0 first (K21). Vulkan: outside points (negative, too large, NaN, inf) are dropped when the entry is created; the count is returned.
-2. `collideVoxellists` with a non-zero offset logs an error and returns 0; `TemplateVoxelMap::merge` with an offset likewise. Vulkan has no offset parameters at all.
+2. `collideVoxellists` with a non-zero offset logs an error and returns 0; `TemplateVoxelMap::merge` with an offset likewise (the list x list forms, `findMatchingVoxels`, `collideWithBitcheck`, `collideCountingPerMeaning` and `subtract` all end there, so the missing list x list offsets of Vulkan are no gap). `BitVoxelList::collide_with_types(list)` exists since 2026-12-11 (`TypeCollision`: matching entries of this list, OR of the bits of both lists, compared with CUDA in 9 lines).
 3. `CountingVoxelList::collideWith` combines the "count >= threshold" mask with the found mask only for the **returned count**; `subtractFromCountingVoxelList` goes through the same code with an all-false mask (a TODO in the CUDA source wonders about this) and removes **all** found entries regardless of the threshold. Vulkan reproduces this: the threshold only exists in `collide_with`.
 4. Per-block collision counters of the list-vs-map kernel are `uint16_t` (wrap at 65 535). Vulkan counts in 32 bits.
 5. `clearBitVoxelMeaning`, `insertMetaPointCloudWithSelfCollisionCheck`, `merge` of lists are "not yet supported" in CUDA for lists; not ported.

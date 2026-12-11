@@ -155,6 +155,16 @@ namespace gvl_parity
 		return text;
 	}
 
+	/// collideWithTypes(list): `types` = the set bits (0..255) of the OR of the colliding entries of both lists.
+	inline std::string list_types_line(const std::string& name, uint64_t count, const std::array<uint32_t, 8>& words)
+	{
+		std::string text = "listtypes " + name + " count=" + std::to_string(count) + " bits=";
+		for (int bit = 0; bit < 256; ++bit)
+			if ((words[bit / 32] >> (bit % 32)) & 1u)
+				text += std::to_string(bit) + ",";
+		return text;
+	}
+
 	inline std::string bitcheck_line(int margin, uint64_t count, bool near_bits = false) { return std::string(near_bits ? "listbitcheck_near margin=" : "listbitcheck margin=") + std::to_string(margin) + " count=" + std::to_string(count); }
 
 	/// Two lists on the SAME coordinates (6 per group, 8 groups) whose meanings are 100 (side 0) and 100 + d (side 1) with d = 0, 1, 2, 3, 5, 6, 8, 9: the bitcheck

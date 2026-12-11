@@ -40,7 +40,7 @@ namespace gpu_voxels::vulkan
 			uint32_t mode, assign_unknown, base, batch_first;
 		};
 		struct CountPush { uint32_t n; };
-		struct CollidePush { uint32_t voxel_count, other_is_bit; int32_t threshold_this, threshold_other, mark_increment; };
+		struct CollidePush { uint32_t voxel_count, dim_x, dim_y, dim_z; int32_t off_x, off_y, off_z; uint32_t other_is_bit; int32_t threshold_this, threshold_other, mark_increment; };
 		struct ErodePush { uint32_t dim_x, dim_y, dim_z, voxel_count; int32_t occ_min; };
 
 		uint32_t group_count(const Context& context, uint64_t items)
@@ -556,11 +556,14 @@ namespace gpu_voxels::vulkan
 		return outside;
 	}
 
-	uint32_t ProbVoxelMap::collide(const DeviceBuffer& other, bool other_is_bit, float threshold, const SensorModel& model)
+	uint32_t ProbVoxelMap::collide(const DeviceBuffer& other, bool other_is_bit, float threshold, const SensorModel& model, Offset3i offset)
 	{
 		check_model(model);
+		if (offset_leaves_map(dimensions_, offset))
+			return 0;
 		const int32_t level = probability_from_float(threshold);
-		const CollidePush push{ static_cast<uint32_t>(voxel_count()), other_is_bit ? 1u : 0u, level, level, model.occupied_update };
+		const CollidePush push{ static_cast<uint32_t>(voxel_count()), dimensions_.x, dimensions_.y, dimensions_.z, offset.x, offset.y, offset.z,
+			other_is_bit ? 1u : 0u, level, level, model.occupied_update };
 		CommandBatch batch(*context_);
 		batch.fill(scratch_counters_, 0);
 		batch.dispatch(kernels_->collide, { &voxels_, &other, &scratch_counters_ }, group_count(*context_, voxel_count()), push);
@@ -568,16 +571,16 @@ namespace gpu_voxels::vulkan
 		return read_word(scratch_counters_, 0);
 	}
 
-	uint32_t ProbVoxelMap::collide_with(const BitVoxelMap& other, float threshold, const SensorModel& model)
+	uint32_t ProbVoxelMap::collide_with(const BitVoxelMap& other, float threshold, const SensorModel& model, Offset3i offset)
 	{
 		if (&other.context() != context_)
 			throw VulkanError("ProbVoxelMap::collide_with: different contexts");
 		if (!(other.dimensions() == dimensions_))
 			throw VulkanError("ProbVoxelMap::collide_with: dimensions differ");
-		return collide(other.voxel_buffer(), true, threshold, model);
+		return collide(other.voxel_buffer(), true, threshold, model, offset);
 	}
 
-	uint32_t ProbVoxelMap::collide_with(const ProbVoxelMap& other, float threshold, const SensorModel& model)
+	uint32_t ProbVoxelMap::collide_with(const ProbVoxelMap& other, float threshold, const SensorModel& model, Offset3i offset)
 	{
 		if (&other == this)
 			throw VulkanError("ProbVoxelMap::collide_with: a map cannot collide with itself");
@@ -585,6 +588,6 @@ namespace gpu_voxels::vulkan
 			throw VulkanError("ProbVoxelMap::collide_with: different contexts");
 		if (!(other.dimensions_ == dimensions_))
 			throw VulkanError("ProbVoxelMap::collide_with: dimensions differ");
-		return collide(other.voxels_, false, threshold, model);
+		return collide(other.voxels_, false, threshold, model, offset);
 	}
 }

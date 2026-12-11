@@ -1,0 +1,98 @@
+[
+ {
+  "name": "O1 x offset subtracted",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/map_offset.glsl",
+  "old": "const int x = int(i % dim.x) + off.x;",
+  "new": "const int x = int(i % dim.x) - off.x;"
+ },
+ {
+  "name": "O2 y offset ignored",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/map_offset.glsl",
+  "old": "const int y = int((i / dim.x) % dim.y) + off.y;",
+  "new": "const int y = int((i / dim.x) % dim.y);"
+ },
+ {
+  "name": "O3 z upper bound off by one",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/map_offset.glsl",
+  "old": "z >= int(dim.z)",
+  "new": "z > int(dim.z)"
+ },
+ {
+  "name": "O4 negative x not rejected",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/map_offset.glsl",
+  "old": "if (x < 0 || y < 0",
+  "new": "if (y < 0"
+ },
+ {
+  "name": "O5 target index swaps y and z",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/map_offset.glsl",
+  "old": "target = (uint(z) * dim.y + uint(y)) * dim.x + uint(x);",
+  "new": "target = (uint(y) * dim.z + uint(z)) * dim.x + uint(x);"
+ },
+ {
+  "name": "O6 bit x bit marks the voxel of the other map's index",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_collide.comp",
+  "old": "mine[base + meaning_word(BVM_COLLISION)] |= meaning_mask(BVM_COLLISION);",
+  "new": "mine[i * WORDS_PER_VOXEL + meaning_word(BVM_COLLISION)] |= meaning_mask(BVM_COLLISION);"
+ },
+ {
+  "name": "O7 bit x bit reads the other voxel at the shifted index",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_collide.comp",
+  "old": "occupied_other(i * WORDS_PER_VOXEL)",
+  "new": "occupied_other(base)"
+ },
+ {
+  "name": "O8 bit x prob marks the unshifted voxel",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_collide_prob.comp",
+  "old": "voxels[base + meaning_word(BVM_COLLISION)] |= meaning_mask(BVM_COLLISION);",
+  "new": "voxels[i * WORDS_PER_VOXEL + meaning_word(BVM_COLLISION)] |= meaning_mask(BVM_COLLISION);"
+ },
+ {
+  "name": "O9 prob x map marks the unshifted voxel",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/prob_collide.comp",
+  "old": "voxels[target] = uint(prob_apply(value, pc.mark_increment));",
+  "new": "voxels[i] = uint(prob_apply(value, pc.mark_increment));"
+ },
+ {
+  "name": "O10 prob x map reads this voxel unshifted",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/prob_collide.comp",
+  "old": "const int value = int(voxels[target]);",
+  "new": "const int value = int(voxels[i]);"
+ },
+ {
+  "name": "O11 bit x prob host: offset not passed",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/BitVoxelMap.cpp",
+  "old": "dimensions_.x, dimensions_.y, dimensions_.z, offset.x, offset.y, offset.z,\n\t\t\tProbVoxelMap::probability_from_float(threshold) };",
+  "new": "dimensions_.x, dimensions_.y, dimensions_.z, 0, 0, 0,\n\t\t\tProbVoxelMap::probability_from_float(threshold) };"
+ },
+ {
+  "name": "O12 prob host: offset not passed",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/ProbVoxelMap.cpp",
+  "old": "dimensions_.x, dimensions_.y, dimensions_.z, offset.x, offset.y, offset.z,\n\t\t\tother_is_bit ? 1u : 0u",
+  "new": "dimensions_.x, dimensions_.y, dimensions_.z, 0, 0, 0,\n\t\t\tother_is_bit ? 1u : 0u"
+ },
+ {
+  "name": "T1 list types: only the bits of this list",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "for (const BitVoxelList* list : { &mine, &theirs })",
+  "new": "for (const BitVoxelList* list : { &mine })"
+ },
+ {
+  "name": "T2 list types: only the bits of the other list",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "for (const BitVoxelList* list : { &mine, &theirs })",
+  "new": "for (const BitVoxelList* list : { &theirs })"
+ },
+ {
+  "name": "T3 list types: count of nothing",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "result.count = mine.size();",
+  "new": "result.count = 0;"
+ },
+ {
+  "name": "T4 list types: last word of the bits dropped",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/VoxelList.cpp",
+  "old": "for (std::size_t w = 0; w < bits.size(); ++w)",
+  "new": "for (std::size_t w = 0; w + 1 < bits.size(); ++w)"
+ }
+]

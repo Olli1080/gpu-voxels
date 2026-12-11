@@ -797,7 +797,21 @@ uint32_t BitVoxelList::collide_with_bitcheck(const BitVoxelList& other, uint32_t
 		other.extract_common_entries(*this, matching_other);
 	}
 
-BitVoxelList::MeaningCollisions BitVoxelList::collide_counting_per_meaning(const BitVoxelList& other) const
+	BitVoxelList::TypeCollision BitVoxelList::collide_with_types(const BitVoxelList& other) const
+	{
+		BitVoxelList mine(context(), reference_dimensions(), voxel_side_length());
+		BitVoxelList theirs(context(), reference_dimensions(), voxel_side_length());
+		find_matching_voxels(other, mine, theirs);
+		TypeCollision result;
+		result.count = mine.size();
+		for (const BitVoxelList* list : { &mine, &theirs })
+			for (const BitVector256& bits : list->download_bit_vectors())
+				for (std::size_t w = 0; w < bits.size(); ++w)
+					result.types[w] |= bits[w];
+		return result;
+	}
+
+	BitVoxelList::MeaningCollisions BitVoxelList::collide_counting_per_meaning(const BitVoxelList& other) const
 	{
 		BitVoxelList matching(context(), reference_dimensions(), voxel_side_length());
 		extract_common_entries(other, matching);

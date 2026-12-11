@@ -95,8 +95,10 @@ namespace gpu_voxels::vulkan
 		/// eBVM_FREE is set; the voxels where both maps are occupied collide.
 		/// Side effect (as in CUDA): colliding voxels of *this* map get the eBVM_COLLISION bit.
 		/// \return number of colliding voxels
+		/// `offset` (CUDA collideWith(map, threshold, offset)): voxel c of `other` meets voxel c + offset of this map, per axis; a voxel
+		/// that would leave the map does not collide. An offset of a whole axis or more collides nothing.
 		/// \throws VulkanError if the dimensions differ or `other` is this map
-		uint32_t collide_with(const BitVoxelMap& other);
+		uint32_t collide_with(const BitVoxelMap& other, Offset3i offset = {});
 
 		/// Result of collide_with_types().
 		struct TypeCollision
@@ -127,7 +129,8 @@ namespace gpu_voxels::vulkan
 		/// Collision with a probabilistic map of the same dimensions (CUDA DefaultCollider(Bit, Prob)): this voxel has a bit
 		/// except FREE and the other voxel is >= ProbVoxelMap::probability_from_float(threshold) (CUDA default 1.0 -> 127).
 		/// Side effect (as in CUDA): colliding voxels of *this* map get eBVM_COLLISION. \return number of colliding voxels
-		uint32_t collide_with(const ProbVoxelMap& other, float threshold = 1.0f);
+		/// `offset` as above: voxel c of `other` meets voxel c + offset of this map.
+		uint32_t collide_with(const ProbVoxelMap& other, float threshold = 1.0f, Offset3i offset = {});
 
 		/// Copies voxel words to the host: `voxel_count` voxels starting at `first_voxel`, kWordsPerVoxel words each.
 		/// Bit i of a voxel is bit (i % 32) of word (i / 32).

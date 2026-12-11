@@ -57,6 +57,13 @@ namespace gpu_voxels::vulkan
 		[[nodiscard]] uint64_t voxel_count() const { return static_cast<uint64_t>(x) * y * z; }
 	};
 
+	/// True when moving every voxel of a map of these dimensions by `offset` takes all of them out of the map (an axis with |offset| >= its size).
+	[[nodiscard]] inline bool offset_leaves_map(const Dim3ui& dimensions, const Offset3i& offset)
+	{
+		const auto leaves = [](int32_t shift, uint32_t size) { return shift >= 0 ? static_cast<uint32_t>(shift) >= size : static_cast<uint32_t>(-static_cast<int64_t>(shift)) >= size; };
+		return leaves(offset.x, dimensions.x) || leaves(offset.y, dimensions.y) || leaves(offset.z, dimensions.z);
+	}
+
 	/// 256-bit vector of a BitVoxel as 8 words; bit i = meaning i (word i / 32, bit i % 32).
 	using BitVector256 = std::array<uint32_t, 8>;
 

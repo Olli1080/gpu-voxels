@@ -25,10 +25,10 @@ namespace gpu_voxels::vulkan
 		struct InsertPointsPush { uint32_t dim_x, dim_y, dim_z, count, meaning; float voxel_side_length; };
 		struct InsertCoordsPush { uint32_t dim_x, dim_y, dim_z, count, meaning; };
 		struct ClearMeaningPush { uint32_t voxel_count, meaning; };
-		struct CollidePush { uint32_t voxel_count; };
+		struct CollidePush { uint32_t voxel_count, dim_x, dim_y, dim_z; int32_t off_x, off_y, off_z; };
 		struct CollideTypesPush { uint32_t voxel_count, window; };
 		struct ShiftPush { uint32_t voxel_count, shift; };
-		struct CollideProbPush { uint32_t voxel_count; int32_t threshold; };
+		struct CollideProbPush { uint32_t voxel_count, dim_x, dim_y, dim_z; int32_t off_x, off_y, off_z; int32_t threshold; };
 		struct InsertMetaPush { uint32_t dim_x, dim_y, dim_z, point_count, sub_cloud_count; float voxel_side_length; };
 		struct SelfCollPush { uint32_t dim_x, dim_y, dim_z, first_point, point_count, sub_cloud, meaning; float voxel_side_length; };
 
@@ -183,13 +183,16 @@ namespace gpu_voxels::vulkan
 		return outside;
 	}
 
-	uint32_t BitVoxelMap::collide_with(const ProbVoxelMap& other, float threshold)
+	uint32_t BitVoxelMap::collide_with(const ProbVoxelMap& other, float threshold, Offset3i offset)
 	{
 		if (&other.context() != &context_)
 			throw VulkanError("BitVoxelMap::collide_with: different contexts");
 		if (!(other.dimensions() == dimensions_))
 			throw VulkanError("BitVoxelMap::collide_with: dimensions differ");
-		const CollideProbPush push{ static_cast<uint32_t>(voxel_count()), ProbVoxelMap::probability_from_float(threshold) };
+		if (offset_leaves_map(dimensions_, offset))
+			return 0;
+		const CollideProbPush push{ static_cast<uint32_t>(voxel_count()), dimensions_.x, dimensions_.y, dimensions_.z, offset.x, offset.y, offset.z,
+			ProbVoxelMap::probability_from_float(threshold) };
 		CommandBatch batch(context_);
 		batch.fill(scratch_counter_, 0);
 		batch.dispatch(kernels_->collide_prob, { &voxels_, &other.voxel_buffer(), &scratch_counter_ },
@@ -317,14 +320,16 @@ namespace gpu_voxels::vulkan
 		return result;
 	}
 
-	uint32_t BitVoxelMap::collide_with(const BitVoxelMap& other)
+	uint32_t BitVoxelMap::collide_with(const BitVoxelMap& other, Offset3i offset)
 	{
 		if (&other == this)
 			throw VulkanError("BitVoxelMap::collide_with: a map cannot be collided with itself");
 		if (!(other.dimensions_ == dimensions_))
 			throw VulkanError("BitVoxelMap::collide_with: dimensions differ");
+		if (offset_leaves_map(dimensions_, offset))
+			return 0;
 
-		const CollidePush push{ static_cast<uint32_t>(voxel_count()) };
+		const CollidePush push{ static_cast<uint32_t>(voxel_count()), dimensions_.x, dimensions_.y, dimensions_.z, offset.x, offset.y, offset.z };
 		CommandBatch batch(context_);
 		batch.fill(scratch_counter_, 0);
 		batch.dispatch(kernels_->collide, { &voxels_, &other.voxels_, &scratch_counter_ },
