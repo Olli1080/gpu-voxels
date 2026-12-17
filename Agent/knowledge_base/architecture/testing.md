@@ -2,7 +2,7 @@
 
 ## Layout
 - `tests/CMakeLists.txt` — registers test targets with `gvl_add_test()` (defined in `cmake/Tests.cmake`).
-- `tests/test_categories.cmake` — registry of categories. Currently only `GVL_TEST_PERFORMANCE_FILTERS` (GoogleTest filter patterns); empty. Performance tests are registered as CTest tests `perf.<Suite>.<Test>` with label `performance` and skipped by the default run.
+- `tests/test_categories.cmake` — registry of categories. Currently only `GVL_TEST_PERFORMANCE_FILTERS` (GoogleTest filter patterns): since 2026-12-17 the four slow cases (`CheckpointFrontierOfTreeCollision`, `CheckpointBytesPerVoxel`, `OctreePackFreeSpaceMatchesReference`, `OctreeSensorInsertMatchesReference`, 421 of 784 s). Performance tests are registered as CTest tests `perf.<Suite>.<Test>` with label `performance` and skipped by `ctest -LE performance` (526 of 530 tests); a plain `ctest` still runs them.
 - `tests/smoke/` — backend-independent tests that run on any machine:
   - `test_build_config.cpp`: the `GVL_BACKEND_CUDA/VULKAN` compile definitions match the CMake options.
   - `test_cuda_pcd_reader.cpp`: 2 cases for the `.pcd` reader of the CUDA helpers (PCL) on the model files; only with the CUDA backend and `GVL_WITH_PCL`.
@@ -17,7 +17,7 @@
 3. Tests must have an independent reference (see [definition_of_done.md](../../agent_policies/definition_of_done.md)); a regression test's comment names the bug/commit.
 
 ## Quick runs while working (since 2026-12-17)
-`powershell tools/quick_test.ps1 -Filter '*Suite*'` or `-Changed`: one process, both GPUs, without the four slow cases; options in [tools/README.md](../../../tools/README.md). The full `ctest` (about 13 min) is for the end of a task.
+`powershell tools/quick_test.ps1 -Filter '*Suite*'` or `-Changed`: one process, both GPUs, without the cases of the performance category (read from `tests/test_categories.cmake`; `ctest -LE performance` leaves the same cases out); options in [tools/README.md](../../../tools/README.md). The full `ctest` (about 13 min) is for the end of a task.
 
 ## Running (Windows, Visual Studio generator)
 ```
