@@ -143,7 +143,7 @@ int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
 	const bool large = argc > 1 && std::string(argv[1]) == "large"; // scenario 11d, its own golden file
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 	GpuVoxelsSharedPtr gvl = GpuVoxels::getInstance();
 	gvl->initialize(kOctDim, kOctDim, kOctDim, 1.0f);
 

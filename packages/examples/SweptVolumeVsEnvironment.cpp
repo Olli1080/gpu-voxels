@@ -68,7 +68,7 @@ int main(int argc, char* argv[])
 	icl_core::config::GetoptParameter ident_parameter("device-identifier:", "id",
 		"Identifer of the kinect device");
 	icl_core::config::addParameter(ident_parameter);
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 
 	std::string identifier = icl_core::config::Getopt::instance().paramOpt("device-identifier");
 	*/

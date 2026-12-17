@@ -62,7 +62,7 @@ int main(int argc, char* argv[])
   ros::init(argc, argv, "gpu_voxels");
   gpu_voxels::tfHelper my_tf_helper;
 
-  icl_core::logging::initialize(argc, argv);
+  ::gpu_voxels::logging::initialize(argc, argv);
 
   gvl = GpuVoxels::getInstance();
   gvl->initialize(200, 200, 200, 0.01); // ==> 200 Voxels, each one is 1 mm in size so the map represents 20x20x20 centimeter

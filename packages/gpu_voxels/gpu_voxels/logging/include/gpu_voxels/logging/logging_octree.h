@@ -23,7 +23,7 @@
 #ifndef LOGGING_OCTREE_H_
 #define LOGGING_OCTREE_H_
 
-#include <icl_core_logging/Logging.h>
+#include <gpu_voxels/logging/logging.h>
 namespace gpu_voxels
 {
 	DECLARE_LOG_STREAM(OctreeLog)
@@ -38,6 +38,6 @@ namespace gpu_voxels
 	DECLARE_LOG_STREAM(OctreeFreeBoundingBoxLog)
 	DECLARE_LOG_STREAM(OctreeDepthCallbackLog)
 
-	using icl_core::logging::endl;
+	using ::gpu_voxels::logging::endl;
 }
 #endif /* LOGGING_OCTREE_H_ */

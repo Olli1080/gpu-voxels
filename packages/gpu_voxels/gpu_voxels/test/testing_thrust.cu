@@ -28,7 +28,7 @@
 #include <thrust/execution_policy.h>
 #include <boost/test/unit_test.hpp>
 #include <gpu_voxels/test/testing_fixtures.hpp>
-#include "icl_core_performance_monitor/PerformanceMonitor.h"
+#include <gpu_voxels/logging/perf_mon.h>
 
 
 BOOST_FIXTURE_TEST_SUITE(thrustPerformance, ArgsFixture)

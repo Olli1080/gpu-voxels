@@ -40,7 +40,7 @@
 #include <sstream>
 
 #ifdef IC_PERFORMANCE_MONITOR
-  #include "icl_core_performance_monitor/PerformanceMonitor.h"
+  #include <gpu_voxels/logging/perf_mon.h>
   #include <iomanip>
   #include <algorithm>
   #include <vector>
@@ -140,7 +140,7 @@ int main(int argc, char* argv[])
   signal(SIGINT, ctrlchandler);
   signal(SIGTERM, killhandler);
 
-  icl_core::logging::initialize(argc, argv);
+  ::gpu_voxels::logging::initialize(argc, argv);
 
   LOGGING_INFO(Gpu_voxels, "DistanceVoxelTest start" << endl);
 

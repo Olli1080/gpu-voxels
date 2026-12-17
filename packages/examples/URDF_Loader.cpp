@@ -56,7 +56,7 @@ int main(int argc, char* argv[])
   signal(SIGINT, ctrlchandler);
   signal(SIGTERM, killhandler);
 
-  icl_core::logging::initialize(argc, argv);
+  ::gpu_voxels::logging::initialize(argc, argv);
 
   /*
    * First, we generate an API class, which defines the

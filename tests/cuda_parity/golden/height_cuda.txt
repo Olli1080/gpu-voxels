@@ -6,3 +6,5 @@ height bottom_ceiling_range count=7321 hash=80eff37eaada280c first=1.150000,0.25
 height end_below_start count=0 hash=14650fb0739d0383
 height single_level count=50 hash=e710d863b96002eb first=0.500000,7.500000,128.500000 last=8.500000,3.500000,128.500000
 height no_maps count=0 hash=14650fb0739d0383
+height ceiling_only count=7704 hash=ec67111f69e184e2 first=0.050000,0.750000,0.075000 last=0.850000,0.150000,12.775001
+height ceiling_only_range count=601 hash=e49b52030e64534c first=1.100000,3.500000,6.050000 last=2.700000,2.700000,12.050000

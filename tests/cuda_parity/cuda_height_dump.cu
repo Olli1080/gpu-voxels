@@ -19,7 +19,7 @@ using namespace gvl_parity;
 int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 	const std::filesystem::path dir = argc > 1 ? argv[1] : "height_images";
 	write_height_images(dir);
 	for (const HeightCase& c : height_cases())

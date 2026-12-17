@@ -25,7 +25,7 @@ if(GVL_WITH_KINECT AND NOT GVL_BACKEND_VULKAN)
 endif()
 
 # ---- Tests ------------------------------------------------------------------
-option(BUILD_TESTS "Build the unit tests (GoogleTest; with the CUDA backend also the Boost.Test suites of icl_core)" ON)
+option(BUILD_TESTS "Build the unit tests (GoogleTest)" ON)
 
 # ---- vcpkg manifest features -------------------------------------------------
 if(GVL_BACKEND_CUDA)
@@ -45,7 +45,4 @@ if(GVL_WITH_KINECT)
 endif()
 if(BUILD_TESTS)
   list(APPEND VCPKG_MANIFEST_FEATURES "tests")
-  if(GVL_BACKEND_CUDA)
-    list(APPEND VCPKG_MANIFEST_FEATURES "cuda-tests")
-  endif()
 endif()

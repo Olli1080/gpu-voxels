@@ -30,9 +30,6 @@ target_sources(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
   PUBLIC
-    icl_core
-    icl_core_config
-    icl_core_logging
     gpu_voxels_logging
     gpu_voxels_helpers
 )

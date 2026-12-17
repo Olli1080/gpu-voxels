@@ -385,7 +385,7 @@ namespace gpu_voxels {
         /**
          * Loads the camera parameter from the XML file
          * icl_core::config::initalize(..) must be called before use.
-         * icl_core::logging::initialize(..) implicitly calls icl_core::config::initialize
+         * ::gpu_voxels::logging::initialize(..) implicitly calls icl_core::config::initialize
          */
         std::unique_ptr<Camera_gpu> XMLInterpreter::getCameraFromXML() const
         {

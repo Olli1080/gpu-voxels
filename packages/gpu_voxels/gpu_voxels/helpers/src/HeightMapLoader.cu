@@ -43,7 +43,7 @@ void HeightMapLoader(std::string bottom_map, std::string ceiling_map, const std:
 
   unsigned char *simulatedEnvBottom;
   unsigned char *simulatedEnvCeiling;
-  int MapDimX, MapDimY;
+  int MapDimX = 0, MapDimY = 0; // K59: uninitialised without a bottom map, the loops below ran over garbage sizes
   int comp;
 
   if(!bottom_map.empty())
@@ -74,7 +74,13 @@ void HeightMapLoader(std::string bottom_map, std::string ceiling_map, const std:
       LOGGING_ERROR_C(Gpu_voxels_helpers, HeightMapLoader, "Could not read ceiling map from " << ceiling_map_path.string() << endl);
     }else{
       LOGGING_INFO_C(Gpu_voxels_helpers, HeightMapLoader, "Read ceiling map from " << ceiling_map_path.string() << " with size: " << cMapDimX << "x" << cMapDimY << " and " << comp << " components." << endl);
-      if(cMapDimX != MapDimX || cMapDimY != MapDimY)
+      if(!simulatedEnvBottom)
+      {
+        // K59: no (usable) bottom map: the size of the ceiling map is the size of the map (it was compared with an uninitialised size)
+        MapDimX = cMapDimX;
+        MapDimY = cMapDimY;
+      }
+      else if(cMapDimX != MapDimX || cMapDimY != MapDimY)
       {
         LOGGING_ERROR_C(Gpu_voxels_helpers, HeightMapLoader, "Ceiling map dimension differs from floor map! Not loading!" << endl);
         simulatedEnvCeiling = nullptr;

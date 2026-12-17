@@ -22,9 +22,8 @@ bootstrapped once). What a build needs depends on the options:
 **CUDA backend** (`GVL_BACKEND_CUDA`, default ON):
 
 - CUDA toolkit with `nvcc` (installed separately, not through vcpkg; developed with CUDA 12.8)
-- Eigen 3 (vcpkg's `eigen3`, found with `find_package(Eigen3)`), glm, stb, zlib, TinyXML 2
+- Eigen 3 (vcpkg's `eigen3`, found with `find_package(Eigen3)`), glm, stb, spdlog (output of the logging macros), TinyXML 2
 - PCL, optional (see `GVL_WITH_PCL`)
-- the vendored `packages/icl_core` (logging, config), built with this backend only
 
 **Vulkan backend** (`GVL_BACKEND_VULKAN`, default OFF):
 
@@ -36,8 +35,7 @@ bootstrapped once). What a build needs depends on the options:
 - PCL, optional (see `GVL_WITH_PCL`)
 
 **Both:** PCL is used to read `.pcd` files (`GVL_WITH_PCL`, default ON for both backends). Without it `.pcd` files are refused, `.xyz` and
-`.binvox` files are read by the library itself. **Tests** (`BUILD_TESTS`, default ON): GoogleTest; with the CUDA backend also Boost.Test and CppUnit
-for the tests of `icl_core`.
+`.binvox` files are read by the library itself. **Tests** (`BUILD_TESTS`, default ON): GoogleTest.
 
 **Not part of the build at the moment** (the sources are still in the repository): the old OpenGL visualizer (`packages/gpu_visualization`,
 `vis_interface`; GLEW, GLM, GLUT), the example programs (`packages/examples`), `gvl_ompl_planning`, `example_how_to_link`, and the URDF robot
@@ -107,7 +105,6 @@ To clarify this:
 
 - The Build System (icmaker and according scripts) is distributed under BSD license
 - GPU-Voxels is distributed under the CDDL license
-- icl_core helber library is distributed under CDDL license
 
 Please let us know if you are using the **GPU-Voxels** library,
 as we are curious to find out how it enables other people's work or research.

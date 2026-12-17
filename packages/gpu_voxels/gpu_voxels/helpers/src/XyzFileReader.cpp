@@ -35,7 +35,7 @@ namespace gpu_voxels {
 
             if (!file)
             {
-                LOGGING_ERROR(Gpu_voxels_helpers, "Could not open file " << filename.c_str() << " !" << endl);
+                LOGGING_ERROR(Gpu_voxels_helpers, "Could not open file " << filename.string() << " !" << endl);
                 return false;
             }
             std::string line;
@@ -49,7 +49,7 @@ namespace gpu_voxels {
             }
             LOGGING_DEBUG(
                 Gpu_voxels_helpers,
-                "XYZ-FileReader: loaded " << points.size() << " points (" << (points.size() * sizeof(Vector3f)) * cBYTE2MBYTE << " MB on CPU) from " << filename.c_str() << "." << endl);
+                "XYZ-FileReader: loaded " << points.size() << " points (" << (points.size() * sizeof(Vector3f)) * cBYTE2MBYTE << " MB on CPU) from " << filename.string() << "." << endl);
             file.close();
             return true;
         }

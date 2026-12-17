@@ -38,9 +38,6 @@ target_compile_options(gpu_voxels_dh_robot INTERFACE
 
 target_link_libraries(gpu_voxels_dh_robot
   PUBLIC
-    icl_core
-    icl_core_config
-    icl_core_logging
     gpu_voxels_logging
     gpu_voxels_helpers
 )
@@ -106,9 +103,6 @@ target_sources(gpu_voxels_urdf_robot
 
 target_link_libraries(gpu_voxels_urdf_robot
   PRIVATE
-    icl_core
-    icl_core_config
-    icl_core_logging
     gpu_voxels_logging
     gpu_voxels_helpers
     urdfdom::urdf_parser urdfdom::urdfdom_model urdfdom::urdfdom_world urdfdom::urdfdom_sensor

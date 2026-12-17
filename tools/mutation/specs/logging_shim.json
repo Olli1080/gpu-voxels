@@ -1,0 +1,98 @@
+[
+ {
+  "name": "L1 level compare strict",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/include/gpu_voxels/logging/logging.h",
+  "old": "return level() <= at;",
+  "new": "return level() < at;"
+ },
+ {
+  "name": "L2 default level warning",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "LogLevel default_level = eLL_INFO;",
+  "new": "LogLevel default_level = eLL_WARNING;"
+ },
+ {
+  "name": "L3 trailing newline kept",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "while (!body.empty() && (body.back() == '\\n' || body.back() == '\\r'))",
+  "new": "while (false)"
+ },
+ {
+  "name": "L4 class prefix dropped",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "if (class_name != nullptr && class_name[0] != '\\0')",
+  "new": "if (false)"
+ },
+ {
+  "name": "L5 function dropped",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "\t\t\tline += function;\n",
+  "new": "\t\t\tline += \"\";\n"
+ },
+ {
+  "name": "L6 set_level(name) never found",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "\t\t\t\t\tstream->set_level(level);\n\t\t\t\t\tfound = true;",
+  "new": "\t\t\t\t\tstream->set_level(level);"
+ },
+ {
+  "name": "L7 set_level(name) hits every stream",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "if (stream_name == stream->name())",
+  "new": "if (true)"
+ },
+ {
+  "name": "L8 parse_level case sensitive",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });",
+  "new": "(void)0;"
+ },
+ {
+  "name": "L9 environment: named level taken as default",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "named_levels[item.substr(0, equals)] = level;",
+  "new": "default_level = level;"
+ },
+ {
+  "name": "L10 initialize does not reread the environment",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "\t\t\treg.read_environment();\n\t\t\tfor (LogStream* stream : reg.streams)",
+  "new": "\t\t\tfor (LogStream* stream : reg.streams)"
+ },
+ {
+  "name": "L11 macro evaluates inactive messages",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/include/gpu_voxels/logging/logging.h",
+  "old": "\t\tif (gvl_log_stream_.is_active(level))   ",
+  "new": "\t\tif (true)   "
+ },
+ {
+  "name": "L12 mute is logged",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/include/gpu_voxels/logging/logging.h",
+  "old": "eLL_ERROR,\n\t\t\teLL_MUTE ///< nothing is logged",
+  "new": "eLL_MUTE,\n\t\t\teLL_ERROR ///< nothing is logged"
+ },
+ {
+  "name": "L13 global set_level skips existing streams",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "\t\t\tfor (LogStream* stream : reg.streams)\n\t\t\t\tstream->set_level(level);\n\t\t}",
+  "new": "\t\t}"
+ },
+ {
+  "name": "L14 handler ignored",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "\t\t\tif (handler)\n\t\t\t\thandler(level, stream.name(), line);\n\t\t\telse\n\t\t\t\tlogger->log",
+  "new": "\t\t\tif (false)\n\t\t\t\thandler(level, stream.name(), line);\n\t\t\telse\n\t\t\t\tlogger->log"
+ },
+ {
+  "name": "L15 to_string Error",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "case eLL_ERROR: return \"Error\";",
+  "new": "case eLL_ERROR: return \"Err\";"
+ },
+ {
+  "name": "L16 stream name of the line",
+  "file": "packages/gpu_voxels/gpu_voxels/logging/src/logging.cpp",
+  "old": "handler(level, stream.name(), line);",
+  "new": "handler(level, \"\", line);"
+ }
+]

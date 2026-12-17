@@ -25,7 +25,7 @@ using namespace std;
 #include <gpu_voxels/logging/logging_gpu_voxels.h>
 
 #define IC_PERFORMANCE_MONITOR
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 
 #include <ompl/geometric/planners/sbl/SBL.h>
 #include <ompl/geometric/planners/kpiece/LBKPIECE1.h>
@@ -46,7 +46,7 @@ namespace og = ompl::geometric;
 int main(int argc, char **argv)
 {
     // Always initialize our logging framework as a first step, with the CLI arguments:
-    icl_core::logging::initialize(argc, argv);
+    ::gpu_voxels::logging::initialize(argc, argv);
 
     PERF_MON_INITIALIZE(100, 1000);
     PERF_MON_ENABLE("planning");

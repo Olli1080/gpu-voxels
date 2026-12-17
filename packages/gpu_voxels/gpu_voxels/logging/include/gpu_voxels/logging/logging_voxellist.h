@@ -23,11 +23,11 @@
 #ifndef LOGGING_VOXELLIST_H_
 #define LOGGING_VOXELLIST_H_
 
-#include <icl_core_logging/Logging.h>
+#include <gpu_voxels/logging/logging.h>
 namespace gpu_voxels
 {
 	DECLARE_LOG_STREAM(VoxellistLog)
 
-	using icl_core::logging::endl;
+	using ::gpu_voxels::logging::endl;
 }
 #endif /* LOGGING_VOXELLIST_H_ */

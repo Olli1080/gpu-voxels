@@ -50,7 +50,7 @@ int main(int argc, char* argv[])
   signal(SIGTERM, killhandler);
 
   // First we initialize gpu voxels
-  icl_core::logging::initialize(argc, argv);
+  ::gpu_voxels::logging::initialize(argc, argv);
   gvl = gpu_voxels::GpuVoxels::getInstance();
   gvl->initialize(200, 200, 200, 0.01f);
 

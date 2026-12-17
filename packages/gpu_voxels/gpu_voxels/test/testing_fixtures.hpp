@@ -31,7 +31,7 @@
 #include <boost/program_options/variables_map.hpp>
 #include <boost/program_options/parsers.hpp>
 #include <gpu_voxels/helpers/cuda_handling.h>
-#include "icl_core_performance_monitor/PerformanceMonitor.h"
+#include <gpu_voxels/logging/perf_mon.h>
 
 #include <boost/version.hpp>
 // boost::unit_test::traverse_test_tree is only part of public boost api since 1.59

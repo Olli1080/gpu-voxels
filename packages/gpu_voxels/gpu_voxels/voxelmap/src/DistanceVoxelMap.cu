@@ -47,7 +47,7 @@
 #include <gpu_voxels/logging/logging_gpu_voxels.h>
 
 #ifdef IC_PERFORMANCE_MONITOR
-#include "icl_core_performance_monitor/PerformanceMonitor.h"
+#include <gpu_voxels/logging/perf_mon.h>
 #endif
 
 namespace gpu_voxels {

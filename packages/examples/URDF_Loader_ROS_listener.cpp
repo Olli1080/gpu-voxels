@@ -91,7 +91,7 @@ int main(int argc, char* argv[])
 
   ros::init(argc, argv, "gpu_voxels");
 
-  icl_core::logging::initialize(argc, argv);
+  ::gpu_voxels::logging::initialize(argc, argv);
 
   /*
    * First, we generate an API class, which defines the

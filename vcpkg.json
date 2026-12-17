@@ -7,12 +7,12 @@
     "default-features": [],
     "features": {
         "cuda": {
-            "description": "CUDA backend (GVL_BACKEND_CUDA); needs the CUDA toolkit installed",
+            "description": "CUDA backend (GVL_BACKEND_CUDA); needs the CUDA toolkit installed. spdlog: output of the logging macros (replaced the vendored icl_core in 2026-12)",
             "dependencies": [
                 "eigen3",
                 "glm",
                 "stb",
-                "zlib"
+                "spdlog"
             ]
         },
         "pcl": {
@@ -33,13 +33,6 @@
             "description": "Unit tests (BUILD_TESTS): GoogleTest",
             "dependencies": [
                 "gtest"
-            ]
-        },
-        "cuda-tests": {
-            "description": "Boost.Test and CppUnit for the vendored icl_core test suites (BUILD_TESTS with GVL_BACKEND_CUDA; icl_core is only built with the CUDA backend)",
-            "dependencies": [
-                "boost-test",
-                "cppunit"
             ]
         },
         "kinect": {

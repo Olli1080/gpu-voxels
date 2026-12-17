@@ -42,7 +42,7 @@ const struct {
 
 int main(int argc, char **argv)
 {
-    icl_core::logging::initialize(argc, argv);
+    ::gpu_voxels::logging::initialize(argc, argv);
 
     GVL gvl;
 

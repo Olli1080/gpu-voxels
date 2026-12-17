@@ -72,7 +72,7 @@ namespace
 int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 	GpuVoxelsSharedPtr gvl = GpuVoxels::getInstance();
 	gvl->initialize(kOctDim, kOctDim, kOctDim, 1.0f);
 

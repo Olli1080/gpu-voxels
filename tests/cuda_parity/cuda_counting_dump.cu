@@ -185,7 +185,7 @@ namespace
 int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 
 	lists();
 	clone_map<voxelmap::BitVectorVoxelMap>("bitmap", MT_BITVECTOR_VOXELMAP, 32, [](voxelmap::BitVectorVoxelMap&) {});

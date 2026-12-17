@@ -32,7 +32,7 @@
 #include <thread>
 
 #define IC_PERFORMANCE_MONITOR
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 
 namespace ob = ompl::base;
 namespace og = ompl::geometric;

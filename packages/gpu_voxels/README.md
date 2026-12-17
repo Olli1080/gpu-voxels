@@ -95,7 +95,6 @@ To clarify this:
 
 - The Build System (icmaker and according scripts) is distributed under BSD license
 - GPU-Voxels is distributed under the CDDL license
-- icl_core helber library is distributed under CDDL license
 
 Please let us know if you are using the **GPU-Voxels** library,
 as we are curious to find out how it enables other people's work or research.

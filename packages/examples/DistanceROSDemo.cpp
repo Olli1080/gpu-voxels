@@ -132,7 +132,7 @@ int main(int argc, char* argv[])
   icl_core::config::addParameter(voxel_side_length_parameter);
   icl_core::config::addParameter(filter_threshold_parameter);
   icl_core::config::addParameter(erode_threshold_parameter);
-  icl_core::logging::initialize(argc, argv);
+  ::gpu_voxels::logging::initialize(argc, argv);
 	
   voxel_side_length = icl_core::config::paramOptDefault<float>("voxel_side_length", 0.01f);
 

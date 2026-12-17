@@ -4,14 +4,13 @@
 #  * every find_package() for packages/gpu_voxels lives here, module CMakeLists only link targets;
 #  * results are created at top-level scope, so they are visible in all subdirectories;
 #  * never guess a vcpkg target name: check <port>-config.cmake of the installed port.
-# packages/icl_core is vendored third-party code, built only with the CUDA backend, and still performs its own discovery
-# (ZLIB, tinyxml2, Boost, CppUnit). The Vulkan backend does not use it.
 
 # ---- CUDA backend -----------------------------------------------------------
 if(GVL_BACKEND_CUDA)
   find_package(CUDAToolkit REQUIRED)
   find_package(Stb REQUIRED)
   find_package(Eigen3 CONFIG REQUIRED) # the vcpkg port installs the headers below include/eigen3, so link Eigen3::Eigen
+  find_package(spdlog CONFIG REQUIRED) # output of the stream logging macros (gpu_voxels_logging); replaced the vendored icl_core in 2026-12
 endif()
 
 # ---- PCL (the .pcd reader of both backends) ---------------------------------

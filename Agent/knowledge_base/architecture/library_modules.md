@@ -1,12 +1,12 @@
 # Library Modules (master @ dd47249)
 
-Root `CMakeLists.txt` (project `GPU_VOXEL_TL`, languages `CXX CUDA`) → `packages/CMakeLists.txt` → `icl_core` (only with `GVL_BACKEND_CUDA`) + `gpu_voxels`.
+Root `CMakeLists.txt` (project `GPU_VOXEL_TL`, languages `CXX CUDA`) → `packages/CMakeLists.txt` → `gpu_voxels` (the vendored `icl_core` was removed on 2026-12-17).
 Library code is under `packages/gpu_voxels/gpu_voxels/<module>/{include/gpu_voxels/<module>,src}`.
 
 ## Built on master (inferred from `add_subdirectory` in `packages/gpu_voxels/CMakeLists.txt`)
 | Target | Lang | Role | Links (PUBLIC) |
 |---|---|---|---|
-| `gpu_voxels_logging` | CXX | icl_core logging streams per module (CUDA modules only; built with `GVL_BACKEND_CUDA`; the Vulkan backend logs with `GVL_LOG_*` from `vulkan/Log.h`) | — |
+| `gpu_voxels_logging` | CXX | stream logging macros per module on spdlog (`logging.h`, `perf_mon.h`; CUDA modules only; built with `GVL_BACKEND_CUDA`; the Vulkan backend logs with `GVL_LOG_*` from `vulkan/Log.h`) | — |
 | `gpu_voxels_helpers` | CXX CUDA | Math/vector types (Eigen-based), `BitVector`, `PointCloud`, `MetaPointCloud`, file readers (binvox/xyz/pcd), Kinect (OpenNI2), geometry generation, CUDA error handling | icl_core*, logging |
 | `gpu_voxels_primitive_array` | CXX CUDA | `PrimitiveArray` (spheres/cubes for visualization) | logging, helpers |
 | `gpu_voxels_core` | CXX | `GpuVoxelsMap` abstract base, `ManagedMap`, constants | helpers, primitive_array, logging |
@@ -35,8 +35,8 @@ Library code is under `packages/gpu_voxels/gpu_voxels/<module>/{include/gpu_voxe
 
 Consequence: **master compiles only the library**; the viewer, examples and tests are not buildable without porting their CMake. Whether `master` builds at all could not be verified here (no CUDA).
 
-## `icl_core` (vendored, `packages/icl_core`, ≈12 k LOC)
-FZI infrastructure: `icl_core` (utils), `icl_core_config` (XML/ini config), `icl_core_logging` (stream logging macros `LOGGING_*`), `icl_core_performance_monitor`, `icl_core_testsuite`. Used by every CUDA module, **not by the Vulkan backend** (since 2026-11-05 it is only configured and built with `GVL_BACKEND_CUDA`); GPU-agnostic.
+## `icl_core` (removed 2026-12-17)
+The vendored FZI libraries (`icl_core`, `icl_core_config`, `icl_core_logging`, `icl_core_performance_monitor`, `icl_core_testsuite`, ~12 k lines) were replaced: logging by `gpu_voxels/logging/logging.h` on spdlog, the performance monitor by empty macros, config / test suites by nothing (the library never used them). Why and how: [Analysis/2026-12-17_icl_core_replacement.md](../../Analysis/2026-12-17_icl_core_replacement.md). Git history keeps the old folder.
 
 ## Other top-level items
 `changelog.txt` (history 2014 →), `gvl_ompl_planning/` (OMPL planner example), `example_how_to_link/` (CMake consumer demo).

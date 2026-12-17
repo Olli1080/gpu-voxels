@@ -8,11 +8,11 @@ gvl_add_test(test_build_config
     GVL_TEST_EXPECT_CUDA=$<BOOL:${GVL_BACKEND_CUDA}>
     GVL_TEST_EXPECT_VULKAN=$<BOOL:${GVL_BACKEND_VULKAN}>)
 
-# icl_core is only built with the CUDA backend.
+# The stream logging of the CUDA backend (the replacement of icl_core_logging): levels, stream names, line format.
 if(GVL_BACKEND_CUDA)
-  gvl_add_test(test_icl_core_enum_helper
-    SOURCES smoke/test_icl_core_enum_helper.cpp
-    LIBS icl_core)
+  gvl_add_test(test_logging
+    SOURCES smoke/test_logging.cpp
+    LIBS gpu_voxels_logging)
 endif()
 
 # Host Morton code and the CPU octree reference (no GPU needed; the reference is the oracle of the octree tests).

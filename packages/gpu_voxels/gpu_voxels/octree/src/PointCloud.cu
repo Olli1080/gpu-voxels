@@ -26,7 +26,7 @@
 #include <gpu_voxels/helpers/cuda_datatypes.hpp>
 #include <gpu_voxels/helpers/cuda_handling.h>
 
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 
 #include <algorithm>    // std::random_shuffle
 #include <random>

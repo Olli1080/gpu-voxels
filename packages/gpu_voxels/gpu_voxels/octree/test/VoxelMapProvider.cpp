@@ -33,7 +33,7 @@
 //#include <gpu_voxels/voxelmap/Voxel.h>
 //#include <gpu_voxels/voxelmap/VoxelMap.hpp>
 
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 
 using namespace std;
 

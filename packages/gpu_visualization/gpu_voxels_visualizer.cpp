@@ -373,7 +373,7 @@ void registerPrimitiveArrayFromSharedMemory(uint32_t index)
 int32_t main(int32_t argc, char* argv[])
 {
 	// Initialize the logging framework. Also calls icl_core::config::initialize
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 
 	LOGGING_INFO(Visualization, "Starting the gpu_voxels Visualizer." << endl);
 	vis->initializeVisualizer(argc, argv);
@@ -423,12 +423,12 @@ int32_t main(int32_t argc, char* argv[])
 
 		LOGGING_INFO(Visualization, "Exiting.." << endl);
 		delete vis;
-		icl_core::logging::LoggingManager::instance().shutdown();
+		::gpu_voxels::logging::shutdown();
 		return EXIT_FAILURE;
 	}
 
 	LOGGING_INFO(Visualization, "Exiting.." << endl);
 	delete vis;
-	icl_core::logging::LoggingManager::instance().shutdown();
+	::gpu_voxels::logging::shutdown();
 	return EXIT_SUCCESS;
 }

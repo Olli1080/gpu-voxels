@@ -66,6 +66,8 @@ namespace gvl_parity
 			{ "end_below_start", "bottom.pgm", "", 100, 99, 0.1f, 0.05f, { 0.0f, 0.0f, 0.0f } },
 			{ "single_level", "bottom.pgm", "ceiling.pgm", 128, 128, 1.0f, 1.0f, { 0.0f, 0.0f, 0.0f } },
 			{ "no_maps", "", "", 0, 255, 0.1f, 0.05f, { 0.0f, 0.0f, 0.0f } },
+			{ "ceiling_only", "", "ceiling.pgm", 0, 255, 0.1f, 0.05f, { 0.0f, 0.0f, 0.0f } },
+			{ "ceiling_only_range", "", "ceiling.pgm", 30, 90, 0.2f, 0.1f, { 1.0f, 2.0f, 3.0f } },
 		};
 	}
 

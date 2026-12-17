@@ -9,7 +9,6 @@ project (gvl_linkage_test)
 
 # First we have to find our dependencies:
 FIND_PACKAGE(CUDA REQUIRED)
-FIND_PACKAGE(icl_core REQUIRED )
 FIND_PACKAGE(gpu_voxels REQUIRED)
 FIND_PACKAGE(Boost COMPONENTS system REQUIRED)
 
@@ -22,7 +21,6 @@ MESSAGE(STATUS "GVL include dirs are: ${gpu_voxels_INCLUDE_DIRS}")
 
 # Also we have to inherit some Environment definitions required for our base libs:
 add_definitions(
-  ${icl_core_DEFINITIONS}
   ${gpu_voxels_DEFINITIONS}
 )
 
@@ -41,11 +39,10 @@ target_include_directories (gvl_linkage_test_lib
 add_executable (gvl_linkage_test gvl_linkage_test.cpp)
 
 # Link the executable to the library.
-# We currently also have to link against Boost and icl_core...
+# We currently also have to link against Boost...
 target_link_libraries (gvl_linkage_test
     LINK_PUBLIC gvl_linkage_test_lib
     LINK_PUBLIC ${Boost_SYSTEM_LIBRARY}
-    LINK_PUBLIC ${icl_core_LIBRARIES}
     LINK_PUBLIC ${gpu_voxels_LIBRARIES}
     LINK_PUBLIC ${CUDA_LIBRARIES}
 )

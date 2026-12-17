@@ -39,7 +39,7 @@ namespace gpu_voxels
 
             if (pcl::io::loadPCDFile<pcl::PointXYZ>(filename.string(), *cloud) == -1) //* load the file
             {
-                LOGGING_ERROR(Gpu_voxels_helpers, "Could not open file " << filename.c_str() << " !" << endl);
+                LOGGING_ERROR(Gpu_voxels_helpers, "Could not open file " << filename.string() << " !" << endl);
                 return false;
             }
 
@@ -49,7 +49,7 @@ namespace gpu_voxels
 
             LOGGING_DEBUG(
                 Gpu_voxels_helpers,
-                "PCD Handler: loaded " << points.size() << " points (" << (points.size() * sizeof(Vector3f)) * cBYTE2MBYTE << " MB on CPU) from " << filename.c_str() << "." << endl);
+                "PCD Handler: loaded " << points.size() << " points (" << (points.size() * sizeof(Vector3f)) * cBYTE2MBYTE << " MB on CPU) from " << filename.string() << "." << endl);
             return true;
         }
 

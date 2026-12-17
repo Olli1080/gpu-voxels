@@ -31,7 +31,7 @@
 #include <gpu_voxels/test/testing_fixtures.hpp>
 #include <boost/mpl/vector.hpp>
 #include <boost/test/unit_test.hpp>
-#include "icl_core_performance_monitor/PerformanceMonitor.h"
+#include <gpu_voxels/logging/perf_mon.h>
 
 using namespace gpu_voxels;
 using namespace voxelmap;

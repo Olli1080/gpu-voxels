@@ -86,7 +86,6 @@ target_link_libraries(${PROJECT_NAME}
     gpu_voxels_helpers
     gpu_voxels_logging
     #gpu_voxels_vis_interface
-    icl_core_performance_monitor
 )
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)

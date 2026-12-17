@@ -23,10 +23,10 @@
 #ifndef LOGGING_CUDA_H_
 #define LOGGING_CUDA_H_
 
-#include <icl_core_logging/Logging.h>
+#include <gpu_voxels/logging/logging.h>
 namespace gpu_voxels
 {
 	DECLARE_LOG_STREAM(CudaLog)
-	using icl_core::logging::endl;
+	using ::gpu_voxels::logging::endl;
 }
 #endif /* LOGGING_CUDA_H_ */

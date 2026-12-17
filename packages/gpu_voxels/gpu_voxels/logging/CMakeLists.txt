@@ -19,6 +19,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_sources(${PROJECT_NAME}
   PRIVATE    
+    src/logging.cpp
     src/logging_gpu_voxels.cpp
     src/logging_gpu_voxels_helpers.cpp
     src/logging_cuda.cpp
@@ -30,6 +31,8 @@ target_sources(${PROJECT_NAME}
   PUBLIC FILE_SET HEADERS 
   BASE_DIRS ${INCLUDE_DIR}
   FILES
+    ${INCLUDE_DIR}/logging.h
+    ${INCLUDE_DIR}/perf_mon.h
     ${INCLUDE_DIR}/logging_gpu_voxels.h
     ${INCLUDE_DIR}/logging_gpu_voxels_helpers.h
     ${INCLUDE_DIR}/logging_cuda.h
@@ -41,11 +44,10 @@ target_sources(${PROJECT_NAME}
 #    ${INCLUDE_DIR}/ImportExport.h
 )
 
+# spdlog (found in cmake/FindDependencies.cmake) is only used inside logging.cpp; the headers (also used from .cu files) do not include it
 target_link_libraries(${PROJECT_NAME}
-  PUBLIC
-    icl_core
-    icl_core_config
-    icl_core_logging  
+  PRIVATE
+    spdlog::spdlog
 )
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)

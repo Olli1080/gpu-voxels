@@ -26,8 +26,8 @@
 #define GPU_VOXELS_CUDA_VECTORS_H_INCLUDED
 
 #include <Eigen/Eigen>
+#include <iostream>
 
-#include "icl_core_logging/ThreadStream.h"
 
 namespace gpu_voxels {
     
@@ -52,13 +52,6 @@ namespace gpu_voxels {
         return out;
     }
 
-    template<typename T>
-    __host__
-    inline icl_core::logging::ThreadStream& operator<<(icl_core::logging::ThreadStream& out, const Eigen::Vector<T, 3>& vector)
-    {
-        out << "(x, y, z) = (" << vector.x() << ", " << vector.y() << ", " << vector.z() << ")" << icl_core::logging::endl;
-        return out;
-    }
 
     template<typename T>
     __host__
@@ -68,13 +61,6 @@ namespace gpu_voxels {
         return out;
     }
 
-    template<typename T>
-    __host__
-    inline icl_core::logging::ThreadStream& operator<<(icl_core::logging::ThreadStream& out, const Eigen::Vector<T, 4>& vector)
-    {
-        out << "(x, y, z, w) = (" << vector.x() << ", " << vector.y() << ", " << vector.z() << ", " << vector.w() << ")" << icl_core::logging::endl;
-        return out;
-    }
 
     template<typename T>
     inline Eigen::Vector<T, 3> operator%(const Eigen::Vector<T, 3>& a, const Eigen::Vector<T, 3>& b)

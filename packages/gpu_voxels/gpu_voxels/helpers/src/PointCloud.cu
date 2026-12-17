@@ -52,7 +52,7 @@ namespace gpu_voxels
         if (!file_handling::PointcloudFileHandler::Instance()->loadPointCloud(path_to_file, model_path, host_point_cloud))
         {
             LOGGING_ERROR_C(Gpu_voxels_helpers, PointCloud,
-                "Could not read file " << path_to_file << icl_core::logging::endl);
+                "Could not read file " << path_to_file << ::gpu_voxels::logging::endl);
             return;
         }
         
@@ -78,13 +78,13 @@ namespace gpu_voxels
         // Things are clear if self comparison:
         if (this == &other)
         {
-            LOGGING_DEBUG_C(Gpu_voxels_helpers, PointCloud, "Clouds are the same object." << icl_core::logging::endl);
+            LOGGING_DEBUG_C(Gpu_voxels_helpers, PointCloud, "Clouds are the same object." << ::gpu_voxels::logging::endl);
             return true;
         }
         // Size has to match:
         if (m_points_dev.size() != other.m_points_dev.size())
         {
-            LOGGING_DEBUG_C(Gpu_voxels_helpers, PointCloud, "Pointcloud size does not match." << icl_core::logging::endl);
+            LOGGING_DEBUG_C(Gpu_voxels_helpers, PointCloud, "Pointcloud size does not match." << ::gpu_voxels::logging::endl);
             return false;
         }
 

@@ -23,11 +23,11 @@
 #ifndef LOGGING_PRIMITIVE_ARRAY_H_
 #define LOGGING_PRIMITIVE_ARRAY_H_
 
-#include <icl_core_logging/Logging.h>
+#include <gpu_voxels/logging/logging.h>
 namespace gpu_voxels
 {
 	DECLARE_LOG_STREAM(PrimitiveArrayLog)
 
-	using icl_core::logging::endl;
+	using ::gpu_voxels::logging::endl;
 }
 #endif /* LOGGING_PRIMITIVE_ARRAY_H_ */

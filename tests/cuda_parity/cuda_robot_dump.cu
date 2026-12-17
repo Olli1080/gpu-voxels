@@ -594,7 +594,7 @@ namespace
 int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
-	icl_core::logging::initialize(argc, argv);
+	::gpu_voxels::logging::initialize(argc, argv);
 	if (argc < 2)
 	{
 		std::fprintf(stderr, "usage: cuda_robot_dump <scratch directory>\n");

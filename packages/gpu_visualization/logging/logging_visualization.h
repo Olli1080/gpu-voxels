@@ -23,7 +23,7 @@
 #ifndef LOGGING_VISUALIZATION_H_
 #define LOGGING_VISUALIZATION_H_
 
-#include <icl_core_logging/Logging.h>
+#include <gpu_voxels/logging/logging.h>
 
 namespace gpu_voxels {
 namespace visualization {
@@ -33,7 +33,7 @@ DECLARE_LOG_STREAM(Shader)
 DECLARE_LOG_STREAM(SharedMemManager)
 DECLARE_LOG_STREAM(Context)
 
-using icl_core::logging::endl;
+using ::gpu_voxels::logging::endl;
 }
 }
 

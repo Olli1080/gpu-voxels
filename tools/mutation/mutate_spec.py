@@ -6,6 +6,8 @@ Prints one line per mutant (KILLED / SURVIVED / BUILD FAILED / ANCHOR NOT FOUND)
 Used for the clone / dilation / erosion / bit shift slice (specs in tools/mutation/specs/). Line endings of the edited files are kept (CRLF).
 The sources are modified while it runs (restored afterwards): run one runner at a time and do not edit the mutated files meanwhile.
 Build directory: build/vulkan (Debug); GVL_ROOT and VULKAN_SDK override the repository and SDK path.
+Other builds (the CUDA backend, e.g. tests/smoke/test_logging.cpp): GVL_MUT_BUILD_CMD is the whole build command (run through the shell), GVL_MUT_EXE the
+test executable that runs the gtest filter.
 """
 import json
 import os
@@ -14,7 +16,7 @@ import subprocess
 import sys
 
 ROOT = os.environ.get("GVL_ROOT") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXE = os.path.join(ROOT, "build", "vulkan", "tests", "vulkan", "Debug", "test_vulkan.exe")
+EXE = os.environ.get("GVL_MUT_EXE") or os.path.join(ROOT, "build", "vulkan", "tests", "vulkan", "Debug", "test_vulkan.exe")
 env = dict(os.environ, VULKAN_SDK=os.environ.get("VULKAN_SDK", r"C:\VulkanSDK\1.4.363.0"))
 os.chdir(ROOT)
 
@@ -30,6 +32,8 @@ def apply(path, old, new):
 
 
 def build():
+    if os.environ.get("GVL_MUT_BUILD_CMD"):
+        return subprocess.run(os.environ["GVL_MUT_BUILD_CMD"], shell=True, capture_output=True, text=True, env=env)
     return subprocess.run(["cmake", "--build", "build/vulkan", "--config", "Debug", "--parallel", "--target", "test_vulkan"],
                           capture_output=True, text=True, env=env)
 

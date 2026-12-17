@@ -5,7 +5,7 @@
 |---|---|
 | `vcpkg/` (git submodule, pinned `d4c0a46cb8` = commit of 2026-10-28 since the user-approved bump of 2026-10-30; the old upstream pin was `984f9232b2` of 2025-06-06) | Third-party; changing the pin again is a user decision (see [build_system.md](../knowledge_base/architecture/build_system.md)) |
 | `LICENSE*.txt` (CDDL, BSD, PBA, stb) | Licensing; per-file license headers must be preserved when moving/porting code |
-| `packages/icl_core/**` | Vendored FZI logging/config library; change only for a concrete build/port reason, minimal diff |
+| ~~`packages/icl_core/**`~~ | Deleted 2026-12-17 (replaced by `gpu_voxels/logging/logging.h` on spdlog, see [the investigation](../Analysis/2026-12-17_icl_core_replacement.md)); the table row stays so that nobody restores the folder from an old checkout | removed |
 | `packages/gpu_voxels/models/**` | Binary assets (135 `.binvox`, `.stl`, `.urdf`, `.pcd`); `franka model/**` is git-ignored on purpose |
 
 ## Preserve
@@ -13,7 +13,7 @@
 - **Folder convention:** `include/gpu_voxels/<module>/…` public headers, `src/…` sources, per-module `CMakeLists.txt` creating target `gpu_voxels_<module>` with `FILE_SET HEADERS`. New modules follow it.
 - **File-suffix convention:** `.h/.cpp` plain C++, `.hpp` templated headers, `.cu/.cuh` CUDA sources, `.cuhpp` templated CUDA code. A Vulkan backend introduces its own suffixes/dirs (e.g. `.comp` / `.slang`); never rename `.cu` to `.cpp` in place (guardrail 1).
 - **C++ standard:** C++20 (`cxx_std_20`); CMake ≥ 3.23.
-- **Logging:** CUDA modules use the `LOGGING_*` macros from `icl_core_logging`; the Vulkan backend uses `GVL_LOG_ERROR/WARNING/INFO` from `gpu_voxels/vulkan/Log.h` (no icl_core there). No `std::cout`/`printf` in library code.
+- **Logging:** CUDA modules use the `LOGGING_*` macros from `gpu_voxels/logging/logging.h` (spdlog output, same syntax as the former `icl_core_logging`); the Vulkan backend uses `GVL_LOG_ERROR/WARNING/INFO` from `gpu_voxels/vulkan/Log.h` (no icl_core there). No `std::cout`/`printf` in library code.
 - **Error handling:** CUDA code uses `HANDLE_CUDA_ERROR` / `CHECK_CUDA_ERROR` (`cuda_handling.h`); the Vulkan equivalent must be introduced as a documented abstraction, not by redefining the CUDA macros to no-ops.
 
 ## Line endings / encoding

@@ -110,7 +110,7 @@ namespace gpu_voxels
             if (!file_handling::PointcloudFileHandler::Instance()->loadPointCloud(_point_cloud_file, model_path, tempCloud))
             {
                 LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                    "Could not read file " << _point_cloud_file << icl_core::logging::endl);
+                    "Could not read file " << _point_cloud_file << ::gpu_voxels::logging::endl);
                 return;
             }
             point_clouds.emplace_back(std::move(tempCloud));
@@ -142,7 +142,7 @@ namespace gpu_voxels
         }
         else {
             LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                "Number of names differs to number of pointcloud files!" << icl_core::logging::endl);
+                "Number of names differs to number of pointcloud files!" << ::gpu_voxels::logging::endl);
         }
     }
 
@@ -193,18 +193,18 @@ namespace gpu_voxels
         // Things are clear if self comparison:
         if (this == &other)
         {
-            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Clouds are the same object." << icl_core::logging::endl);
+            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Clouds are the same object." << ::gpu_voxels::logging::endl);
             return true;
         }
         // Size and number of subclouds have to match:
         if (getAccumulatedPointcloudSize() != other.getAccumulatedPointcloudSize())
         {
-            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Accumulated sizes do not match." << icl_core::logging::endl);
+            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Accumulated sizes do not match." << ::gpu_voxels::logging::endl);
             return false;
         }
         if (getNumberOfPointclouds() != other.getNumberOfPointclouds())
         {
-            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Number of sub-clouds do not match." << icl_core::logging::endl);
+            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Number of sub-clouds do not match." << ::gpu_voxels::logging::endl);
             return false;
         }
 
@@ -215,7 +215,7 @@ namespace gpu_voxels
         HANDLE_CUDA_ERROR(cudaDeviceSynchronize());
 
         if (!ret)
-            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Clouds data is different!" << icl_core::logging::endl);
+            LOGGING_DEBUG_C(Gpu_voxels_helpers, MetaPointCloud, "Clouds data is different!" << ::gpu_voxels::logging::endl);
 
         return ret;
     }
@@ -376,7 +376,7 @@ namespace gpu_voxels
         else
         {
             LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                "Cloud " << cloud << "does not exist" << icl_core::logging::endl);
+                "Cloud " << cloud << "does not exist" << ::gpu_voxels::logging::endl);
         }
     }
 
@@ -531,7 +531,7 @@ namespace gpu_voxels
             getNumberOfPointclouds() != transformed_cloud.getNumberOfPointclouds())
         {
             LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                "Size of target pointcloud does not match local pointcloud. Not transforming!" << icl_core::logging::endl);
+                "Size of target pointcloud does not match local pointcloud. Not transforming!" << ::gpu_voxels::logging::endl);
             return;
         }
         if (empty())
@@ -552,7 +552,7 @@ namespace gpu_voxels
         if (m_point_clouds_local->cloud_sizes[subcloud_to_transform] != transformed_cloud.m_point_clouds_local->cloud_sizes[subcloud_to_transform])
         {
             LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                "Size of target sub-pointcloud does not match local pointcloud. Not transforming!" << icl_core::logging::endl);
+                "Size of target sub-pointcloud does not match local pointcloud. Not transforming!" << ::gpu_voxels::logging::endl);
             return;
         }
 
@@ -608,7 +608,7 @@ namespace gpu_voxels
             if (m_point_clouds_local->cloud_sizes[i] != transformed_cloud.m_point_clouds_local->cloud_sizes[i])
             {
                 LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                    "Size of target sub-pointcloud does not match local pointcloud. Not transforming!" << icl_core::logging::endl);
+                    "Size of target sub-pointcloud does not match local pointcloud. Not transforming!" << ::gpu_voxels::logging::endl);
                 return;
             }
         }
@@ -643,7 +643,7 @@ namespace gpu_voxels
             if (m_point_clouds_local->cloud_sizes[subcloud_id] != transformed_cloud.m_point_clouds_local->cloud_sizes[subcloud_id])
             {
                 LOGGING_ERROR_C(Gpu_voxels_helpers, MetaPointCloud,
-                    "Size of target sub-pointcloud does not match local pointcloud. Not transforming!" << icl_core::logging::endl);
+                    "Size of target sub-pointcloud does not match local pointcloud. Not transforming!" << ::gpu_voxels::logging::endl);
                 return;
             }
         }

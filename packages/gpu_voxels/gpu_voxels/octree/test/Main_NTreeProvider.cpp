@@ -36,7 +36,7 @@
 #include <gpu_voxels/octree/EnvNodesProbabilistic.h>
 #include <gpu_voxels/octree/test/OctomapProvider.h>
 
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 
 #include <boost/thread/barrier.hpp>
 #include <boost/thread.hpp>
@@ -226,7 +226,7 @@ int main(int argc, char **argv)
   signal(SIGINT, ctrlchandler);
   signal(SIGTERM, killhandler);
 
-  icl_core::logging::initialize();
+  ::gpu_voxels::logging::initialize();
 
   srand(Test::RAND_SEED);
   srand48(Test::RAND_SEED);

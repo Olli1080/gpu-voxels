@@ -67,7 +67,7 @@
 #include <gpu_voxels/octree/Octree.h>
 #include <gpu_voxels/voxelmap/TemplateVoxelMap.hpp>
 
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 
 #include <gpu_voxels/helpers/cuda_datatypes.hpp>
 #include <gpu_voxels/helpers/cuda_handling.h>

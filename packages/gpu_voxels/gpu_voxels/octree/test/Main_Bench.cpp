@@ -30,7 +30,7 @@
 #include "VoxelMapProvider.h"
 #include "OctomapProvider.h"
 
-#include <icl_core_performance_monitor/PerformanceMonitor.h>
+#include <gpu_voxels/logging/perf_mon.h>
 #include "Helper.h"
 
 using namespace gpu_voxels::NTree;
@@ -414,7 +414,7 @@ int main(int argc, char **argv)
 //  signal(SIGINT, ctrlchandler);
 //  signal(SIGTERM, killhandler);
 
-  icl_core::logging::initialize();
+  ::gpu_voxels::logging::initialize();
 
   printf("sizeof(Environment::InnerNode) = %lu\n", sizeof(Environment::InnerNode));
   printf("sizeof(Environment::LeafNode) = %lu\n", sizeof(Environment::LeafNode));

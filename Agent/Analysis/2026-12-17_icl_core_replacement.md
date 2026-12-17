@@ -1,8 +1,8 @@
-# Replacing the vendored icl_core by vcpkg libraries (investigation)
+# Replacing the vendored icl_core by vcpkg libraries (investigation and result)
 
 - **Date:** 2026-12-17
 - **Question (user):** "das Killen von icl_* untersuchen und ersetzen durch vcpkg libs?"
-- **Scope / non-goals:** what of `packages/icl_core` the CUDA backend really uses, what could replace it. Nothing was changed. **Status:** investigation, decisions for the user at the end.
+- **Scope / non-goals:** what of `packages/icl_core` the CUDA backend really uses, what could replace it. **Status:** investigated and **done the same day** (user: "Ja, Variante A"; the closing question named empty performance macros and deleting the folder): see "Result" at the end.
 
 ## What icl_core is and who uses it
 `packages/icl_core` = 5 FZI libraries, 110 tracked files, about 12 000 lines: `icl_core` (715 lines), `icl_core_config` (5 842), `icl_core_logging` (4 259), `icl_core_performance_monitor` (1 054), `icl_core_testsuite` (268). **The Vulkan backend does not use any of it** (own `gpu_voxels/vulkan/Log.h`); icl_core is only configured and built with `GVL_BACKEND_CUDA`. Everything below is about the CUDA backend, which stays for the comparison runs.
@@ -29,7 +29,16 @@ Other places that name icl_core: `example_how_to_link/`, `gvl_ompl_planning/` (`
 - **C: reuse the Vulkan `Log.h` for the CUDA backend.** No new dependency, but ties the CUDA library to the Vulkan library (or needs the header moved into `helpers`); against "vcpkg libs".
 - **D: keep icl_core as it is.** It works; cost: 12 k lines of vendored code, a Boost dependency for config, two test frameworks only for it.
 
-## Decisions for the user
-1. A, B, C or D? (my recommendation: A)
-2. Performance monitor: no-op macros now (recommended), a small `std::chrono` replacement, or keep `icl_core_performance_monitor` only?
-3. May `packages/icl_core` be deleted completely at the end (git keeps the history; the examples that use `icl_core::config` are not built and would need CLI11 when they are ported)?
+## Result (2026-12-17, option A)
+- **New:** `gpu_voxels/logging/logging.h` (macros with the old syntax: `DECLARE_LOG_STREAM`, `REGISTER_LOG_STREAM`, `LOGGING_{ERROR,WARNING,INFO,DEBUG,TRACE}[_C|_CO]`, `endl`, `initialize`, `shutdown`; levels per stream and global; `GVL_LOGGING_LEVEL`; `set_log_handler`; debug / trace compiled out unless `GVL_LOGGING_DEBUG`, as `_IC_DEBUG_` before), `gpu_voxels/logging/src/logging.cpp` (registry + spdlog on stderr), `gpu_voxels/logging/perf_mon.h` (empty `PERF_MON_*`; `IC_PERFORMANCE_MONITOR` is an `#error`). The header has no spdlog include, so `.cu` files still compile it with nvcc.
+- **Changed:** the includes of 67 files, `icl_core::logging::endl` / `initialize` to the new names, the `ThreadStream` operators of `cuda_vectors.hpp` / `cuda_matrices.hpp` removed (the `std::ostream` operators next to them are used), 11 module link lists, `packages/CMakeLists.txt`, `FindDependencies.cmake` (`find_package(spdlog)`), `Options.cmake`, `vcpkg.json` (`spdlog` instead of `zlib`; feature `cuda-tests` removed), `gpu_voxels-config.cmake.in` (`find_dependency(spdlog)` instead of `icl_core`), README, the two consumer examples, three log statements (`path::c_str()` is `wchar_t*`: `.string()`).
+- **Deleted:** `packages/icl_core` (110 files), `tests/smoke/test_icl_core_enum_helper.cpp`, the license lines of icl_core.
+- **Not ported (not built, as before):** the command line of `examples/CountingVoxelList`, `DistanceKinectDemo`, `DistanceROSDemo`, `PrimitiveArrayTest`, `RobotVsEnvironment(Hollie)`, `SweptVolumeVsEnvironment` and of the legacy viewer (`gpu_visualization`) still uses `icl_core::config`; `testing_fixtures.hpp`, the octree test programs and `DistanceVoxelTest` use `PerformanceMonitor` directly. They need CLI11 (`cli11` is in vcpkg) / their own timers when they are ported. The Doxygen text still names icl_core.
+
+## Verification
+- **CUDA build:** everything builds (98 targets). Three things the old header had hidden: the includes `<cassert> <chrono> <iostream> <memory>` (now in `logging.h`), `path::c_str()` in log statements, a test that included Eigen.
+- **All 12 CUDA parity dumps** run on the new build and compared line by line with a baseline taken before the change (two baseline runs were identical except the 7 known non-deterministic lines of the sensor dump): **cloud, collisions, counting, distance, jump flood, octree, ops, robot, small: identical; sensor: identical except exactly those 7 lines; rebuild: identical except 70 lines that were log output on stdout before (the `##### rebuild() #####` messages with their blank lines; spdlog writes to stderr); height: one dump line differs, see K59.**
+- **K59 (found by this check):** `HeightMapLoader` left `MapDimX / MapDimY` uninitialised without a bottom map. The `no_maps` case printed `count=0` before by luck of the stack content; with the new logging the dump never ended. Fixed in CUDA (sizes start at 0; a ceiling map alone gives the size), two ceiling-only cases added to the inputs and the golden file, equal in Vulkan on both GPUs ([known_issues.md](../knowledge_base/known_issues.md)).
+- **New tests:** `tests/smoke/test_logging.cpp`, 13 cases; **mutation check 16 of 16 killed** ([logging_shim.json](../../tools/mutation/specs/logging_shim.json), run with `GVL_MUT_BUILD_CMD` / `GVL_MUT_EXE` of `mutate_spec.py` against the CUDA build); the first run had one survivor (a wrong default level), closed by a test that runs first. Not covered by a test: the mapping of the levels to spdlog levels and the text format of spdlog itself (checked by eye: `<date time.micros> Stream(info)::Class::function: text`).
+- **ctest:** Vulkan build 519 of 519 (all but the four `performance` cases, 339 s; the Vulkan side was not touched except the two new height cases in the shared inputs), CUDA build 60 of 60 (`test_logging` 13 cases, also shuffled and repeated, plus the octree reference and build config tests).
+- **Output format:** the level is lower case now (`(info)`, was `(Info)`), the time stamp has no `ms` suffix; nothing depends on it.

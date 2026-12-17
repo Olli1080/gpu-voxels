@@ -78,7 +78,7 @@ int main(int argc, char* argv[])
     signal(SIGINT, ctrlchandler);
     signal(SIGTERM, killhandler);
 
-    icl_core::logging::initialize(argc, argv);
+    ::gpu_voxels::logging::initialize(argc, argv);
 
     const char* robot_id = "myRobotMap";
     //const char* env_id = "myEnvironmentMap";
