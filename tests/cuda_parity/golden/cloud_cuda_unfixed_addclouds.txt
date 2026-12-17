@@ -1,0 +1,2 @@
+mpc add_clouds_to_existing sizes=[4,5] names={0:keep} pts=eaf2f7041c5d0495
+mpc add_clouds_to_existing lookup 'keep' number=found:0 has=1

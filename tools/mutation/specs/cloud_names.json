@@ -1,0 +1,110 @@
+[
+ {
+  "name": "P1 transform: translation added first (fma chain the other way round)",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudOps.cpp",
+  "old": "return m(r, 3) + std::fma(m(r, 0), p.x, std::fma(m(r, 1), p.y, m(r, 2) * p.z));",
+  "new": "return std::fma(m(r, 0), p.x, std::fma(m(r, 1), p.y, std::fma(m(r, 2), p.z, m(r, 3))));"
+ },
+ {
+  "name": "P2 transform: no fma",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudOps.cpp",
+  "old": "return m(r, 3) + std::fma(m(r, 0), p.x, std::fma(m(r, 1), p.y, m(r, 2) * p.z));",
+  "new": "return m(r, 3) + (m(r, 0) * p.x + (m(r, 1) * p.y + m(r, 2) * p.z));"
+ },
+ {
+  "name": "P3 transform: y column uses z",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudOps.cpp",
+  "old": "std::fma(m(r, 1), p.y, m(r, 2) * p.z)",
+  "new": "std::fma(m(r, 1), p.z, m(r, 2) * p.z)"
+ },
+ {
+  "name": "P4 transform: last row of the matrix used",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudOps.cpp",
+  "old": "return m(r, 3) + std::fma(",
+  "new": "return m(r, 3) * m(3, 3) + std::fma("
+ },
+ {
+  "name": "P5 scale: z factor taken from y",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudOps.cpp",
+  "old": "scaling.z * points[i].z };",
+  "new": "scaling.y * points[i].z };"
+ },
+ {
+  "name": "P6 scale in place: x factor taken from z",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/PointCloudOps.cpp",
+  "old": "p = { scaling.x * p.x, scaling.y * p.y, scaling.z * p.z };",
+  "new": "p = { scaling.z * p.x, scaling.y * p.y, scaling.z * p.z };"
+ },
+ {
+  "name": "N1 make_like drops the names",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "other.names_ = names_;",
+  "new": "(void)0;"
+ },
+ {
+  "name": "N2 cloud_number finds the last name",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "for (const auto& [cloud, cloud_name] : names_)",
+  "new": "for (auto it = names_.rbegin(); it != names_.rend(); ++it) if (it->second == name) return it->first;\n\t\tfor (const auto& [cloud, cloud_name] : names_)"
+ },
+ {
+  "name": "N3 add_cloud stores empty names",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "if (!name.empty())",
+  "new": "if (true)"
+ },
+ {
+  "name": "N4 names constructor skips empty names",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "names_[i] = names[i];",
+  "new": "if (!names[i].empty()) names_[i] = names[i];"
+ },
+ {
+  "name": "N5 cloud_name of a missing name is not empty",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "it == names_.end() ? std::string() : it->second",
+  "new": "it == names_.end() ? std::string(\"?\") : it->second"
+ },
+ {
+  "name": "N6 add_clouds returns 0",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "const uint32_t first = num_clouds();",
+  "new": "const uint32_t first = 0;"
+ },
+ {
+  "name": "N7 update by name always updates cloud 0",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "update_cloud(*cloud, points);",
+  "new": "update_cloud(0u, points);"
+ },
+ {
+  "name": "N8 add_cloud names the next index",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "names_[cloud] = name;",
+  "new": "names_[cloud + 1] = name;"
+ },
+ {
+  "name": "N9 clone does not copy the points",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "if (accumulated_size() != 0)\n\t\t{\n\t\t\tCommandBatch batch(*context_);\n\t\t\tbatch.copy(*points_, *other.points_,",
+  "new": "if (false)\n\t\t{\n\t\t\tCommandBatch batch(*context_);\n\t\t\tbatch.copy(*points_, *other.points_,"
+ },
+ {
+  "name": "N10 equals ignores the sub cloud sizes",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "if (offsets_ != other.offsets_)",
+  "new": "if (offsets_.back() != other.offsets_.back())"
+ },
+ {
+  "name": "N11 equals ignores z",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/MetaPointCloud.cpp",
+  "old": "if (!(a[i].x == b[i].x && a[i].y == b[i].y && a[i].z == b[i].z))",
+  "new": "if (!(a[i].x == b[i].x && a[i].y == b[i].y))"
+ },
+ {
+  "name": "N12 has_cloud is true for any name",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/include/gpu_voxels/vulkan/MetaPointCloud.h",
+  "old": "{ return cloud_number(name).has_value(); }",
+  "new": "{ return !name.empty(); }"
+ }
+]

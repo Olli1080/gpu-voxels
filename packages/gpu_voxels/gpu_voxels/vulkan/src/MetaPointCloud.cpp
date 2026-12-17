@@ -11,6 +11,7 @@
 
 #include <gpu_voxels/vulkan/CommandBatch.h>
 #include <gpu_voxels/vulkan/ComputePipeline.h>
+#include <gpu_voxels/vulkan/PointCloudFile.h>
 
 #include "Shaders.h"
 
@@ -93,6 +94,28 @@ namespace gpu_voxels::vulkan
 			points_->upload(all.data(), all.size() * sizeof(Point3f));
 	}
 
+	MetaPointCloud::MetaPointCloud(Context& context, std::span<const std::vector<Point3f>> clouds, std::span<const std::string> names)
+		: MetaPointCloud(context, clouds)
+	{
+		if (names.size() != clouds.size())
+			throw VulkanError("MetaPointCloud: " + std::to_string(names.size()) + " names for " + std::to_string(clouds.size()) + " sub clouds");
+		for (uint32_t i = 0; i < names.size(); ++i)
+			names_[i] = names[i];
+	}
+
+	MetaPointCloud MetaPointCloud::from_files(Context& context, std::span<const std::string> files, const std::filesystem::path& model_path,
+		std::span<const std::string> names)
+	{
+		if (!names.empty() && names.size() != files.size())
+			throw VulkanError("MetaPointCloud: " + std::to_string(names.size()) + " names for " + std::to_string(files.size()) + " files");
+		std::vector<std::vector<Point3f>> clouds;
+		for (const std::string& file : files)
+			clouds.push_back(load_point_cloud(file, model_path));
+		if (names.empty())
+			return MetaPointCloud(context, clouds);
+		return MetaPointCloud(context, clouds, names);
+	}
+
 	std::vector<uint32_t> MetaPointCloud::cloud_sizes() const
 	{
 		std::vector<uint32_t> sizes(num_clouds());
@@ -105,7 +128,34 @@ namespace gpu_voxels::vulkan
 	{
 		MetaPointCloud other(*context_, cloud_sizes());
 		other.kernels_ = kernels_;
+		other.names_ = names_;
 		return other;
+	}
+
+	MetaPointCloud MetaPointCloud::clone() const
+	{
+		MetaPointCloud other = make_like();
+		if (accumulated_size() != 0)
+		{
+			CommandBatch batch(*context_);
+			batch.copy(*points_, *other.points_, static_cast<vk::DeviceSize>(accumulated_size()) * sizeof(Point3f), 0, 0);
+			batch.submit_and_wait();
+		}
+		return other;
+	}
+
+	bool MetaPointCloud::equals(const MetaPointCloud& other) const
+	{
+		if (this == &other)
+			return true;
+		if (offsets_ != other.offsets_)
+			return false;
+		const std::vector<Point3f> a = download();
+		const std::vector<Point3f> b = other.download();
+		for (std::size_t i = 0; i < a.size(); ++i)
+			if (!(a[i].x == b[i].x && a[i].y == b[i].y && a[i].z == b[i].z))
+				return false;
+		return true;
 	}
 
 	void MetaPointCloud::check_cloud(uint32_t cloud) const
@@ -137,7 +187,40 @@ namespace gpu_voxels::vulkan
 			points_->upload(points.data(), points.size_bytes(), static_cast<vk::DeviceSize>(offsets_[cloud]) * sizeof(Point3f));
 	}
 
-	uint32_t MetaPointCloud::add_cloud(std::span<const Point3f> points)
+	void MetaPointCloud::update_cloud(const std::string& name, std::span<const Point3f> points)
+	{
+		const auto cloud = cloud_number(name);
+		if (!cloud)
+			throw VulkanError("MetaPointCloud: no sub cloud is named '" + name + "'");
+		update_cloud(*cloud, points);
+	}
+
+	std::string MetaPointCloud::cloud_name(uint32_t cloud) const
+	{
+		const auto it = names_.find(cloud);
+		return it == names_.end() ? std::string() : it->second;
+	}
+
+	std::optional<uint32_t> MetaPointCloud::cloud_number(const std::string& name) const
+	{
+		for (const auto& [cloud, cloud_name] : names_)
+			if (cloud_name == name)
+				return cloud;
+		return std::nullopt;
+	}
+
+	uint32_t MetaPointCloud::add_clouds(std::span<const std::string> files, const std::filesystem::path& model_path)
+	{
+		std::vector<std::vector<Point3f>> clouds;
+		for (const std::string& file : files)
+			clouds.push_back(load_point_cloud(file, model_path));
+		const uint32_t first = num_clouds();
+		for (const auto& points : clouds)
+			add_cloud(points);
+		return first;
+	}
+
+	uint32_t MetaPointCloud::add_cloud(std::span<const Point3f> points, const std::string& name)
 	{
 		if (points.size() > UINT32_MAX / 3)
 			throw VulkanError("MetaPointCloud: too many points");
@@ -147,6 +230,8 @@ namespace gpu_voxels::vulkan
 		reallocate(sizes);
 		if (!points.empty())
 			points_->upload(points.data(), points.size_bytes(), static_cast<vk::DeviceSize>(offsets_[cloud]) * sizeof(Point3f));
+		if (!name.empty())
+			names_[cloud] = name;
 		return cloud;
 	}
 

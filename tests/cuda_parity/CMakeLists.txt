@@ -59,3 +59,9 @@ target_link_libraries(cuda_small_dump PRIVATE gpu_voxels gpu_voxels_distance_map
 target_compile_features(cuda_small_dump PRIVATE cxx_std_20)
 set_property(TARGET cuda_small_dump PROPERTY CUDA_SEPARABLE_COMPILATION ON)
 set_property(TARGET cuda_small_dump PROPERTY CUDA_ARCHITECTURES ${GVL_CUDA_ARCHITECTURES})
+
+add_executable(cuda_cloud_dump cuda_cloud_dump.cu)
+target_link_libraries(cuda_cloud_dump PRIVATE gpu_voxels)
+target_compile_features(cuda_cloud_dump PRIVATE cxx_std_20)
+set_property(TARGET cuda_cloud_dump PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+set_property(TARGET cuda_cloud_dump PROPERTY CUDA_ARCHITECTURES ${GVL_CUDA_ARCHITECTURES})

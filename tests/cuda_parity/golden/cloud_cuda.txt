@@ -1,0 +1,170 @@
+pcops transform identity random n=61 hash=76a865da4e52acdd
+pcops transform_self identity random n=61 hash=76a865da4e52acdd
+pcops transform translation random n=61 hash=76ef126db97db3e2
+pcops transform_self translation random n=61 hash=76ef126db97db3e2
+pcops transform rotation_z_30 random n=61 hash=f2b61e1058174e39
+pcops transform_self rotation_z_30 random n=61 hash=f2b61e1058174e39
+pcops transform general random n=61 hash=5b43611bc6705429
+pcops transform_self general random n=61 hash=5b43611bc6705429
+pcops transform skew_scale random n=61 hash=886d85c5508cf835
+pcops transform_self skew_scale random n=61 hash=886d85c5508cf835
+pcops transform last_row_set random n=61 hash=057af639722bd28c
+pcops transform_self last_row_set random n=61 hash=057af639722bd28c
+pcops transform zero random n=61 hash=a38e3beab378e8d5
+pcops transform_self zero random n=61 hash=a38e3beab378e8d5
+pcops scale one random n=61 hash=76a865da4e52acdd
+pcops scale_self one random n=61 hash=76a865da4e52acdd
+pcops scale mixed random n=61 hash=f054e88da69a305a
+pcops scale_self mixed random n=61 hash=f054e88da69a305a
+pcops scale zero random n=61 hash=6a510c59da7820d5
+pcops scale_self zero random n=61 hash=6a510c59da7820d5
+pcops scale odd random n=61 hash=ea2cef60e2bb6c43
+pcops scale_self odd random n=61 hash=ea2cef60e2bb6c43
+pcops scale huge random n=61 hash=e53ac2305c59a307
+pcops scale_self huge random n=61 hash=e53ac2305c59a307
+pcops transform identity wide n=29 hash=58bbf7d21ecfc06f
+pcops transform_self identity wide n=29 hash=58bbf7d21ecfc06f
+pcops transform translation wide n=29 hash=e33b7a0fd13f3dbe
+pcops transform_self translation wide n=29 hash=e33b7a0fd13f3dbe
+pcops transform rotation_z_30 wide n=29 hash=8cd2abe9458b785b
+pcops transform_self rotation_z_30 wide n=29 hash=8cd2abe9458b785b
+pcops transform general wide n=29 hash=d3d89f54e21f7216
+pcops transform_self general wide n=29 hash=d3d89f54e21f7216
+pcops transform skew_scale wide n=29 hash=0ac7ecd62b06f01a
+pcops transform_self skew_scale wide n=29 hash=0ac7ecd62b06f01a
+pcops transform last_row_set wide n=29 hash=74673740d2debb8f
+pcops transform_self last_row_set wide n=29 hash=74673740d2debb8f
+pcops transform zero wide n=29 hash=966c033aa1966ad5
+pcops transform_self zero wide n=29 hash=966c033aa1966ad5
+pcops scale one wide n=29 hash=58bbf7d21ecfc06f
+pcops scale_self one wide n=29 hash=58bbf7d21ecfc06f
+pcops scale mixed wide n=29 hash=50227d94e241ddd2
+pcops scale_self mixed wide n=29 hash=50227d94e241ddd2
+pcops scale zero wide n=29 hash=84e523cbb196b2d5
+pcops scale_self zero wide n=29 hash=84e523cbb196b2d5
+pcops scale odd wide n=29 hash=8f44ec7488372e79
+pcops scale_self odd wide n=29 hash=8f44ec7488372e79
+pcops scale huge wide n=29 hash=9976839874e25f91
+pcops scale_self huge wide n=29 hash=9976839874e25f91
+pcops transform identity empty n=0 hash=cbf29ce484222325
+pcops transform_self identity empty n=0 hash=cbf29ce484222325
+pcops transform translation empty n=0 hash=cbf29ce484222325
+pcops transform_self translation empty n=0 hash=cbf29ce484222325
+pcops transform rotation_z_30 empty n=0 hash=cbf29ce484222325
+pcops transform_self rotation_z_30 empty n=0 hash=cbf29ce484222325
+pcops transform general empty n=0 hash=cbf29ce484222325
+pcops transform_self general empty n=0 hash=cbf29ce484222325
+pcops transform skew_scale empty n=0 hash=cbf29ce484222325
+pcops transform_self skew_scale empty n=0 hash=cbf29ce484222325
+pcops transform last_row_set empty n=0 hash=cbf29ce484222325
+pcops transform_self last_row_set empty n=0 hash=cbf29ce484222325
+pcops transform zero empty n=0 hash=cbf29ce484222325
+pcops transform_self zero empty n=0 hash=cbf29ce484222325
+pcops scale one empty n=0 hash=cbf29ce484222325
+pcops scale_self one empty n=0 hash=cbf29ce484222325
+pcops scale mixed empty n=0 hash=cbf29ce484222325
+pcops scale_self mixed empty n=0 hash=cbf29ce484222325
+pcops scale zero empty n=0 hash=cbf29ce484222325
+pcops scale_self zero empty n=0 hash=cbf29ce484222325
+pcops scale odd empty n=0 hash=cbf29ce484222325
+pcops scale_self odd empty n=0 hash=cbf29ce484222325
+pcops scale huge empty n=0 hash=cbf29ce484222325
+pcops scale_self huge empty n=0 hash=cbf29ce484222325
+pcops transform identity single n=1 hash=bd98eddaafd7160e
+pcops transform_self identity single n=1 hash=bd98eddaafd7160e
+pcops transform translation single n=1 hash=96ca22af1fc6da20
+pcops transform_self translation single n=1 hash=96ca22af1fc6da20
+pcops transform rotation_z_30 single n=1 hash=2e99dae5d3128f58
+pcops transform_self rotation_z_30 single n=1 hash=2e99dae5d3128f58
+pcops transform general single n=1 hash=75ebcace5baa2474
+pcops transform_self general single n=1 hash=75ebcace5baa2474
+pcops transform skew_scale single n=1 hash=87072afbfddb0749
+pcops transform_self skew_scale single n=1 hash=87072afbfddb0749
+pcops transform last_row_set single n=1 hash=114f043fe20e165f
+pcops transform_self last_row_set single n=1 hash=114f043fe20e165f
+pcops transform zero single n=1 hash=5467b0da1d106495
+pcops transform_self zero single n=1 hash=5467b0da1d106495
+pcops scale one single n=1 hash=bd98eddaafd7160e
+pcops scale_self one single n=1 hash=bd98eddaafd7160e
+pcops scale mixed single n=1 hash=f3d914f7c1df2aee
+pcops scale_self mixed single n=1 hash=f3d914f7c1df2aee
+pcops scale zero single n=1 hash=fcf61b9b755b3315
+pcops scale_self zero single n=1 hash=fcf61b9b755b3315
+pcops scale odd single n=1 hash=251cfa806a001aa6
+pcops scale_self odd single n=1 hash=251cfa806a001aa6
+pcops scale huge single n=1 hash=2fe690d17272ba62
+pcops scale_self huge single n=1 hash=2fe690d17272ba62
+pcops transform identity special n=4 hash=120293c8d163887f
+pcops transform_self identity special n=4 hash=120293c8d163887f
+pcops transform translation special n=4 hash=f3e574b5e021ada7
+pcops transform_self translation special n=4 hash=f3e574b5e021ada7
+pcops transform rotation_z_30 special n=4 hash=d5695e3e2afbfefa
+pcops transform_self rotation_z_30 special n=4 hash=d5695e3e2afbfefa
+pcops transform general special n=4 hash=5fd8dfcb914f6e04
+pcops transform_self general special n=4 hash=5fd8dfcb914f6e04
+pcops transform skew_scale special n=4 hash=050eb214d50a4293
+pcops transform_self skew_scale special n=4 hash=050eb214d50a4293
+pcops transform last_row_set special n=4 hash=91b103d6d19e2f62
+pcops transform_self last_row_set special n=4 hash=91b103d6d19e2f62
+pcops transform zero special n=4 hash=a09d945a1cd8d6e5
+pcops transform_self zero special n=4 hash=a09d945a1cd8d6e5
+pcops scale one special n=4 hash=387e0877389a58ff
+pcops scale_self one special n=4 hash=387e0877389a58ff
+pcops scale mixed special n=4 hash=fe1386f1117729f9
+pcops scale_self mixed special n=4 hash=fe1386f1117729f9
+pcops scale zero special n=4 hash=318ec69ca22d8565
+pcops scale_self zero special n=4 hash=318ec69ca22d8565
+pcops scale odd special n=4 hash=c131e63af0fee017
+pcops scale_self odd special n=4 hash=c131e63af0fee017
+pcops scale huge special n=4 hash=cdf429798661a7d9
+pcops scale_self huge special n=4 hash=cdf429798661a7d9
+mpc sizes_ctor sizes=[3,0,5] names={} pts=0243cfa845185aa5
+mpc sizes_ctor lookup 'a' number=none has=0
+mpc sizes_ctor lookup '' number=none has=0
+mpc sizes_ctor name 0 ''
+mpc sizes_ctor name 1 ''
+mpc sizes_ctor name 2 ''
+mpc sizes_ctor name 3 ''
+mpc empty sizes=[] names={} pts=cbf29ce484222325
+mpc add_alpha sizes=[4] names={0:alpha} pts=c681789eb80ead1c
+mpc add_beta_unnamed_empty sizes=[4,3,0] names={0:alpha,1:beta} pts=688175402eeeb401
+mpc add_alpha_again_and_size sizes=[4,3,0,2,2] names={0:alpha,1:beta,3:alpha} pts=06e282e1a5d590a6
+mpc added lookup 'alpha' number=found:0 has=1
+mpc added lookup 'beta' number=found:1 has=1
+mpc added lookup 'gamma' number=none has=0
+mpc added lookup '' number=none has=0
+mpc added name 0 'alpha'
+mpc added name 1 'beta'
+mpc added name 2 ''
+mpc added name 3 'alpha'
+mpc added name 4 ''
+mpc added name 5 ''
+mpc update_beta_grows sizes=[4,6,0,2,2] names={0:alpha,1:beta,3:alpha} pts=a67d01b50c141e3f
+mpc update_alpha_first sizes=[1,6,0,2,2] names={0:alpha,1:beta,3:alpha} pts=b89f89b21c43c969
+mpc update_unknown sizes=[1,6,0,2,2] names={0:alpha,1:beta,3:alpha} pts=b89f89b21c43c969
+mpc update_unnamed_by_index sizes=[1,6,5,2,2] names={0:alpha,1:beta,3:alpha} pts=9b0e1858d4432240
+mpc copy sizes=[1,6,5,2,2] names={0:alpha,1:beta,3:alpha} pts=9b0e1858d4432240
+mpc equal copy 1
+mpc equal after_change 0
+mpc equal other_names 1
+mpc equal split_other 1
+mpc files_no_names sizes=[4,5,6] names={} pts=ba16e93ed3a386ab
+mpc files_no_names lookup 'cloud0.xyz' number=none has=0
+mpc files_no_names lookup 'a' number=none has=0
+mpc files_names sizes=[4,5,6] names={0:a,1:b,2:c} pts=ba16e93ed3a386ab
+mpc files_names lookup 'a' number=found:0 has=1
+mpc files_names lookup 'b' number=found:1 has=1
+mpc files_names lookup 'c' number=found:2 has=1
+mpc files_names lookup 'd' number=none has=0
+mpc files_names name 0 'a'
+mpc files_names name 1 'b'
+mpc files_names name 2 'c'
+mpc files_names name 3 ''
+mpc files_names_with_empty sizes=[4,5,6] names={0:a,1:,2:c} pts=ba16e93ed3a386ab
+mpc files_names_with_empty lookup 'a' number=found:0 has=1
+mpc files_names_with_empty lookup '' number=found:1 has=1
+mpc files_names_with_empty lookup 'c' number=found:2 has=1
+mpc files_names_mismatch sizes=[4,5,6] names={} pts=ba16e93ed3a386ab
+mpc add_clouds_to_existing sizes=[2,4,5] names={0:keep} pts=3ae6af4eeb103cff
+mpc add_clouds_to_existing lookup 'keep' number=found:0 has=1
+mpc add_clouds_to_empty sizes=[4,5,6] names={} pts=ba16e93ed3a386ab

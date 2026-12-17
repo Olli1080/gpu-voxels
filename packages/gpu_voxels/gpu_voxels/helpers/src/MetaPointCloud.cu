@@ -116,22 +116,15 @@ namespace gpu_voxels
             point_clouds.emplace_back(std::move(tempCloud));
         }
 
-        std::vector<uint32_t> point_cloud_sizes;
-        point_cloud_sizes.reserve(point_clouds.size());
-
+        // K58: this used to call init() with the sizes of the new clouds, which REPLACED all clouds that were there (and left
+        // their names attached to the new clouds). The clouds are appended now.
         for (const auto& point_cloud : point_clouds)
-            point_cloud_sizes.emplace_back(static_cast<uint32_t>(point_cloud.size()));
-
-        init(point_cloud_sizes);
-
-        for (uint16_t i = 0; i < static_cast<uint16_t>(point_clouds.size()); ++i)
-            updatePointCloud(i, point_clouds.at(i), false);
-
-        syncToDevice();
+            addCloud(point_cloud, true);
     }
 
     MetaPointCloud::MetaPointCloud(const std::vector<std::string>& _point_cloud_files, const std::filesystem::path& model_path)
     {
+        init({});
         addClouds(_point_cloud_files, model_path);
     }
 
@@ -139,6 +132,7 @@ namespace gpu_voxels
         const std::vector<std::string>& _point_cloud_names, const std::filesystem::path& model_path)
 
     {
+        init({});
         addClouds(_point_cloud_files, model_path);
 
         if (_point_cloud_files.size() == _point_cloud_names.size())

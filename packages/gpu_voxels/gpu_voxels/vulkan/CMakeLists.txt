@@ -30,6 +30,7 @@ target_sources(${PROJECT_NAME}
     src/MapFile.cpp
     src/VoxelList.cpp
     src/MetaPointCloud.cpp
+    src/PointCloudOps.cpp
     src/ProbVoxelMap.cpp
     src/PrimitiveArray.cpp
     src/Primitives.cpp
@@ -50,6 +51,7 @@ target_sources(${PROJECT_NAME}
     ${INCLUDE_DIR}/Log.h
     ${INCLUDE_DIR}/Morton.h
     ${INCLUDE_DIR}/MetaPointCloud.h
+    ${INCLUDE_DIR}/PointCloudOps.h
     ${INCLUDE_DIR}/Octree.h
     ${INCLUDE_DIR}/OctreeFormat.h
     ${INCLUDE_DIR}/OctreeStorage.h
