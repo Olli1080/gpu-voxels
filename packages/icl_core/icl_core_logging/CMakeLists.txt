@@ -66,54 +66,7 @@ install(
 )
 
 # this is for emacs file handling -*- mode: cmake; indent-tabs-mode: nil -*-
-#ICMAKER_SET("icl_core_logging" IDE_FOLDER ${ICL_CORE_IDE_FOLDER})
-
-#IF(SQLite3_FOUND)
-#  ICMAKER_ADD_SOURCES(
-#    SQLiteLogDb.cpp
-#    SQLiteLogOutput.cpp
-#    )
-#  ICMAKER_ADD_HEADERS(
-#    SQLiteLogDb.h
-#    SQLiteLogOutput.h
-#    )
-#  ICMAKER_EXTERNAL_DEPENDENCIES(EXPORT
-#    SQLite3
-#    )
-#ENDIF(SQLite3_FOUND)
-
 # @TODO:
 # - pthread dependency on posix
 # - lxrt
 # - #ifdef ICL_CORE_QT_SUPPORT => QtCore dependency
-
-#ICMAKER_LOCAL_CPPDEFINES(-DICL_CORE_LOGGING_EXPORT_SYMBOLS)
-#ICMAKER_GLOBAL_CPPDEFINES(-D_IC_BUILDER_ICL_CORE_LOGGING_)
-
-#ICMAKER_INCLUDE_DIRECTORIES(${ICL_CORE_INCLUDE_DIRS})
-
-#ICMAKER_EXTERNAL_DEPENDENCIES(EXPORT
-#  Boost_REGEX
-#)
-
-#ICMAKER_EXTERNAL_DEPENDENCIES(
-#  Boost_FILESYSTEM
-#  Boost_SYSTEM
-#)
-#ICMAKER_EXTERNAL_DEPENDENCIES(OPTIONAL
-#  Zlib
-#  Eigen2
-#  Eigen3
-#  )
-
-#ICMAKER_INTERNAL_DEPENDENCIES(
-#  icl_core
-#  icl_core_config
-#)
-
-#IF(ANDROID)
-#  ICMAKER_SYSTEM_DEPENDENCIES(-llog)
-#ENDIF()
-
-#ICMAKER_BUILD_LIBRARY()
-#ICMAKER_INSTALL_HEADERS(${icmaker_target})

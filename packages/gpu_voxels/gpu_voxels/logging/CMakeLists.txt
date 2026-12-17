@@ -69,4 +69,3 @@ install(
 )
 
 #add_subdirectory(tests)
-#ICMAKER_INCLUDE_DIRECTORIES(${GPU_VOXELS_INCLUDE_DIRS})

@@ -81,7 +81,4 @@ install(
 )
 
 #add_subdirectory(tests)
-#ICMAKER_INCLUDE_DIRECTORIES(${GPU_VOXELS_INCLUDE_DIRS})
-
-#SET(ICMAKER_CUDA_CPPDEFINES ${ICMAKER_CUDA_CPPDEFINES} --ptxas-options=-v)
 #add_definitions(-DIC_PERFORMANCE_MONITOR)

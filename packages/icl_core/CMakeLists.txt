@@ -16,8 +16,6 @@
 #set(ICL_CORE_IDL_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src" CACHE INTERNAL "")
 #set(ICL_CORE_IDE_FOLDER "icl_core")
 
-#ICMAKER_REGISTER_PACKAGE(icl_core)
-
 add_subdirectory(icl_core)
 
 #need to generate this header here because of circular dependencies

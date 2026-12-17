@@ -58,8 +58,3 @@ install(
 )
 
 # this is for emacs file handling -*- mode: cmake; indent-tabs-mode: nil -*-
-
-# Include files here that are needed when the package is installed.
-#ICMAKER_INSTALL_HEADER_EXTRAS(gpu_voxels/primitive_array/kernels
-#  kernels/PrimitiveArrayOperations.h
-#)

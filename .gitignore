@@ -402,5 +402,4 @@ Intermediate/
 *.7z
 vcpkg_installed/
 !packages/**
-packages/gpu_voxels/models/franka model/**
 build/**
