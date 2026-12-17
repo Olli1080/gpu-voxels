@@ -63,7 +63,7 @@
  * <li>The software is an interchangeable library (ICL) running within FZIs ic_workspace. ic means, it can run in whatever environment, e.g. as a ROS-node, as a MCA-module or as a standalone program.</li>
  * <li>ICLs are made to be platform independent. Therefore it should be possible to run gpu-voxels natively on the Mac. We never tried though…</li>
  * <li>We build it with FZIs <em>icmaker</em>, which is a comfort layer on top of <em>cmake</em>, comparable to ROS <em>catkin</em></li>
- * <li>gpu_voxels depends on the basic library<em> icl_core</em> (OS independent comfort layer that implements logging, config, …) which is delivered with the code.</li>
+ * <li>The stream logging macros (<em>LOGGING_INFO</em> etc.) of the CUDA backend are part of the library (<em>gpu_voxels/logging/logging.h</em>); their output is written with spdlog (vcpkg). The vendored <em>icl_core</em> was removed.</li>
  * <li>There exist a lot more ICLs, making autonomous cars drive, Marsrovers explore, walking machines walk… Some of them will become OpenSource sooner or later.</li>
  * </ul>
  *
@@ -206,7 +206,6 @@ hermann-local@ids-isabel-2:~/src/ic_workspace_open_source/build$ cmake ..
  *
  * \section link_troubleshooting Troubleshooting
  * <ul>
- * <li>You get errors like <em>No os_mem implementation defined for this platform.</em> when including ICL headers in your own project? ==> You are missing a precompiler define. Add <em>add_definitions( ${icl_core_DEFINITIONS} ${gpu_voxels_DEFINITIONS} )</em> to your own <em>CMakeLists.txt</em></li>
  * </ul>
  *
  */
