@@ -7,16 +7,53 @@
 
 #ifdef GVL_WITH_KINECT
 
+#include <atomic>
+#include <chrono>
 #include <cstring>
+#include <thread>
 
 #include <libfreenect2/frame_listener_impl.h>
 #include <libfreenect2/libfreenect2.hpp>
 
 namespace gpu_voxels::vulkan
 {
+	namespace
+	{
+		// With the UsbDk driver (libfreenect2 selects it on Windows) a Kinect that was opened, even only to read its serial number, is gone
+		// from the bus for about 100 - 200 ms after it was closed: an enumeration right after another one finds no device (measured
+		// 2026-12-17, GTX 1060 machine: 0 ms pause: 0 devices, 200 ms and more: 1 device). Every Freenect2 object of this file therefore
+		// notes when it was released, and the next one waits until kSettle has passed.
+		constexpr auto kSettle = std::chrono::milliseconds(300);
+		std::atomic<std::chrono::steady_clock::rep> g_last_release{ 0 };
+
+		void wait_for_the_bus()
+		{
+			const auto last = std::chrono::steady_clock::time_point(std::chrono::steady_clock::duration(g_last_release.load()));
+			if (last.time_since_epoch().count() == 0)
+				return;
+			const auto remaining = last + kSettle - std::chrono::steady_clock::now();
+			if (remaining > std::chrono::steady_clock::duration::zero())
+				std::this_thread::sleep_for(remaining);
+		}
+
+		/// A libfreenect2 context that waits for the bus before it enumerates and notes its release (the mark is declared first, so it is
+		/// set after the context is destroyed).
+		struct Context
+		{
+			struct ReleaseMark
+			{
+				~ReleaseMark() { g_last_release.store(std::chrono::steady_clock::now().time_since_epoch().count()); }
+			} release_mark;
+			libfreenect2::Freenect2 freenect2;
+
+			Context() { wait_for_the_bus(); }
+		};
+	}
+
 	struct KinectV2::Impl
 	{
-		libfreenect2::Freenect2 freenect2; // must outlive the device
+		Context context;
+		libfreenect2::Freenect2& freenect2 = context.freenect2; // must outlive the device
 		libfreenect2::Freenect2Device* device = nullptr;
 		libfreenect2::SyncMultiFrameListener listener{ libfreenect2::Frame::Depth };
 		std::string serial;
@@ -37,17 +74,17 @@ namespace gpu_voxels::vulkan
 
 	int KinectV2::device_count()
 	{
-		libfreenect2::Freenect2 freenect2;
-		return freenect2.enumerateDevices();
+		Context context;
+		return context.freenect2.enumerateDevices();
 	}
 
 	std::vector<std::string> KinectV2::serial_numbers()
 	{
-		libfreenect2::Freenect2 freenect2;
-		const int count = freenect2.enumerateDevices();
+		Context context;
+		const int count = context.freenect2.enumerateDevices();
 		std::vector<std::string> serials;
 		for (int i = 0; i < count; ++i)
-			serials.push_back(freenect2.getDeviceSerialNumber(i));
+			serials.push_back(context.freenect2.getDeviceSerialNumber(i));
 		return serials;
 	}
 

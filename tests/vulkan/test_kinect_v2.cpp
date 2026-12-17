@@ -17,6 +17,15 @@ TEST(KinectV2, EnumerationAgreesWithItself)
 	EXPECT_EQ(KinectV2::serial_numbers().size(), static_cast<size_t>(count));
 }
 
+// With a device and the UsbDk driver an enumeration right after another one used to find nothing (the device is off the bus for ~150 ms after it was closed).
+TEST(KinectV2, EnumerationsRightAfterEachOtherAgree)
+{
+	const auto first = KinectV2::serial_numbers();
+	for (int i = 0; i < 4; ++i)
+		EXPECT_EQ(KinectV2::serial_numbers(), first) << "enumeration " << i;
+	EXPECT_EQ(KinectV2::device_count(), static_cast<int>(first.size()));
+}
+
 TEST(KinectV2, UnknownSerialNumberIsRefused)
 {
 	KinectV2::Options options;
