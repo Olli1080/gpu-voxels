@@ -36,10 +36,20 @@ add_executable(gvl_viewer src/viewer_main.cpp)
 target_link_libraries(gvl_viewer PRIVATE ${PROJECT_NAME})
 target_compile_features(gvl_viewer PRIVATE cxx_std_20)
 
+# The live Kinect v2 demo (the Vulkan version of DistanceKinectDemo): needs the Kinect device class (option GVL_WITH_KINECT).
+set(GVL_KINECT_DEMO_TARGETS "")
+if(GVL_WITH_KINECT)
+  add_executable(gvl_kinect_demo src/kinect_demo_main.cpp)
+  target_link_libraries(gvl_kinect_demo PRIVATE ${PROJECT_NAME})
+  target_compile_features(gvl_kinect_demo PRIVATE cxx_std_20)
+  set(GVL_KINECT_DEMO_TARGETS gvl_kinect_demo)
+endif()
+
 install(
   TARGETS
     ${PROJECT_NAME}
     gvl_viewer
+    ${GVL_KINECT_DEMO_TARGETS}
   EXPORT
     gpu_voxels-targets
   LIBRARY
