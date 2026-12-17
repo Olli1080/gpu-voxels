@@ -118,6 +118,7 @@ gvl_embed_shaders(${PROJECT_NAME}
     shaders/dist_extract.comp
     shaders/dist_insert.comp
     shaders/dist_merge_occupied.comp
+    shaders/dist_jump_flood.comp
     shaders/dist_query.comp
     shaders/fill_iota.comp
     shaders/list_bitcheck.comp

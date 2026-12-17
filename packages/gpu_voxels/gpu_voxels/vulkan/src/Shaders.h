@@ -158,6 +158,8 @@ namespace gpu_voxels::vulkan::shaders
 	extern const std::size_t dist_insert_comp_words;
 	extern const uint32_t dist_merge_occupied_comp[];
 	extern const std::size_t dist_merge_occupied_comp_words;
+	extern const uint32_t dist_jump_flood_comp[];
+	extern const std::size_t dist_jump_flood_comp_words;
 	extern const uint32_t dist_query_comp[];
 	extern const std::size_t dist_query_comp_words;
 	extern const uint32_t pba_p1_flood_comp[];

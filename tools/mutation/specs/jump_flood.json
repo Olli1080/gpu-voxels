@@ -1,0 +1,140 @@
+[
+ {
+  "name": "J1 first step too small",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "(std::max({ dimensions_.x, dimensions_.y, dimensions_.z }) + 1) / 2)",
+  "new": "std::max({ dimensions_.x, dimensions_.y, dimensions_.z }) / 2)"
+ },
+ {
+  "name": "J2 tie: the last neighbour wins",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "new_distance < min_distance",
+  "new": "new_distance <= min_distance"
+ },
+ {
+  "name": "J3 candidate x may be uninitialised",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "if (o.x != UNINIT && new_distance < min_distance && o.y != UNINIT && o.z != UNINIT)",
+  "new": "if (new_distance < min_distance && o.y != UNINIT && o.z != UNINIT)"
+ },
+ {
+  "name": "J4 candidate y may be uninitialised",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "&& o.y != UNINIT && o.z != UNINIT)",
+  "new": "&& o.z != UNINIT)"
+ },
+ {
+  "name": "J5 candidate z may be uninitialised",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "&& o.y != UNINIT && o.z != UNINIT)",
+  "new": "&& o.y != UNINIT)"
+ },
+ {
+  "name": "J6 neighbour x beyond the map",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "if (x < 0 || x >= dim.x)",
+  "new": "if (x < 0 || x > dim.x)"
+ },
+ {
+  "name": "J7 neighbour y beyond the map",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "if (y < 0 || y >= dim.y)",
+  "new": "if (y < 0 || y > dim.y)"
+ },
+ {
+  "name": "J8 neighbour z beyond the map",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "if (z < 0 || z >= dim.z)",
+  "new": "if (z < 0 || z > dim.z)"
+ },
+ {
+  "name": "J9 result copied back at the wrong parity",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "if (output != 1) // an odd number",
+  "new": "if (output != 0) // an odd number"
+ },
+ {
+  "name": "J10 steps counted down by one",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "for (int32_t step = starting_step; step > 0; step /= 2)",
+  "new": "for (int32_t step = starting_step; step > 0; step -= 1)"
+ },
+ {
+  "name": "J11 odd y accepted",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "if (dimensions_.x % 2 != 0 || dimensions_.y % 2 != 0)",
+  "new": "if (dimensions_.x % 2 != 0)"
+ },
+ {
+  "name": "J12 odd x accepted",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "if (dimensions_.x % 2 != 0 || dimensions_.y % 2 != 0)",
+  "new": "if (dimensions_.y % 2 != 0)"
+ },
+ {
+  "name": "J13 neighbours in z visited from the other side (ties)",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "for (int sz = -pc.step_width; sz <= pc.step_width; sz += pc.step_width)",
+  "new": "for (int sz = pc.step_width; sz >= -pc.step_width; sz -= pc.step_width)"
+ },
+ {
+  "name": "J14 neighbours in x visited from the other side (ties)",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/dist_jump_flood.comp",
+  "old": "for (int sx = -pc.step_width; sx <= pc.step_width; sx += pc.step_width)",
+  "new": "for (int sx = pc.step_width; sx >= -pc.step_width; sx -= pc.step_width)"
+ },
+ {
+  "name": "D1 differences: obstacle z of the second map not checked",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "|| ob.x == u || ob.y == u || ob.z == u)",
+  "new": "|| ob.x == u || ob.y == u)"
+ },
+ {
+  "name": "D2 differences: obstacle x of the first map not checked",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "if (oa.x == u || oa.y == u || oa.z == u",
+  "new": "if (oa.y == u || oa.z == u"
+ },
+ {
+  "name": "D3 differences: no absolute value",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "difference = d < 0 ? -d : d;",
+  "new": "difference = d;"
+ },
+ {
+  "name": "D4 differences: count of differences > 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "result.count += difference != 0 ? 1u : 0u;",
+  "new": "result.count += difference > 1 ? 1u : 0u;"
+ },
+ {
+  "name": "D5 differences: smallest instead of largest error",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "result.max_error = std::max(result.max_error, difference);",
+  "new": "result.max_error = std::min(result.max_error, difference);"
+ },
+ {
+  "name": "D6 differences: sum overwritten",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "result.sum += difference;",
+  "new": "result.sum = difference;"
+ },
+ {
+  "name": "D7 differences: x position taken modulo dim_y",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "const Coord3ui pos{ static_cast<uint32_t>(i % dimensions_.x),",
+  "new": "const Coord3ui pos{ static_cast<uint32_t>(i % dimensions_.y),"
+ },
+ {
+  "name": "D8 differences: dimensions not checked",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "if (!(other.dimensions_ == dimensions_))",
+  "new": "if (false)"
+ },
+ {
+  "name": "D9 differences: second distance not a root",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/src/DistanceVoxelMap.cpp",
+  "old": "const double rb = std::sqrt(static_cast<double>(squared_distance_of(b[i], pos)));",
+  "new": "const double rb = static_cast<double>(squared_distance_of(b[i], pos));"
+ }
+]

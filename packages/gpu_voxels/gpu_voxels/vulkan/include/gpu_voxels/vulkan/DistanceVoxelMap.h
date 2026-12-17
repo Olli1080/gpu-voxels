@@ -100,6 +100,28 @@ namespace gpu_voxels::vulkan
 		/// obstacles the choice is deterministic but unspecified. Without any obstacle all voxels stay uninitialised.
 		void compute_distances(DistanceAlgorithm algorithm = DistanceAlgorithm::Exact, const ParallelBandingOptions& pba = {});
 
+		/// CUDA jumpFlood3D: jump flooding on the CURRENT content of the map (an approximation: a voxel can end up with an obstacle that is not
+		/// the nearest). Steps (max(dim) + 1) / 2, halved down to 1; in every step a voxel that is not an obstacle itself looks at its 26 neighbours
+		/// at that distance and takes the obstacle that is strictly nearer (the first one wins on a tie, neighbours in x, y, z order). Unlike
+		/// compute_distances() it keeps what the map holds (obstacles = voxels with their own position, and any earlier result), so it can refine
+		/// the result of another algorithm. Needs a second buffer of the map size while it runs.
+		/// \throws VulkanError if dim_x or dim_y is odd (CUDA logs an error and does nothing)
+		void jump_flood();
+
+		/// Result of differences(): the absolute differences of the distances (square roots of the squared distances) of two maps.
+		struct DistanceDifference
+		{
+			double sum = 0.0;        ///< sum of the absolute differences
+			uint32_t count = 0;      ///< number of voxels whose distances differ
+			double max_error = 0.0;  ///< largest absolute difference
+			bool operator==(const DistanceDifference&) const = default;
+		};
+		/// CUDA differences3D: compares this map with `other` voxel by voxel. A voxel pair where either map has no obstacle (any coordinate 1023)
+		/// counts as a difference of kMaxObstacleDistance (2147483647). The sum is added in index order (CUDA adds in the order of a parallel
+		/// reduction, so the last bits of the sum can differ; count and max_error are exact).
+		/// \throws VulkanError if the dimensions differ (CUDA reads out of bounds) or `other` belongs to another context
+		[[nodiscard]] DistanceDifference differences(const DistanceVoxelMap& other) const;
+
 		/// CUDA DistanceVoxel::squaredObstacleDistance of one voxel (kMaxObstacleDistance if uninitialised).
 		/// \throws VulkanError if the position lies outside the map
 		[[nodiscard]] int32_t squared_obstacle_distance(Coord3ui position) const;

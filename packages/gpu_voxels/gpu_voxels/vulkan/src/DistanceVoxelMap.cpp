@@ -28,6 +28,7 @@ namespace gpu_voxels::vulkan
 		struct LinePush { uint32_t dim_x, dim_y, dim_z, lines, axis; };
 		struct ExtractPush { uint32_t dim_x, dim_y, dim_z, voxel_count; int32_t radius; };
 		struct QueryPush { uint32_t dim_x, dim_y, dim_z, count; };
+		struct JumpFloodPush { uint32_t dim_x, dim_y, dim_z; int32_t step_width; };
 		struct PbaBandPush { uint32_t nx, ny, nz, band_size, count; };
 		struct PbaStackPush { uint32_t nx, ny, nz, band_size, count, bands; };
 		struct PbaDistancePush { uint32_t nx, ny, nz, band_count; };
@@ -67,7 +68,8 @@ namespace gpu_voxels::vulkan
 			  edt_z(context, GVL_SHADER_SPAN(dist_edt_z_comp), 3, sizeof(ZPush)),
 			  edt_line(context, GVL_SHADER_SPAN(dist_edt_line_comp), 4, sizeof(LinePush)),
 			  extract(context, GVL_SHADER_SPAN(dist_extract_comp), 2, sizeof(ExtractPush)),
-			  query(context, GVL_SHADER_SPAN(dist_query_comp), 3, sizeof(QueryPush))
+			  query(context, GVL_SHADER_SPAN(dist_query_comp), 3, sizeof(QueryPush)),
+			  jump_flood(context, GVL_SHADER_SPAN(dist_jump_flood_comp), 2, sizeof(JumpFloodPush))
 		{
 		}
 
@@ -77,6 +79,7 @@ namespace gpu_voxels::vulkan
 		ComputePipeline edt_line;
 		ComputePipeline extract;
 		ComputePipeline query;
+		ComputePipeline jump_flood;
 	};
 
 	struct DistanceVoxelMap::PbaKernels
@@ -232,6 +235,61 @@ namespace gpu_voxels::vulkan
 			compute_parallel_banding(pba);
 		else
 			compute_exact();
+	}
+
+	void DistanceVoxelMap::jump_flood()
+	{
+		if (dimensions_.x % 2 != 0 || dimensions_.y % 2 != 0)
+			throw VulkanError("DistanceVoxelMap::jump_flood: dim_x and dim_y must be even (as in CUDA jumpFlood3D)");
+		const uint64_t bytes = voxel_count() * sizeof(uint32_t);
+		DeviceBuffer scratch(*context_, bytes);
+		scratch.fill(DistanceVoxelMap::uninitialised_word());
+		DeviceBuffer* buffers[2] = { &voxels_, &scratch };
+		const int32_t starting_step = static_cast<int32_t>((std::max({ dimensions_.x, dimensions_.y, dimensions_.z }) + 1) / 2);
+		const uint32_t groups = group_count(*context_, voxel_count());
+		CommandBatch batch(*context_);
+		int output = 1; // CUDA: the first step reads the map and writes the second buffer
+		for (int32_t step = starting_step; step > 0; step /= 2)
+		{
+			batch.dispatch(kernels_->jump_flood, { buffers[1 - output], buffers[output] }, groups, JumpFloodPush{ dimensions_.x, dimensions_.y, dimensions_.z, step });
+			batch.barrier();
+			output = 1 - output;
+		}
+		if (output != 1) // an odd number of steps: the result is in the second buffer
+			batch.copy(scratch, voxels_, bytes);
+		batch.submit_and_wait();
+	}
+
+	DistanceVoxelMap::DistanceDifference DistanceVoxelMap::differences(const DistanceVoxelMap& other) const
+	{
+		if (other.context_ != context_)
+			throw VulkanError("DistanceVoxelMap::differences: different contexts");
+		if (!(other.dimensions_ == dimensions_))
+			throw VulkanError("DistanceVoxelMap::differences: the dimensions differ");
+		const std::vector<uint32_t> a = download_words();
+		const std::vector<uint32_t> b = other.download_words();
+		DistanceDifference result;
+		for (uint64_t i = 0; i < a.size(); ++i)
+		{
+			const Coord3ui pos{ static_cast<uint32_t>(i % dimensions_.x), static_cast<uint32_t>((i / dimensions_.x) % dimensions_.y),
+				static_cast<uint32_t>(i / (static_cast<uint64_t>(dimensions_.x) * dimensions_.y)) };
+			const Coord3ui oa = unpack(a[i]), ob = unpack(b[i]);
+			constexpr uint32_t u = kUninitialisedCoordinate;
+			double difference;
+			if (oa.x == u || oa.y == u || oa.z == u || ob.x == u || ob.y == u || ob.z == u)
+				difference = static_cast<double>(kMaxObstacleDistance);
+			else
+			{
+				const double ra = std::sqrt(static_cast<double>(squared_distance_of(a[i], pos)));
+				const double rb = std::sqrt(static_cast<double>(squared_distance_of(b[i], pos)));
+				const double d = ra - rb;
+				difference = d < 0 ? -d : d;
+			}
+			result.sum += difference;
+			result.count += difference != 0 ? 1u : 0u;
+			result.max_error = std::max(result.max_error, difference);
+		}
+		return result;
 	}
 
 	void DistanceVoxelMap::compute_exact()

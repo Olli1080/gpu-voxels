@@ -1,0 +1,71 @@
+#version 450
+// Jump flooding step of the DistanceVoxelMap (CUDA kernelJumpFlood3D): every voxel that is not an obstacle itself takes over the
+// obstacle of the nearest of its 26 neighbours at distance step_width (and keeps its own obstacle if that is nearer).
+// Reads `src`, writes every voxel of `dst`.
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer Src { uint src[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer Dst { uint dst[]; };
+layout(push_constant) uniform Push { uint dim_x; uint dim_y; uint dim_z; int step_width; } pc;
+
+const int UNINIT = 1023;
+const int MAX_DISTANCE = 2147483647;
+
+ivec3 obstacle_of(uint word) { return ivec3(int(word & 1023u), int((word >> 10) & 1023u), int(word >> 20)); }
+
+// DistanceVoxel::squaredObstacleDistance
+int squared_distance(uint word, ivec3 pos)
+{
+    const ivec3 o = obstacle_of(word);
+    if (pos.x == UNINIT || pos.y == UNINIT || pos.z == UNINIT || o.x == UNINIT || o.y == UNINIT || o.z == UNINIT)
+        return MAX_DISTANCE;
+    const ivec3 d = pos - o;
+    return d.x * d.x + d.y * d.y + d.z * d.z;
+}
+
+void main()
+{
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    const uint count = pc.dim_x * pc.dim_y * pc.dim_z;
+    const ivec3 dim = ivec3(pc.dim_x, pc.dim_y, pc.dim_z);
+    for (uint i = gl_GlobalInvocationID.x; i < count; i += stride)
+    {
+        const ivec3 pos = ivec3(int(i % pc.dim_x), int((i / pc.dim_x) % pc.dim_y), int((i / (pc.dim_x * pc.dim_y)) % pc.dim_z));
+        uint min_voxel = src[i];
+        if (squared_distance(min_voxel, pos) == 0)
+        {
+            dst[i] = min_voxel; // an obstacle: no other obstacle can be closer
+            continue;
+        }
+        for (int sx = -pc.step_width; sx <= pc.step_width; sx += pc.step_width)
+        {
+            const int x = pos.x + sx;
+            if (x < 0 || x >= dim.x)
+                continue;
+            for (int sy = -pc.step_width; sy <= pc.step_width; sy += pc.step_width)
+            {
+                const int y = pos.y + sy;
+                if (y < 0 || y >= dim.y)
+                    continue;
+                for (int sz = -pc.step_width; sz <= pc.step_width; sz += pc.step_width)
+                {
+                    const int z = pos.z + sz;
+                    if (z < 0 || z >= dim.z)
+                        continue;
+                    if (sx == 0 && sy == 0 && sz == 0)
+                        continue;
+                    // CUDA updateMinVoxel
+                    const int min_distance = squared_distance(min_voxel, pos);
+                    if (min_distance == 0)
+                        continue;
+                    const uint candidate = src[(uint(z) * pc.dim_y + uint(y)) * pc.dim_x + uint(x)];
+                    const ivec3 o = obstacle_of(candidate);
+                    const ivec3 d = pos - o;
+                    const int new_distance = d.x * d.x + d.y * d.y + d.z * d.z;
+                    if (o.x != UNINIT && new_distance < min_distance && o.y != UNINIT && o.z != UNINIT)
+                        min_voxel = candidate;
+                }
+            }
+        }
+        dst[i] = min_voxel;
+    }
+}

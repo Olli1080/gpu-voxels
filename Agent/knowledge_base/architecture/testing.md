@@ -16,6 +16,9 @@
 2. GoogleTest is the framework for gpu_voxels tests (user decision, matches REACH). The vendored `icl_core` keeps its own Boost.Test suites (`ts_icl_core_config`; the case-less `ts_icl_core` was deleted on 2026-11-05, K18); they are built only when `BUILD_TESTS` is ON and the CUDA backend is on (since 2026-11-05 icl_core is not built otherwise).
 3. Tests must have an independent reference (see [definition_of_done.md](../../agent_policies/definition_of_done.md)); a regression test's comment names the bug/commit.
 
+## Quick runs while working (since 2026-12-17)
+`powershell tools/quick_test.ps1 -Filter '*Suite*'` or `-Changed`: one process, both GPUs, without the four slow cases; options in [tools/README.md](../../../tools/README.md). The full `ctest` (about 13 min) is for the end of a task.
+
 ## Running (Windows, Visual Studio generator)
 ```
 ctest --test-dir build/<dir> -C Debug -LE performance --output-on-failure
