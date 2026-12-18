@@ -191,6 +191,7 @@ namespace gpu_voxels::vulkan
 		std::vector<Level> levels; ///< index = level
 		bool host_garbage_count = false; ///< test hook: count the garbage with the host walk only
 		mutable uint64_t garbage_fallbacks = 0; ///< test hook: how often the GPU count gave up and the host walk was used
+		bool has_data = false;         ///< CUDA `NTree::m_has_data`: set by a build and by an insert, cleared by make_empty; an insert_point_cloud into a tree without data is a build
 		bool may_have_garbage = false; ///< an insert replaced a child pointer: blocks may be allocated but unreachable (counted by a walk)
 		uint32_t voxels = 0;
 		uint64_t dropped = 0;
@@ -217,6 +218,7 @@ namespace gpu_voxels::vulkan
 			std::vector<uint8_t> block(inner_block_bytes(kind), 0);
 			HostNode root = filler(kind, kRootLevel);
 			root.status = kUnknown; // an empty tree: nothing was built, nothing is static
+			has_data = false;
 			encode_inner(kind, block.data(), 0, root);
 			for (uint32_t s = 1; s < 8; ++s)
 				encode_inner(kind, block.data(), s, filler(kind, kRootLevel));
@@ -311,6 +313,7 @@ namespace gpu_voxels::vulkan
 			levels = std::move(built);
 			may_have_garbage = false;
 			voxels = distinct;
+			has_data = true;
 		}
 
 		void build_coordinates(std::span<const OctreeVoxel> input)
@@ -487,6 +490,7 @@ namespace gpu_voxels::vulkan
 				DeviceBuffer root_buffer(context, root_block.size());
 				root_buffer.upload(root_block.data(), root_block.size());
 				add_chunk(kRootLevel, 1, std::move(root_buffer));
+				has_data = true;
 			}
 			catch (...)
 			{
@@ -605,7 +609,13 @@ namespace gpu_voxels::vulkan
 		{
 			uint32_t count = 0, dropped_now = 0;
 			DeviceBuffer ids = sorted_point_ids(points, first, n, count, dropped_now);
-			if (count > 0)
+			if (count > 0 && !has_data && datum == OctreeDatum::Occupied)
+			{
+				// CUDA GvlNTree::insertVoxelData: a tree that holds no data is filled by build() (every node STATIC_MAP), only a tree with data takes the insert (DYNAMIC_MAP)
+				reset_chunks();
+				build_sorted(ids, count);
+			}
+			else if (count > 0)
 			{
 				insert_sorted(ids, count, 0, datum, OctreeInsertMode::Hard);
 				note_pending(count, true);
@@ -1080,6 +1090,7 @@ namespace gpu_voxels::vulkan
 		/// blocks (heads + scan per level), linking and the final kernel in one batch.
 		void insert_sorted(DeviceBuffer& id_buffer, uint32_t n, uint32_t target, OctreeDatum datum, OctreeInsertMode mode, const DeviceBuffer* values = nullptr)
 		{
+			has_data = true;
 			DeviceBuffer no_values(context, 4); // `values`: one int32 occupancy per id for a probabilistic tree (slice S6f-4), replaces the constant of the datum
 			DeviceBuffer info(context, uint64_t(n) * 16), stats(context, 16 * 4);
 			{

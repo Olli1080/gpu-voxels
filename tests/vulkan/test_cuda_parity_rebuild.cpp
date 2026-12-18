@@ -361,3 +361,20 @@ TEST_F(VulkanTest, CudaParityOctreeRebuild)
 		EXPECT_EQ(vulkan.substr(vulkan.find(" count=")), cuda_marked[0].substr(cuda_marked[0].find(" count="))) << vulkan;
 	}
 }
+
+// K36 / insertVoxelData: CUDA's GvlNTree fills an EMPTY tree with build() (all nodes STATIC_MAP) and inserts only into a tree that holds data (DYNAMIC). The CUDA golden file was made that way;
+// here every set goes through the public insert_point_cloud, also the first one.
+TEST_F(VulkanTest, CudaParityOctreeFillThroughTheInsertCall)
+{
+	for (const auto kind : { OctreeKind::Deterministic, OctreeKind::Probabilistic })
+	{
+		const std::string name = kind == OctreeKind::Deterministic ? "det" : "prob";
+		SCOPED_TRACE(name);
+		Octree tree(ctx(), kind, 1.0f);
+		for (const auto& set : gvl_parity::octree_insert_calls())
+			tree.insert_point_cloud(to_points(set.points));
+		State mine;
+		lookups("rebuild_" + name + " inserts before", tree, mine);
+		compare(read_lines("octfind rebuild_" + name + " inserts before"), mine.found);
+	}
+}
