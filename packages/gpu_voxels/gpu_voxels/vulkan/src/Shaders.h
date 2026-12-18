@@ -18,6 +18,10 @@ namespace gpu_voxels::vulkan::shaders
 	extern const std::size_t bit_voxel_clear_bits_comp_words;
 	extern const uint32_t bit_voxel_erode_comp[];
 	extern const std::size_t bit_voxel_erode_comp_words;
+	extern const uint32_t bit_voxel_visible_flags_comp[];
+	extern const std::size_t bit_voxel_visible_flags_comp_words;
+	extern const uint32_t bit_voxel_visible_gather_comp[];
+	extern const std::size_t bit_voxel_visible_gather_comp_words;
 	extern const uint32_t bit_voxel_com_comp[];
 	extern const std::size_t bit_voxel_com_comp_words;
 	extern const uint32_t bit_voxel_collide_types_comp[];

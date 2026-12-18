@@ -113,6 +113,8 @@ gvl_embed_shaders(${PROJECT_NAME}
     shaders/bit_voxel_insert_meta.comp
     shaders/bit_voxel_insert_meta_selfcoll.comp
     shaders/bit_voxel_insert_points.comp
+    shaders/bit_voxel_visible_flags.comp
+    shaders/bit_voxel_visible_gather.comp
     shaders/dist_edt_line.comp
     shaders/dist_edt_z.comp
     shaders/dist_extract.comp

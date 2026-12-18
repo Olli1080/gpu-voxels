@@ -1,0 +1,92 @@
+[
+ {
+  "name": "V1 flags: FREE bit counts as occupied",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "uint bits = src[base] & 0xFFFFFFFEu;",
+  "new": "uint bits = src[base] & 0xFFFFFFFFu;"
+ },
+ {
+  "name": "V2 flags: words 1..7 ignored",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "for (uint w = 1u; w < WORDS_PER_VOXEL; ++w)",
+  "new": "for (uint w = 1u; w < 2u; ++w)"
+ },
+ {
+  "name": "V3 flags: upper test x < dim - 2 instead of dim - 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "if (x < dx - 1)",
+  "new": "if (x < dx - 2)"
+ },
+ {
+  "name": "V4 flags: upper test y < dim - 2 instead of dim - 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "if (y < dy - 1)",
+  "new": "if (y < dy - 2)"
+ },
+ {
+  "name": "V5 flags: upper test z < dim - 2 instead of dim - 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "if (z < dz - 1)",
+  "new": "if (z < dz - 2)"
+ },
+ {
+  "name": "V6 flags: lower test x > 0 dropped",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "if (x > 0)\n            res += occupied(uint((z * dy + y) * dx + (x - 1)));",
+  "new": "res += (x > 0) ? occupied(uint((z * dy + y) * dx + (x - 1))) : 1u;"
+ },
+ {
+  "name": "V7 flags: lower test y > 0 dropped",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "if (y > 0)\n            res += occupied(uint((z * dy + (y - 1)) * dx + x));",
+  "new": "res += (y > 0) ? occupied(uint((z * dy + (y - 1)) * dx + x)) : 1u;"
+ },
+ {
+  "name": "V8 flags: lower test z > 0 dropped",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "if (z > 0)\n            res += occupied(uint(((z - 1) * dy + y) * dx + x));",
+  "new": "res += (z > 0) ? occupied(uint(((z - 1) * dy + y) * dx + x)) : 1u;"
+ },
+ {
+  "name": "V9 flags: five occupied neighbours are enough to hide a voxel",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "flags[i] = 1u - res / 6u;",
+  "new": "flags[i] = res >= 5u ? 0u : 1u;"
+ },
+ {
+  "name": "V10 flags: x neighbour at x + 1 read at x - 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "res += occupied(uint((z * dy + y) * dx + (x + 1)));",
+  "new": "res += occupied(uint((z * dy + y) * dx + (x - 1)));"
+ },
+ {
+  "name": "V11 flags: y neighbour at y + 1 read at y - 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "res += occupied(uint((z * dy + (y + 1)) * dx + x));",
+  "new": "res += occupied(uint((z * dy + (y - 1)) * dx + x));"
+ },
+ {
+  "name": "V12 flags: z neighbour at z + 1 read at z - 1",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "res += occupied(uint(((z + 1) * dy + y) * dx + x));",
+  "new": "res += occupied(uint(((z - 1) * dy + y) * dx + x));"
+ },
+ {
+  "name": "V13 flags: empty voxels are flagged too",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_flags.comp",
+  "old": "            flags[i] = 0u;\n            continue;",
+  "new": "            flags[i] = 1u;\n            continue;"
+ },
+ {
+  "name": "V14 gather: y and z swapped",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_gather.comp",
+  "old": "coords[3u * o + 1u] = (i / pc.dim_x) % pc.dim_y;\n        coords[3u * o + 2u] = i / (pc.dim_x * pc.dim_y);",
+  "new": "coords[3u * o + 2u] = (i / pc.dim_x) % pc.dim_y;\n        coords[3u * o + 1u] = i / (pc.dim_x * pc.dim_y);"
+ },
+ {
+  "name": "V15 gather: unflagged voxels write too",
+  "file": "packages/gpu_voxels/gpu_voxels/vulkan/shaders/bit_voxel_visible_gather.comp",
+  "old": "if (flags[i] == 0u)",
+  "new": "if (flags[i] > 1u)"
+ }
+]

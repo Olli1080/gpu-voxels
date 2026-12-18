@@ -10,6 +10,7 @@ gvl_add_test(test_vulkan
     test_cuda_parity_small.cpp
     test_cuda_parity_cloud.cpp
     test_cuda_parity_jfa.cpp
+    test_cuda_parity_visible.cpp
     test_jump_flood.cpp
     test_meta_cloud_names.cpp
     test_small_functions.cpp

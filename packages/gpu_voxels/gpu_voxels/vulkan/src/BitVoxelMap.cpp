@@ -11,6 +11,7 @@
 #include <gpu_voxels/vulkan/CoordinateDilation.h>
 #include <gpu_voxels/vulkan/Log.h>
 #include <gpu_voxels/vulkan/ProbVoxelMap.h>
+#include <gpu_voxels/vulkan/Primitives.h>
 #include <gpu_voxels/vulkan/VoxelList.h>
 
 #include "MapReduce.h"
@@ -30,6 +31,7 @@ namespace gpu_voxels::vulkan
 		struct ClearBitsPush { uint32_t voxel_count; uint32_t mask[8]; };
 		struct ErodePush { uint32_t dim_x, dim_y, dim_z, voxel_count; };
 		struct CenterPush { uint32_t voxel_count, dim_x, dim_y, dim_z, lower_x, lower_y, lower_z, upper_x, upper_y, upper_z; };
+		struct VisiblePush { uint32_t dim_x, dim_y, dim_z, voxel_count; };
 		struct CollidePush { uint32_t voxel_count, dim_x, dim_y, dim_z; int32_t off_x, off_y, off_z; };
 		struct CollideTypesPush { uint32_t voxel_count, window; };
 		struct ShiftPush { uint32_t voxel_count, shift; };
@@ -60,7 +62,10 @@ namespace gpu_voxels::vulkan
 			  insert_meta_selfcoll(context, GVL_SHADER_SPAN(bit_voxel_insert_meta_selfcoll_comp), 5, sizeof(SelfCollPush)),
 			  clear_bits(context, GVL_SHADER_SPAN(bit_voxel_clear_bits_comp), 1, sizeof(ClearBitsPush)),
 			  erode(context, GVL_SHADER_SPAN(bit_voxel_erode_comp), 3, sizeof(ErodePush)),
-			  center(context, GVL_SHADER_SPAN(bit_voxel_com_comp), 2, sizeof(CenterPush))
+			  center(context, GVL_SHADER_SPAN(bit_voxel_com_comp), 2, sizeof(CenterPush)),
+			  visible_flags(context, GVL_SHADER_SPAN(bit_voxel_visible_flags_comp), 2, sizeof(VisiblePush)),
+			  visible_gather(context, GVL_SHADER_SPAN(bit_voxel_visible_gather_comp), 3, sizeof(VisiblePush)),
+			  primitives(context)
 		{
 		}
 
@@ -76,6 +81,9 @@ namespace gpu_voxels::vulkan
 		ComputePipeline clear_bits;
 		ComputePipeline erode;
 		ComputePipeline center;
+		ComputePipeline visible_flags;
+		ComputePipeline visible_gather;
+		Primitives primitives;
 	};
 
 	BitVoxelMap::BitVoxelMap(Context& context, Dim3ui dimensions, float voxel_side_length)
@@ -191,6 +199,40 @@ namespace gpu_voxels::vulkan
 	std::optional<Point3f> BitVoxelMap::center_of_mass() const
 	{
 		return center_of_mass(Coord3ui{ 0, 0, 0 }, Coord3ui{ dimensions_.x, dimensions_.y, dimensions_.z });
+	}
+
+	std::vector<Coord3ui> BitVoxelMap::extract_visual_voxels() const
+	{
+		if (voxel_count() > Primitives::kMaxElements)
+			throw VulkanError("BitVoxelMap::extract_visual_voxels: maps with more than 2^24 voxels are not supported yet");
+		const uint32_t n = static_cast<uint32_t>(voxel_count());
+		DeviceBuffer flags(context_, sizeof(uint32_t) * n);
+		DeviceBuffer pos(context_, sizeof(uint32_t) * n);
+		KeepAlive keep_alive;
+		{
+			CommandBatch batch(context_);
+			batch.dispatch(kernels_->visible_flags, { &voxels_, &flags }, group_count(context_, n), VisiblePush{ dimensions_.x, dimensions_.y, dimensions_.z, n });
+			batch.barrier();
+			kernels_->primitives.record_exclusive_scan(batch, flags, pos, n, keep_alive);
+			batch.submit_and_wait();
+		}
+		// The exclusive scan plus the flag of the last voxel is the number of visible voxels.
+		uint32_t last_flag = 0;
+		uint32_t last_pos = 0;
+		const uint64_t last = static_cast<uint64_t>(n - 1) * sizeof(uint32_t);
+		flags.download(&last_flag, sizeof(uint32_t), last);
+		pos.download(&last_pos, sizeof(uint32_t), last);
+		const uint32_t found = last_flag + last_pos;
+		if (found == 0)
+			return {};
+
+		DeviceBuffer coordinates(context_, sizeof(Coord3ui) * found);
+		{
+			CommandBatch batch(context_);
+			batch.dispatch(kernels_->visible_gather, { &flags, &pos, &coordinates }, group_count(context_, n), VisiblePush{ dimensions_.x, dimensions_.y, dimensions_.z, n });
+			batch.submit_and_wait();
+		}
+		return coordinates.download_vector<Coord3ui>(found);
 	}
 
 	uint32_t BitVoxelMap::insert_point_cloud(std::span<const Point3f> points, uint8_t meaning)

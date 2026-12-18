@@ -1,0 +1,54 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#include "bit_voxel_common.glsl"
+// CUDA CullHiddenVoxels on a BitVoxelMap: flags[i] = 1 if voxel i is occupied (any bit except eBVM_FREE, CUDA BitVoxel::isOccupied(0)) and NOT
+// surrounded on all six sides by occupied voxels. CUDA adds the occupancy of the neighbour at x-1 if x > 0, at x+1 if x < dim_x - 1 (and the same for
+// y and z), divides the sum by 6 (integer) and returns 1 - sum / 6. The CUDA test used `dim - 2` until it was fixed on 2026-12-18 (K60: the two last
+// layers were always returned, and for a dimension of 1 the unsigned `dim - 2` wrapped); the golden file of that version is
+// tests/cuda_parity/golden/visible_cuda_unfixed_upper_faces.txt.
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer Src { uint src[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer Flags { uint flags[]; };
+layout(push_constant) uniform Push { uint dim_x; uint dim_y; uint dim_z; uint voxel_count; } pc;
+
+uint occupied(uint voxel)
+{
+    const uint base = voxel * WORDS_PER_VOXEL;
+    uint bits = src[base] & 0xFFFFFFFEu;
+    for (uint w = 1u; w < WORDS_PER_VOXEL; ++w)
+        bits |= src[base + w];
+    return bits != 0u ? 1u : 0u;
+}
+
+void main()
+{
+    const uint stride = gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    const int dx = int(pc.dim_x);
+    const int dy = int(pc.dim_y);
+    const int dz = int(pc.dim_z);
+    for (uint i = gl_GlobalInvocationID.x; i < pc.voxel_count; i += stride)
+    {
+        if (occupied(i) == 0u)
+        {
+            flags[i] = 0u;
+            continue;
+        }
+        const int x = int(i % pc.dim_x);
+        const int y = int((i / pc.dim_x) % pc.dim_y);
+        const int z = int(i / (pc.dim_x * pc.dim_y));
+        uint res = 0u;
+        if (x > 0)
+            res += occupied(uint((z * dy + y) * dx + (x - 1)));
+        if (x < dx - 1)
+            res += occupied(uint((z * dy + y) * dx + (x + 1)));
+        if (y > 0)
+            res += occupied(uint((z * dy + (y - 1)) * dx + x));
+        if (y < dy - 1)
+            res += occupied(uint((z * dy + (y + 1)) * dx + x));
+        if (z > 0)
+            res += occupied(uint(((z - 1) * dy + y) * dx + x));
+        if (z < dz - 1)
+            res += occupied(uint(((z + 1) * dy + y) * dx + x));
+        flags[i] = 1u - res / 6u;
+    }
+}

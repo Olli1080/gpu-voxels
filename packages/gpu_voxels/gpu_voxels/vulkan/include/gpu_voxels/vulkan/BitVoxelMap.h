@@ -78,6 +78,12 @@ namespace gpu_voxels::vulkan
 		/// The same for the whole map.
 		[[nodiscard]] std::optional<Point3f> center_of_mass() const;
 
+		/// CUDA voxelmap::extract_visual_voxels (CullHiddenVoxels): the coordinates of the occupied voxels (any bit except eBVM_FREE) that do not have an
+		/// occupied voxel on all six sides, in ascending voxel index. A face at the border of the map counts as open. (CUDA tested the upper faces with
+		/// `c < dim - 2` until 2026-12-18, K60; fixed there, so both agree.)
+		/// \throws VulkanError for a map with more than 2^24 voxels (the limit of the scan)
+		[[nodiscard]] std::vector<Coord3ui> extract_visual_voxels() const;
+
 		/// CUDA clone: copies all voxels of `other` into this map (device to device).
 		/// \return false (error logged, this map unchanged, as in CUDA) if the dimensions or the voxel side length differ
 		/// \throws VulkanError if `other` belongs to another context

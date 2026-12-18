@@ -714,20 +714,21 @@ namespace gpu_voxels {
 			if (xyz.x() > 0)
 				res += m_data[getVoxelIndexUnsigned(m_dim, xyz.x() - 1, xyz.y(), xyz.z())];
 			//no else += 1, because we want to keep voxels at the boundary required that there are no negative indices
+				//the upper faces are tested with `< dim - 1` (the last voxel has no neighbour behind it); until 2026-12-18 this was `< dim - 2` (K60: the last two layers were always returned, a dimension of 1 wrapped around)
 
-			if (xyz.x() < m_dim.x() - 2)
+			if (xyz.x() < m_dim.x() - 1)
 				res += m_data[getVoxelIndexUnsigned(m_dim, xyz.x() + 1, xyz.y(), xyz.z())];
 
 			if (xyz.y() > 0)
 				res += m_data[getVoxelIndexUnsigned(m_dim, xyz.x(), xyz.y() - 1, xyz.z())];
 
-			if (xyz.y() < m_dim.y() - 2)
+			if (xyz.y() < m_dim.y() - 1)
 				res += m_data[getVoxelIndexUnsigned(m_dim, xyz.x(), xyz.y() + 1, xyz.z())];
 
 			if (xyz.z() > 0)
 				res += m_data[getVoxelIndexUnsigned(m_dim, xyz.x(), xyz.y(), xyz.z() - 1)];
 
-			if (xyz.z() < m_dim.z() - 2)
+			if (xyz.z() < m_dim.z() - 1)
 				res += m_data[getVoxelIndexUnsigned(m_dim, xyz.x(), xyz.y(), xyz.z() + 1)];
 
 			res /= 6;
