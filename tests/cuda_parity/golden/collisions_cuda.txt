@@ -482,8 +482,8 @@ prob insert 9 meaning=4 unknown=3357 positive=448 negative=220 hash=13e07395a63e
 prob insert 10 meaning=50 unknown=3293 positive=444 negative=291 hash=be7e4b796193dab7 values=-127:6,-125:69,-123:2,-89:3,-79:67,-78:3,-53:2,-29:69,-27:3,-10:63,-9:1,-8:2,-7:1,0:68,1:67,2:68,3:1,42:1,43:4,46:3,61:2,62:4,71:70,72:137,73:7,74:1,96:2,115:3,125:62,126:3,127:9
 prob insert 11 meaning=3 unknown=3305 positive=436 negative=288 hash=2f6cf33e7d7bb22f values=-127:6,-125:69,-123:2,-89:3,-79:66,-78:3,-53:2,-29:68,-27:3,-10:62,-9:1,-8:2,-7:1,0:67,1:66,2:68,3:1,42:1,43:4,46:2,61:2,62:4,71:68,72:135,73:7,74:1,96:2,115:3,125:61,126:2,127:9
 prob insert 12 meaning=1 unknown=3237 positive=506 negative=286 hash=0db9baab4cc86207 values=-127:6,-125:67,-123:2,-89:3,-79:65,-78:3,-53:4,-29:68,-27:3,-10:60,-9:1,-8:2,-7:2,0:67,1:63,2:68,3:1,42:1,43:4,46:2,61:2,62:6,71:66,72:203,73:10,74:1,96:2,115:3,125:59,126:2,127:13
-prob dup meaning=1 points=2 unknown=4095 positive=1 negative=0 hash=937cf20278a1e70d values=72:1
-prob dup meaning=0 points=4 unknown=4095 positive=0 negative=1 hash=ef79566beea087c3 values=-10:1
+prob dup meaning=1 points=2 unknown=4095 positive=1 negative=0 hash=b0565fdd96a3fc50 values=127:1
+prob dup meaning=0 points=4 unknown=4095 positive=0 negative=1 hash=f8f2991a53e2a72d values=-40:1
 mapmap bit x bit thr=1.0 off=0,0,0 count=77 hash=a5cc3c12908af384
 mapmap bit x bit thr=1.0 off=1,0,0 count=82 hash=40b1aa8cebe30b17
 mapmap bit x bit thr=1.0 off=-1,0,0 count=89 hash=cea93a6d99a7a736

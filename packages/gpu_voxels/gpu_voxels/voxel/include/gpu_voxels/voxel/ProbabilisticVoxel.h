@@ -71,6 +71,21 @@ namespace gpu_voxels {
 		Probability updateOccupancy(Probability occupancy);
 
 		/**
+		 * @brief The new occupancy of a voxel with the value \a old after the measurement \a occupancy (the rule of updateOccupancy as a pure function).
+		 */
+		__host__ __device__
+		static Probability updatedOccupancy(Probability old, Probability occupancy);
+
+		/**
+		 * @brief updateOccupancy for a voxel that other threads update at the same time (K24 / K42). On the device it is an atomic read-modify-write
+		 * (a compare-and-swap on the aligned 32 bit word that holds the byte), so no update is lost: the result is the sequence of all updates in some
+		 * order. Only for voxels in global memory (not for a copy on the stack). On the host it is updateOccupancy.
+		 * @return the updated occupancy
+		 */
+		__host__ __device__
+		Probability atomicUpdateOccupancy(Probability occupancy);
+
+		/**
 		 * @brief occupancy Write reference.
 		 * @return
 		 */
@@ -93,6 +108,13 @@ namespace gpu_voxels {
 
 		__host__   __device__
 		void insert(BitVoxelMeaning voxel_meaning);
+
+		/**
+		 * @brief insert for a voxel that other threads insert into at the same time: the same rule as insert(), every update is applied atomically
+		 * (see atomicUpdateOccupancy).
+		 */
+		__host__   __device__
+		void atomicInsert(BitVoxelMeaning voxel_meaning);
 
 		__host__ __device__
 		static ProbabilisticVoxel reduce(ProbabilisticVoxel voxel, ProbabilisticVoxel other_voxel);

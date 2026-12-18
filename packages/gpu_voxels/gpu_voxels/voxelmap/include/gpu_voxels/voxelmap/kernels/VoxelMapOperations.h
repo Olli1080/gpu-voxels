@@ -36,6 +36,22 @@ namespace gpu_voxels
 {
 	namespace voxelmap
 	{
+		/*!
+		 * Insert into a voxel that other threads of the same launch may insert into at the same time (points that fall into the same voxel).
+		 * A probabilistic voxel is updated atomically (K24 / K42: the plain read-modify-write lost all but one of the updates of a voxel);
+		 * the other voxel types set bits or values, where concurrent writers store the same thing.
+		 */
+		template<class Voxel>
+		__device__ __forceinline__ void insertConcurrent(Voxel* voxel, const BitVoxelMeaning voxel_meaning)
+		{
+			voxel->insert(voxel_meaning);
+		}
+
+		__device__ __forceinline__ void insertConcurrent(ProbabilisticVoxel* voxel, const BitVoxelMeaning voxel_meaning)
+		{
+			voxel->atomicInsert(voxel_meaning);
+		}
+
 		/* ------------------ DEVICE FUNCTIONS ------------------ */
 
 		// VoxelMap addressing
@@ -355,7 +371,7 @@ namespace gpu_voxels
 					voxel = getVoxelPtr(voxelmap, dimensions, x, y, z);
 					//voxel->voxelmeaning = eBVM_OCCUPIED;
 
-					voxel->updateOccupancy(cSENSOR_MODEL_FREE);
+					voxel->atomicUpdateOccupancy(cSENSOR_MODEL_FREE);
 
 					//decreaseOccupancy(voxel, cSENSOR_MODEL_FREE); // todo: replace with "free" of sensor model
 

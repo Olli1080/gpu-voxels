@@ -1,0 +1,6 @@
+prob conc free_1000_one_voxel unknown=4095 positive=0 negative=1 hash=c01c0ed260417d22 values=-127:1
+prob conc occupied_5_one_voxel unknown=4095 positive=1 negative=0 hash=bfac5221bba2dcc8 values=127:1
+prob conc plus_one_30_in_100_voxels unknown=3996 positive=100 negative=0 hash=80104b8cc564d125 values=30:100
+prob conc sensor_more_points_than_voxels unknown=0 positive=4096 negative=0 hash=9b730b4d4cc7ba1d values=72:3192,127:904
+prob conc sensor_eight_rays_one_call unknown=4019 positive=8 negative=69 hash=2f75704982f4da95 values=-80:1,-20:2,-10:66,62:8
+prob conc sensor_two_hits_one_voxel unknown=4091 positive=1 negative=4 hash=e1cf5b9671eb8a49 values=-20:4,124:1

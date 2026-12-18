@@ -375,7 +375,7 @@ namespace gvl_parity
 	}
 
 	// ---- scenario 5: ProbVoxelMap::insertSensorData (CUDA) / insert_sensor_data (Vulkan), ray casting and the robot cut ----
-	// One measurement per call: CUDA runs one thread per measurement without atomics, and every ray visits the sensor voxel, so several rays in one call lose
+	// One measurement per call: CUDA before 2026-12-18 ran one thread per measurement without atomics, and every ray visits the sensor voxel, so several rays in one call lost
 	// updates (K42) and would not be a defined input. Every group starts with a fresh map; within a group the calls accumulate (saturation at +-127 included).
 
 	struct SensorCall

@@ -2,7 +2,12 @@
 // nodes marked as colliding). Inputs: parity_rebuild_inputs.h. The output is stored in tests/cuda_parity/golden/rebuild_cuda.txt and compared by
 // tests/vulkan/test_cuda_parity_rebuild.cpp. rebuild() prints the device memory on stdout, so keep only the lines that start with "oct".
 // Usage: cuda_rebuild_dump > rebuild_cuda.txt
+// The dump takes over an hour on one core (the GPU is idle 90 % of the time). Every part is independent (a fresh tree per call, the probe maps are only read):
+// with the environment variable GVL_DUMP_PART=<part> only that part runs, so that the parts can run as separate processes and be concatenated in the order
+// of parts() below (see "parts" at the end of this file). Without the variable everything runs, as before.
 #include <cstdio>
+#include <cstdlib>
+#include <string>
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -92,6 +97,10 @@ namespace
 		return bits;
 	}
 
+	/// The part this process is to run (environment variable GVL_DUMP_PART); empty: all.
+	std::string g_part;
+	bool want(const std::string& part) { return g_part.empty() || g_part == part; }
+
 	struct Probes
 	{
 		voxelmap::BitVectorVoxelMap* bits;
@@ -114,8 +123,12 @@ namespace
 	void coarse(const std::string& kind, MapType type, const Probes& probes)
 	{
 		const auto fresh = [&](int side) { return filled<Tree>(type, octree_collision_tree(side)); };
-		for (const uint32_t level : coarse_levels())
+		const std::vector<uint32_t> levels = coarse_levels();
+		for (std::size_t level_index = 0; level_index < levels.size(); ++level_index)
 		{
+			if (!want("coarse_" + kind + ":" + std::to_string(level_index)))
+				continue;
+			const uint32_t level = levels[level_index];
 			for (const auto& o : coarse_offsets())
 			{
 				const Vector3i offset(o[0], o[1], o[2]);
@@ -181,6 +194,7 @@ namespace
 	void rebuild(const std::string& kind, MapType type, const Probes& probes, bool probabilistic)
 	{
 		const std::string prefix = "rebuild_" + kind + " ";
+		if (want("rebuild_" + kind + ":inserts"))
 		{
 			auto tree = filled<Tree>(type, octree_insert_calls());
 			state<Leaf>(prefix + "inserts before", *tree);
@@ -191,6 +205,8 @@ namespace
 		}
 		for (const uint32_t level : { 0u, 3u })
 		{
+			if (!want("rebuild_" + kind + ":marked" + std::to_string(level)))
+				continue;
 			auto tree = filled<Tree>(type, octree_collision_tree(0));
 			const std::string label = prefix + "marked level=" + std::to_string(level) + " ";
 			tree->template intersect_sparse<true, false, false, BitVectorVoxel>(*probes.bits, nullptr, level, Vector3i(0, 0, 0), nullptr);
@@ -204,10 +220,12 @@ namespace
 			marked(label + "collide_again", *tree, level);
 			marked(label + "extracted_twice", *tree, level);
 		}
-		for (const std::string& wanted : rebuild_sensor_cases(probabilistic))
+		const std::vector<std::string> wanted_cases = rebuild_sensor_cases(probabilistic);
+		for (std::size_t case_index = 0; case_index < wanted_cases.size(); ++case_index)
 			for (const SensorCase& c : sensor_cases())
 			{
-				if (wanted != c.name)
+				const std::string& wanted = wanted_cases[case_index];
+				if (wanted != c.name || !want("rebuild_" + kind + ":sensor" + std::to_string(case_index)))
 					continue;
 				auto tree = std::make_unique<Tree>(1.0f, type);
 				for (const SensorCloud& cloud : c.clouds)
@@ -231,6 +249,22 @@ int main(int argc, char* argv[])
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
 	::gpu_voxels::logging::initialize(argc, argv);
+	if (const char* part = std::getenv("GVL_DUMP_PART"))
+		g_part = part;
+	if (argc > 1 && std::string(argv[1]) == "parts")
+	{
+		// the parts in the order of the output
+		for (const char* kind : { "det", "prob" })
+			for (std::size_t i = 0; i < coarse_levels().size(); ++i)
+				std::printf("coarse_%s:%zu\n", kind, i);
+		for (const char* kind : { "det", "prob" })
+		{
+			std::printf("rebuild_%s:inserts\nrebuild_%s:marked0\nrebuild_%s:marked3\n", kind, kind, kind);
+			for (std::size_t i = 0; i < rebuild_sensor_cases(std::string(kind) == "prob").size(); ++i)
+				std::printf("rebuild_%s:sensor%zu\n", kind, i);
+		}
+		return 0;
+	}
 	GpuVoxelsSharedPtr gvl = GpuVoxels::getInstance();
 	gvl->initialize(kOctDim, kOctDim, kOctDim, 1.0f);
 

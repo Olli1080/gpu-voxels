@@ -160,7 +160,7 @@ namespace gpu_voxels {
 #ifndef DISABLE_STORING_OF_COLLISIONS
 						//      other_map[i].occupancy = 255;
 						//      other_map[i].insert(eBVM_COLLISION); // sets m_occupancy = MAX_PROBABILITY for prob voxels
-						voxelmap[this_index].insert(eBVM_COLLISION); // sets m_occupancy = MAX_PROBABILITY for prob voxels
+						voxelmap[this_index].insert(eBVM_COLLISION); // prob voxels: adds cSENSOR_MODEL_OCCUPIED (+72), it does not set MAX_PROBABILITY
 #endif
 						cache[cache_index] += 1;
 					}
@@ -218,7 +218,7 @@ namespace gpu_voxels {
 #ifndef DISABLE_STORING_OF_COLLISIONS
 					//      other_map[i].occupancy = 255;
 					//      other_map[i].insert(eBVM_COLLISION); // sets m_occupancy = MAX_PROBABILITY for prob voxels
-					voxelmap[i].insert(eBVM_COLLISION); // sets m_occupancy = MAX_PROBABILITY for prob voxels
+					voxelmap[i].insert(eBVM_COLLISION); // prob voxels: adds cSENSOR_MODEL_OCCUPIED (+72), it does not set MAX_PROBABILITY
 #endif
 					cache[cache_index] = temp;
 					cache_num[cache_index] += 1;
@@ -264,7 +264,7 @@ namespace gpu_voxels {
 					&& uint_coords.z() < map_dim.z())
 				{
 					Voxel* voxel = &voxelmap[getVoxelIndexUnsigned(map_dim, uint_coords)];
-					voxel->insert(voxel_meaning);
+					insertConcurrent(voxel, voxel_meaning);
 				}
 				else
 				{
@@ -289,7 +289,7 @@ namespace gpu_voxels {
 					&& uint_coords.z() < map_dim.z())
 				{
 					Voxel* voxel = &voxelmap[getVoxelIndexUnsigned(map_dim, uint_coords)];
-					voxel->insert(voxel_meaning);
+					insertConcurrent(voxel, voxel_meaning);
 				}
 				else
 				{
@@ -330,7 +330,7 @@ namespace gpu_voxels {
 								&& int_neighbor_coords.x() >= 0 && int_neighbor_coords.y() >= 0 && int_neighbor_coords.z() >= 0)
 							{
 								Voxel* voxel = &voxelmap[getVoxelIndexUnsigned(dimensions, Vector3ui((uint32_t)int_neighbor_coords.x(), (uint32_t)int_neighbor_coords.y(), (uint32_t)int_neighbor_coords.z()))];
-								voxel->insert(voxel_meaning);
+								insertConcurrent(voxel, voxel_meaning);
 							}
 						}
 					}
@@ -408,7 +408,7 @@ namespace gpu_voxels {
 					&& uint_coords.z() < dimensions.z())
 				{
 					Voxel* voxel = &voxelmap[getVoxelIndexUnsigned(dimensions, uint_coords)];
-					voxel->insert(voxel_meaning);
+					insertConcurrent(voxel, voxel_meaning);
 
 					//        printf("Inserted Point @(%u,%u,%u) into the voxel map \n",
 					//               integer_coordinates.x,
@@ -452,7 +452,7 @@ namespace gpu_voxels {
 					&& uint_coords.z() < map_dim.z())
 				{
 					Voxel* voxel = &voxelmap[getVoxelIndexUnsigned(map_dim, uint_coords)];
-					voxel->insert(voxel_meanings[sub_cloud]);
+					insertConcurrent(voxel, voxel_meanings[sub_cloud]);
 
 					//        printf("Inserted Point @(%u,%u,%u) with meaning %u into the voxel map \n",
 					//               integer_coordinates.x,
@@ -544,7 +544,8 @@ namespace gpu_voxels {
 				const Vector3f* sensor_data, size_t num_points, bool cut_real_robot,
 				BitVoxel<length>* robotmap, uint32_t bit_index, RayCasting rayCaster)
 		{
-			for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i < voxelmap_size && i < num_points;
+			// The loop used to stop at min(voxelmap_size, num_points): a map with fewer voxels than measurements dropped the rest (K24).
+			for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i < num_points;
 				i += gridDim.x * blockDim.x)
 			{
 				if (!(isnan(sensor_data[i].x()) || isnan(sensor_data[i].y()) || isnan(sensor_data[i].z())))
@@ -578,7 +579,7 @@ namespace gpu_voxels {
 							// insert measured data itself afterwards, so it overrides free voxels from raycaster:
 							ProbabilisticVoxel* voxel = getVoxelPtr(voxelmap, dimensions, integer_coordinates.x(),
 								integer_coordinates.y(), integer_coordinates.z());
-							voxel->updateOccupancy(cSENSOR_MODEL_OCCUPIED);
+							voxel->atomicUpdateOccupancy(cSENSOR_MODEL_OCCUPIED);
 						}
 					}
 				}

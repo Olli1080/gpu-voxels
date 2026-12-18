@@ -545,9 +545,9 @@ TEST_F(VulkanTest, CudaParityMapMapCollisions)
 	EXPECT_GT(nonzero, 100u) << "the scenario must produce collisions";
 }
 
-// A voxel that is hit twice (or four times) in one insert_point_cloud call: Vulkan applies every update (the sum, clamped), CUDA applies exactly one
-// (the voxel update of the kernel is not an atomic read-modify-write, the other updates of the call are lost). Documented difference, K42: the CUDA
-// golden lines show 72 for two +72 updates and -10 for four -10 updates, Vulkan 127 and -40.
+// A voxel that is hit twice (or four times) in one insert_point_cloud call: both apply every update (the sum, clamped): 127 for two +72, -40 for four -10.
+// The CUDA before 2026-12-18 applied exactly one (72 and -10, K42: the voxel update was not an atomic read-modify-write); the lines of that version are
+// in golden/collisions_cuda_unfixed_lost_updates.txt, more cases in test_cuda_parity_concurrent.cpp.
 TEST_F(VulkanTest, CudaParityProbMapDuplicatePointsInOneCall)
 {
 	const std::vector<std::string> golden = read_lines("collisions_cuda.txt", { "prob dup " });
@@ -566,8 +566,13 @@ TEST_F(VulkanTest, CudaParityProbMapDuplicatePointsInOneCall)
 			values.push_back(v);
 		mine.push_back(gvl_parity::prob_line("dup meaning=" + std::to_string(set.meaning) + " points=" + std::to_string(set.points.size()), values));
 	}
-	EXPECT_NE(golden[0].find("values=72:1"), std::string::npos) << golden[0];
-	EXPECT_NE(golden[1].find("values=-10:1"), std::string::npos) << golden[1];
+	ASSERT_EQ(mine.size(), 2u);
+	EXPECT_EQ(mine[0], golden[0]);
+	EXPECT_EQ(mine[1], golden[1]);
 	EXPECT_NE(mine[0].find("values=127:1"), std::string::npos) << mine[0];
 	EXPECT_NE(mine[1].find("values=-40:1"), std::string::npos) << mine[1];
+	const std::vector<std::string> lost = read_lines("collisions_cuda_unfixed_lost_updates.txt", { "prob dup " });
+	ASSERT_EQ(lost.size(), 2u);
+	EXPECT_NE(lost[0].find("values=72:1"), std::string::npos) << lost[0];
+	EXPECT_NE(lost[1].find("values=-10:1"), std::string::npos) << lost[1];
 }

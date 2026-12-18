@@ -75,8 +75,8 @@ prob dilate spaced meaning=1 unknown=2368 positive=1728 negative=0 hash=ea873dbc
 prob dilate spaced meaning=100 unknown=2368 positive=0 negative=1728 hash=7f37bfeab5bf6125 values=-29:1728
 prob dilate spaced meaning=0 unknown=2368 positive=0 negative=1728 hash=a8c382d01c06a325 values=-10:1728
 prob dilate blob meaning=1 unknown=3799 positive=297 negative=0 hash=d72316b7564dfeed values=72:89,127:208
-prob dilate blob meaning=100 UNSTABLE
-prob dilate blob meaning=0 UNSTABLE
+prob dilate blob meaning=100 unknown=3799 positive=0 negative=297 hash=f3520cdc62bf826e values=-127:136,-116:24,-87:24,-58:24,-29:89
+prob dilate blob meaning=0 unknown=3799 positive=0 negative=297 hash=d6a55af0db17d7c3 values=-127:32,-120:24,-90:24,-80:8,-60:48,-40:24,-30:24,-20:24,-10:89
 prob dilate border meaning=1 unknown=4012 positive=84 negative=0 hash=1bf2f1324d2bebe5 values=72:84
 prob dilate border meaning=100 unknown=4012 positive=0 negative=84 hash=b0247fed43d5fd41 values=-29:84
 prob dilate border meaning=0 unknown=4012 positive=0 negative=84 hash=b3be36b2b41ea965 values=-10:84

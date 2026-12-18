@@ -1,0 +1,2 @@
+prob dup meaning=1 points=2 unknown=4095 positive=1 negative=0 hash=937cf20278a1e70d values=72:1
+prob dup meaning=0 points=4 unknown=4095 positive=0 negative=1 hash=ef79566beea087c3 values=-10:1
