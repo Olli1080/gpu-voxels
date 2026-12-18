@@ -28,5 +28,5 @@ Dumps rebuilt with the new headers and compared with their golden files: `collis
 
 ## Not covered / limits
 - A voxel that saturates inside one call has an order-dependent value in CUDA (see "Order"); Vulkan has the three modes for that, `Sequential` equals a single threaded run.
-- The speed was not measured. The CAS loop costs more than the plain update where many threads hit the same voxel.
+- **Speed, measured afterwards (2026-12-18, GTX 1060, `ProbVoxelMap::insertPointCloud` of 8 M points, 256^3 map, median of 7 calls, includes the upload of the points):** scattered over the whole map 51.5 ms with the CAS loop against 44.4 ms with the plain update (the old code path, taken back temporarily): +7 ms, about +16 %. Piled on 10^3 voxels (heavy contention) 34.9 ms against 35.1 ms: no difference (the points are the bottleneck, not the voxel). Not measured: other GPUs, the sensor kernel with its ray walk (it uses the same CAS), and a map larger than 256^3. The benchmark program was scratch and is not in the repository.
 - Mutation testing of the CUDA change was not run (a CUDA rebuild per mutant); the "before" golden file shows that the new test fails on the old code.
