@@ -1,73 +1,50 @@
 project(gpu_voxels_voxellist
   LANGUAGES CXX CUDA
 )
-add_library(${PROJECT_NAME})
+
+# K5: voxelmap and voxellist depend on each other (list x map collisions and merges on one side, maps that merge and collide with lists on the other), so they are ONE
+# library now: the sources and headers of the lists are added to the target gpu_voxels_voxelmap. gpu_voxels_voxellist stays as an interface target that links it, so
+# every `target_link_libraries(... gpu_voxels_voxellist)` keeps working. The octree library sits above both (it needs maps and lists, they do not need it).
 
 set(INCLUDE_DIR include/gpu_voxels/voxellist)
+set(VOXELLIST_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
-#generate_export_header(${PROJECT_NAME} 
-#  EXPORT_MACRO_NAME
-#    ICL_CORE_IMPORT_EXPORT
-#  EXPORT_FILE_NAME
-#    "${CMAKE_CURRENT_SOURCE_DIR}/${INCLUDE_DIR}/ImportExport.h"
-#)
-target_include_directories(${PROJECT_NAME} PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+target_include_directories(gpu_voxels_voxelmap PUBLIC
+    $<BUILD_INTERFACE:${VOXELLIST_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
 
-target_sources(${PROJECT_NAME}
-  PRIVATE    
-    src/AbstractVoxelList.cu
-    src/BitVoxelList.cu
-    src/CountingVoxelList.cu
-    src/TemplateVoxelList.cu
-    src/VoxelList.cu
-    src/VoxelListOperations.cu
-  PUBLIC FILE_SET HEADERS 
-  BASE_DIRS ${INCLUDE_DIR}
+target_sources(gpu_voxels_voxelmap
+  PRIVATE
+    ${VOXELLIST_DIR}/src/AbstractVoxelList.cu
+    ${VOXELLIST_DIR}/src/BitVoxelList.cu
+    ${VOXELLIST_DIR}/src/CountingVoxelList.cu
+    ${VOXELLIST_DIR}/src/TemplateVoxelList.cu
+    ${VOXELLIST_DIR}/src/VoxelList.cu
+    ${VOXELLIST_DIR}/src/VoxelListOperations.cu
+  PUBLIC FILE_SET voxellist_headers TYPE HEADERS
+  BASE_DIRS ${VOXELLIST_DIR}/${INCLUDE_DIR}
   FILES
-    ${INCLUDE_DIR}/AbstractVoxelList.h
-    ${INCLUDE_DIR}/BitVoxelList.h
-    ${INCLUDE_DIR}/BitVoxelList.hpp
-    ${INCLUDE_DIR}/CountingVoxelList.h
-    ${INCLUDE_DIR}/TemplateVoxelList.h
-    ${INCLUDE_DIR}/TemplateVoxelList.hpp
-    ${INCLUDE_DIR}/VoxelList.h
-    ${INCLUDE_DIR}/kernels/VoxelListOperations.h
-    ${INCLUDE_DIR}/kernels/VoxelListOperations.hpp
-#    ${INCLUDE_DIR}/ImportExport.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/AbstractVoxelList.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/BitVoxelList.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/BitVoxelList.hpp
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/CountingVoxelList.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/TemplateVoxelList.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/TemplateVoxelList.hpp
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/VoxelList.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/kernels/VoxelListOperations.h
+    ${VOXELLIST_DIR}/${INCLUDE_DIR}/kernels/VoxelListOperations.hpp
 )
 
-target_link_libraries(${PROJECT_NAME}
-  PUBLIC
-    gpu_voxels_logging
-    gpu_voxels_helpers
-    gpu_voxels_core
-    gpu_voxels_voxel
-    gpu_voxels_voxelmap
-    gpu_voxels_octree
-    #gpu_voxels_vis_interface
-)
+add_library(${PROJECT_NAME} INTERFACE)
+target_link_libraries(${PROJECT_NAME} INTERFACE gpu_voxels_voxelmap)
 
-target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
-#target_compile_definitions(${PROJECT_NAME} PUBLIC _IC_BUILDER_GPU_VOXELS_VOXELLIST_)
-target_compile_options(${PROJECT_NAME} INTERFACE
-    # If using CUDA w/ NVCC...
-    $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<CUDA_COMPILER_ID:NVIDIA>>:-Wno-deprecated-gpu-targets>
-  )
-set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
-set_property(TARGET ${PROJECT_NAME} PROPERTY CUDA_ARCHITECTURES ${GVL_CUDA_ARCHITECTURES})
-
+# the file set voxellist_headers is installed by the install() of gpu_voxels_voxelmap
 install(
-  TARGETS 
+  TARGETS
     ${PROJECT_NAME}
   EXPORT
     gpu_voxels-targets
-  LIBRARY
-    DESTINATION lib
-  FILE_SET HEADERS
-    DESTINATION ${INCLUDE_DIR}
 )
 
 #add_subdirectory(tests)

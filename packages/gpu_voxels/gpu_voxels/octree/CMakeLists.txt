@@ -81,8 +81,8 @@ target_link_libraries(${PROJECT_NAME}
     gpu_voxels_voxel
     gpu_voxels_dh_robot
     gpu_voxels_core
-    gpu_voxels_voxelmap # REMOVE THIS LATER
-    gpu_voxels_voxellist # REMOVE THIS LATER
+    gpu_voxels_voxelmap
+    gpu_voxels_voxellist
     gpu_voxels_helpers
     gpu_voxels_logging
     #gpu_voxels_vis_interface

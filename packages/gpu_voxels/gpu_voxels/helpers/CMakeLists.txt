@@ -47,6 +47,9 @@ target_sources(${PROJECT_NAME}
     ${INCLUDE_DIR}/cuda_matrices.hpp
     ${INCLUDE_DIR}/cuda_datatypes.hpp
     ${INCLUDE_DIR}/common_defines.h
+    ${INCLUDE_DIR}/CommonValues.h
+    ${INCLUDE_DIR}/DataTypes.h
+    ${INCLUDE_DIR}/Morton.h
     ${INCLUDE_DIR}/cuda_handling.h
     ${INCLUDE_DIR}/cuda_handling.hpp
     ${INCLUDE_DIR}/HeightMapLoader.h

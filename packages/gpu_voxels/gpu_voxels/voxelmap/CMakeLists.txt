@@ -52,7 +52,6 @@ target_link_libraries(${PROJECT_NAME}
     gpu_voxels_helpers
     gpu_voxels_core
     gpu_voxels_voxel
-    gpu_voxels_voxellist
     #gpu_voxels_vis_interface
 )
 
@@ -74,6 +73,8 @@ install(
     DESTINATION lib
   FILE_SET HEADERS
     DESTINATION ${INCLUDE_DIR}
+  FILE_SET voxellist_headers # added by ../voxellist/CMakeLists.txt (K5)
+    DESTINATION include/gpu_voxels/voxellist
 )
 
 #add_subdirectory(tests)

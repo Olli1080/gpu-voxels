@@ -23,7 +23,7 @@
 
 #include "VoxelListOperations.h"
 #include <gpu_voxels/voxelmap/kernels/VoxelMapOperations.h>
-#include <gpu_voxels/octree/Morton.h>
+#include <gpu_voxels/helpers/Morton.h>
 
 #if defined(__INTELLISENSE___) || defined(__RESHARPER__) 
 // in here put whatever is your favorite flavor of intellisense workarounds

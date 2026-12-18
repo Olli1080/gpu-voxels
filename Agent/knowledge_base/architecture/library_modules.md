@@ -11,14 +11,14 @@ Library code is under `packages/gpu_voxels/gpu_voxels/<module>/{include/gpu_voxe
 | `gpu_voxels_primitive_array` | CXX CUDA | `PrimitiveArray` (spheres/cubes for visualization) | logging, helpers |
 | `gpu_voxels_core` | CXX | `GpuVoxelsMap` abstract base, `ManagedMap`, constants | helpers, primitive_array, logging |
 | `gpu_voxels_voxel` | CXX CUDA | Voxel types + colliders: `BitVoxel`, `ProbabilisticVoxel`, `DistanceVoxel`, `CountingVoxel`, `DefaultCollider`, `SVCollider` | helpers, core |
-| `gpu_voxels_voxelmap` | CXX CUDA | Dense 3D maps: `BitVoxelMap`, `ProbVoxelMap`, `DistanceVoxelMap` (PBA), `TemplateVoxelMap`, kernels | helpers, core, voxel, **voxellist** |
-| `gpu_voxels_voxellist` | CXX CUDA | Sparse lists: `BitVoxelList`, `CountingVoxelList`, `TemplateVoxelList` | helpers, core, voxel, **voxelmap, octree** |
-| `gpu_voxels_octree` | CXX CUDA | `NTree`/`GvlNTree` octree, sensor model, load balancer, Morton codes | voxel, dh_robot, core, **voxelmap, voxellist** ("REMOVE THIS LATER" in CMake) |
+| `gpu_voxels_voxelmap` | CXX CUDA | Dense 3D maps: `BitVoxelMap`, `ProbVoxelMap`, `DistanceVoxelMap` (PBA), `TemplateVoxelMap`, kernels; **since 2026-12-18 also the sources and headers of the voxel lists** (one library, K5) | helpers, core, voxel |
+| `gpu_voxels_voxellist` | INTERFACE | Sparse lists: `BitVoxelList`, `CountingVoxelList`, `TemplateVoxelList` - the sources live in `gpu_voxels_voxelmap`; this target only links it, so existing `target_link_libraries` lines keep working | voxelmap |
+| `gpu_voxels_octree` | CXX CUDA | `NTree`/`GvlNTree` octree, sensor model, load balancer | voxel, dh_robot, core, **voxelmap, voxellist** (one way: maps and lists do not need the octree) |
 | `gpu_voxels_dh_robot` | CXX CUDA | `KinematicChain/Link` (DH-parameter robots) + `robot_interface.h` | helpers |
 | `gpu_voxels_distance_map_converter` | CXX CUDA | `DistanceMapConverter` (helpers_highlevel) | voxelmap, voxellist, voxel, core, helpers |
 | `gpu_voxels` | CXX | `GpuVoxels` façade (`GpuVoxels.cu`) | all of the above |
 
-**Circular link dependency:** voxelmap ⇄ voxellist ⇄ octree. It only works because of static-library semantics/CUDA separable compilation; any new backend must break this cycle (shared interface headers) rather than copy it.
+**Circular link dependency (K5), resolved 2026-12-18:** voxelmap and voxellist need each other's code (maps merge and collide with lists, lists collide with maps), so they are one library now, `gpu_voxels_voxellist` is an alias target. The list code needed `octree/Morton.h` for `OctreeVoxelID` and `morton_code60`: `Morton.h`, `DataTypes.h` and `CommonValues.h` moved to `gpu_voxels/helpers/` (the old paths under `octree/` forward to them). The graph is acyclic: logging, helpers, core, voxel, voxelmap+voxellist, octree.
 
 ## Added 2026-10-22 (uncommitted)
 `gpu_voxels_vulkan` (`gpu_voxels/vulkan`, CXX only, `GVL_BACKEND_VULKAN`): Vulkan compute runtime - see [vulkan_runtime.md](vulkan_runtime.md). Not linked by any CUDA module.
