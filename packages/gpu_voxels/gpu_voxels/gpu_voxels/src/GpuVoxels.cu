@@ -22,6 +22,7 @@
 //----------------------------------------------------------------------
 #include "GpuVoxels.h"
 
+#include <stdexcept>
 #include <utility>
 
 #include <gpu_voxels/logging/logging_gpu_voxels.h>
@@ -44,10 +45,11 @@ namespace gpu_voxels {
         m_dim(Vector3ui::Zero()),
         m_voxel_side_length(0)
     {
-        // Check for valid GPU:
+        // Check for valid GPU. This used to end the whole process with exit(123) (K11); now the caller gets an exception: getInstance() leaves its
+        // master pointer untouched, so a later call can try again.
         if (!cuTestAndInitDevice())
         {
-            exit(123);
+            throw std::runtime_error("GpuVoxels: no usable CUDA device (SM 5.2 or higher is required)");
         }
     }
 

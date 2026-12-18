@@ -42,6 +42,12 @@ target_compile_features(cuda_counting_dump PRIVATE cxx_std_20)
 set_property(TARGET cuda_counting_dump PROPERTY CUDA_SEPARABLE_COMPILATION ON)
 set_property(TARGET cuda_counting_dump PROPERTY CUDA_ARCHITECTURES ${GVL_CUDA_ARCHITECTURES})
 
+add_executable(cuda_no_device_check cuda_no_device_check.cu)
+target_link_libraries(cuda_no_device_check PRIVATE gpu_voxels)
+target_compile_features(cuda_no_device_check PRIVATE cxx_std_20)
+set_property(TARGET cuda_no_device_check PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+set_property(TARGET cuda_no_device_check PROPERTY CUDA_ARCHITECTURES ${GVL_CUDA_ARCHITECTURES})
+
 add_executable(cuda_rebuild_dump cuda_rebuild_dump.cu)
 target_link_libraries(cuda_rebuild_dump PRIVATE gpu_voxels)
 target_compile_features(cuda_rebuild_dump PRIVATE cxx_std_20)
