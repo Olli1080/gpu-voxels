@@ -2,6 +2,7 @@
 // The output is stored in tests/cuda_parity/golden/distance_cuda.txt and compared by tests/vulkan/test_cuda_parity_distance.cpp.
 // Usage: cuda_distance_dump > distance_cuda.txt
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -181,6 +182,23 @@ int main(int argc, char* argv[])
 			compute(*map, s.bands);
 		}
 		std::printf("%s\n", distance_line(std::string("distfixed ") + s.name, s.bands, squared_of(*map), words_of(*map)).c_str());
+	}
+
+	// scenario 12d: band counts and sizes at the edge of the documented limits (K26 (c), (d)); GVL_DISTANCE_LIMIT selects one case (the sizes may crash CUDA)
+	const char* only = std::getenv("GVL_DISTANCE_LIMIT");
+	int index = 0;
+	for (const DistLimit& l : distance_limits())
+	{
+		if (only && std::atoi(only) != index++)
+			continue;
+		const DistPoints cloud = random_obstacles(l.seed, l.count, l.dims);
+		for (const DistBands& bands : { DistBands{ 1, 1, 1 }, l.bands })
+		{
+			auto map = new_map(l.dims);
+			map->insertPointCloud(to_points(cloud), eBVM_OCCUPIED);
+			compute(*map, bands);
+			std::printf("%s\n", distance_line(std::string("distlimit ") + l.name, bands, squared_of(*map), words_of(*map)).c_str());
+		}
 	}
 	return 0;
 }

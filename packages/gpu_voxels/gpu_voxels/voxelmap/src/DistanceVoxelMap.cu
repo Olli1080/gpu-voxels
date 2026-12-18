@@ -269,10 +269,21 @@ namespace gpu_voxels {
 		 */
 		void DistanceVoxelMap::parallelBanding3D(uint32_t m1, uint32_t m2, uint32_t m3, uint32_t arg_m1_blocksize, uint32_t arg_m2_blocksize, uint32_t arg_m3_blocksize, bool detailtimer)
 		{
-			if (this->m_dim.x() != this->m_dim.y() || this->m_dim.x() % 64)
+			// The kernels use dim_x for both axes and launch dim_x / block_size blocks per row: a map that is not square, or whose width is no multiple of a block
+			// size or of the transpose tile, was computed silently wrong (K26 (d), measured 2026-12-18; 32 x 32 was right, 96 x 96 and 128 x 64 were not).
+			// It is rejected now, the map stays as it is.
 			{
-				LOGGING_ERROR(VoxelmapLog, "parallelBanding3D: dimX and dimY must be equal; they also must be divisible by 64" << endl);
-				//return; //TODO: check whether this is the right check; why not 32?
+				const uint32_t side = (std::min)(this->m_dim.x(), this->m_dim.y());
+				const uint32_t block1 = (std::min)(arg_m1_blocksize, this->m_dim.x());
+				const uint32_t block2 = (std::min)(arg_m2_blocksize, side);
+				const uint32_t block3 = (std::min)(arg_m3_blocksize, side);
+				if (this->m_dim.x() != this->m_dim.y() || block1 == 0 || block2 == 0 || block3 == 0 || this->m_dim.x() % block1 || this->m_dim.x() % block2
+					|| this->m_dim.x() % block3 || this->m_dim.x() % PBA_TILE_DIM)
+				{
+					LOGGING_ERROR(VoxelmapLog, "parallelBanding3D: dimX and dimY must be equal and divisible by the block sizes (" << block1 << ", " << block2 << ", " << block3
+						<< ") and by " << PBA_TILE_DIM << "; the map is " << this->m_dim.x() << " x " << this->m_dim.y() << ", distances are NOT computed" << endl);
+					return;
+				}
 			}
 
 			bool sync_always = detailtimer;
@@ -294,6 +305,12 @@ namespace gpu_voxels {
 			if (m1 > 1 && this->m_dim.z() / m1 < 2) {
 				LOGGING_WARNING(VoxelmapLog, "PBA: m1 = " << m1 << " leaves bands of one layer for m_dim.z = " << this->m_dim.z() << ", reverting to default m1 = 1" << endl);
 				m1 = 1;
+			}
+
+			// the merge of the bands joins pairs: a band count that is no power of two left bands unmerged and gave wrong distances (K26 (c), measured 2026-12-18)
+			if (m2 & (m2 - 1)) {
+				LOGGING_WARNING(VoxelmapLog, "PBA: m2 = " << m2 << " is no power of two, reverting to default m2 = 1" << endl);
+				m2 = 1;
 			}
 
 			// ensure m_dim.x and m_dim.y are multiples of m2

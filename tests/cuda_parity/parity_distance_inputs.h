@@ -119,6 +119,35 @@ namespace gvl_parity
 		};
 	}
 
+	/// Band counts and sizes at the edge of what CUDA's parallelBanding3D documents (K26 (c), (d)): a band count that is no power of two, more than 16 bands in phase 3,
+	/// maps with dim_x != dim_y or dim_x not a multiple of 64. Every case is computed with the bands under test and with { 1, 1, 1 } as the reference.
+	struct DistLimit
+	{
+		const char* name;
+		std::array<uint32_t, 3> dims;
+		uint64_t seed;
+		int count;
+		DistBands bands;
+	};
+
+	inline std::vector<DistLimit> distance_limits()
+	{
+		return {
+			{ "m2_three", { 192, 192, 16 }, 301, 200, { 1, 3, 1 } },
+			{ "m2_six", { 192, 192, 16 }, 302, 200, { 1, 6, 1 } },
+			{ "m2_twelve", { 192, 192, 16 }, 303, 200, { 1, 12, 1 } },
+			{ "m2_sixty_four", { 192, 192, 16 }, 304, 200, { 1, 64, 1 } },
+			{ "m3_three", { 192, 192, 16 }, 305, 200, { 1, 1, 3 } },
+			{ "m3_thirty_two", { 64, 64, 16 }, 306, 100, { 1, 1, 32 } },
+			{ "m3_sixty_four", { 64, 64, 16 }, 307, 100, { 1, 1, 64 } },
+			{ "x_not_y", { 128, 64, 16 }, 308, 100, { 1, 1, 1 } },
+			{ "y_not_x", { 64, 128, 16 }, 309, 100, { 1, 1, 1 } },
+			{ "x_96", { 96, 96, 16 }, 310, 100, { 1, 1, 1 } },
+			{ "x_32", { 32, 32, 16 }, 311, 50, { 1, 1, 1 } },
+			{ "x_100", { 100, 100, 16 }, 312, 100, { 1, 1, 1 } },
+		};
+	}
+
 	/// All squared distances and all packed voxels (x | y << 10 | z << 20) of a map as text.
 	inline std::string distance_line(const std::string& label, const DistBands& bands, const std::vector<int32_t>& squared, const std::vector<uint32_t>& words)
 	{

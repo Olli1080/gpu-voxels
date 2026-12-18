@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -245,6 +246,103 @@ TEST_F(VulkanTest, CudaParityDistanceFixedCuda)
 		const std::string mine = gvl_parity::distance_line(std::string("distfixed ") + s.name, s.bands, squared, map.download_words());
 		compare({ cuda[i] }, { mine }, banded ? std::vector<std::string>{} : std::vector<std::string>{ "words" });
 		++i;
+	}
+	EXPECT_EQ(i, cuda.size());
+}
+
+namespace
+{
+	/// The value of " name=" in a dump line.
+	std::string field_of(const std::string& line, const std::string& name)
+	{
+		const std::size_t from = line.find(" " + name + "=");
+		if (from == std::string::npos)
+			return {};
+		const std::size_t start = from + name.size() + 2;
+		return line.substr(start, line.find(' ', start) - start);
+	}
+}
+
+// Scenario 12d (K26 (c), (d)): band counts and map sizes at the edge of what CUDA's parallelBanding3D documents. Every case was computed by CUDA with { 1, 1, 1 } and with the bands under test.
+// Until 2026-12-18 CUDA was silently wrong for an m2 that is no power of two and for maps with dim_x != dim_y or dim_x not a multiple of a block size (golden/distance_limits_cuda_unfixed.txt, one case
+// not even repeatable); it is right for large and odd m3. Fixed CUDA reverts such an m2 to 1 and computes nothing for such a map (it logs an error, the map keeps its obstacles).
+// Vulkan is right on every size, throws for m2 that is no power of two and for m3 above 16 (the work group is 64 x m3 threads).
+TEST_F(VulkanTest, CudaParityDistanceLimits)
+{
+	const std::vector<std::string> cuda = read_lines("distlimit ");
+	std::vector<std::string> unfixed;
+	{
+		std::ifstream in(std::filesystem::path(GVL_TEST_PARITY_DIR) / "distance_limits_cuda_unfixed.txt");
+		for (std::string text; std::getline(in, text);)
+			unfixed.push_back(text);
+	}
+	ASSERT_EQ(unfixed.size(), cuda.size());
+	const std::set<std::string> cuda_rejects_size{ "x_not_y", "y_not_x", "x_96", "x_100" };
+	const std::set<std::string> cuda_was_wrong_with_bands{ "m2_three", "m2_six", "m2_twelve" };
+	const std::set<std::string> vulkan_throws{ "m2_three", "m2_six", "m2_twelve", "m3_thirty_two", "m3_sixty_four" };
+	std::size_t i = 0;
+	for (const auto& l : gvl_parity::distance_limits())
+	{
+		SCOPED_TRACE(l.name);
+		ASSERT_LT(i + 1, cuda.size());
+		const gvl_parity::DistPoints cloud = gvl_parity::random_obstacles(l.seed, l.count, l.dims);
+
+		DistanceVoxelMap map(ctx(), to_dims(l.dims), 1.0f);
+		map.insert_point_cloud(to_points(cloud));
+		map.compute_distances(DistanceAlgorithm::ParallelBanding, { 1, 1, 1 });
+		const std::vector<int32_t> squared = squared_of(map);
+		std::size_t wrong = 0;
+		for (uint32_t v = 0; v < squared.size(); ++v)
+		{
+			const int x = static_cast<int>(v % l.dims[0]), y = static_cast<int>((v / l.dims[0]) % l.dims[1]), z = static_cast<int>(v / (l.dims[0] * l.dims[1]));
+			int32_t nearest = DistanceVoxelMap::kMaxObstacleDistance;
+			for (const auto& o : cloud)
+			{
+				const int dx = x - static_cast<int>(o[0]), dy = y - static_cast<int>(o[1]), dz = z - static_cast<int>(o[2]);
+				nearest = std::min(nearest, dx * dx + dy * dy + dz * dz);
+			}
+			wrong += squared[v] != nearest;
+		}
+		EXPECT_EQ(wrong, 0u) << "Vulkan against a brute force search";
+		const std::string mine = gvl_parity::distance_line("distlimit", { 1, 1, 1 }, squared, map.download_words());
+		const std::string mine_sq = field_of(mine, "sq");
+
+		const std::string& cuda_ones = cuda[i];
+		const std::string& cuda_bands = cuda[i + 1];
+		const std::string& old_ones = unfixed[i];
+		const std::string& old_bands = unfixed[i + 1];
+		i += 2;
+		if (cuda_rejects_size.count(l.name))
+		{
+			// fixed CUDA: distances are not computed, only the obstacles are there
+			EXPECT_EQ(field_of(cuda_ones, "max"), "0") << cuda_ones;
+			EXPECT_NE(field_of(cuda_ones, "uninit"), "0") << cuda_ones;
+			EXPECT_EQ(cuda_ones, cuda_bands);
+			// the unfixed code ran and was wrong (y_not_x differs from run to run)
+			EXPECT_NE(field_of(old_ones, "sq"), mine_sq) << "unfixed CUDA is expected to be wrong here:\n" << old_ones;
+		}
+		else
+		{
+			EXPECT_EQ(field_of(cuda_ones, "sq"), mine_sq) << cuda_ones;
+			EXPECT_EQ(field_of(old_ones, "sq"), mine_sq) << old_ones;
+		}
+
+		DistanceVoxelMap banded(ctx(), to_dims(l.dims), 1.0f);
+		banded.insert_point_cloud(to_points(cloud));
+		if (vulkan_throws.count(l.name))
+		{
+			EXPECT_THROW(banded.compute_distances(DistanceAlgorithm::ParallelBanding, { l.bands[0], l.bands[1], l.bands[2] }), VulkanError);
+			// fixed CUDA reverts m2 to 1 (same distances as with { 1, 1, 1 }); a limit of the port, not an error of CUDA, for m3
+			EXPECT_EQ(field_of(cuda_bands, "sq"), mine_sq) << cuda_bands;
+			if (cuda_was_wrong_with_bands.count(l.name))
+				EXPECT_NE(field_of(old_bands, "sq"), mine_sq) << "unfixed CUDA is expected to be wrong here:\n" << old_bands;
+		}
+		else if (!cuda_rejects_size.count(l.name))
+		{
+			banded.compute_distances(DistanceAlgorithm::ParallelBanding, { l.bands[0], l.bands[1], l.bands[2] });
+			const std::string line = gvl_parity::distance_line("distlimit", l.bands, squared_of(banded), banded.download_words());
+			EXPECT_EQ(field_of(cuda_bands, "sq"), field_of(line, "sq")) << cuda_bands;
+		}
 	}
 	EXPECT_EQ(i, cuda.size());
 }
