@@ -48,7 +48,7 @@ namespace gpu_voxels {
 
 		typedef unsigned int uint;
 		typedef int32_t pba_dist_t;
-		typedef uint32_t pba_voxel_t; // This stores the xyz-postiton as 3x 9Bit interger (+ x3 1Bit as "uninitialized" marker)
+		typedef uint32_t pba_voxel_t; // This stores the xyz-position as 3x 10 bit integer (x | y << 10 | z << 20, mask 0x3ff); a coordinate of 1023 (PBA_UNINITIALISED_COORD) marks "uninitialised", bits 30 and 31 are unused
 
 		__host__ __device__
 		[[nodiscard]] Vector3ui getObstacle() const;
