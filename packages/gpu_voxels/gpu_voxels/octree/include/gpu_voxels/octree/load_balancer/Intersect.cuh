@@ -73,6 +73,13 @@ namespace gpu_voxels
 				InnerNode2 b;
 				HANDLE_CUDA_ERROR(cudaMemcpy(&a, m_ntree_a->m_root, sizeof(InnerNode), cudaMemcpyDeviceToHost));
 				HANDLE_CUDA_ERROR(cudaMemcpy(&b, m_ntree_b->m_root, sizeof(InnerNode2), cudaMemcpyDeviceToHost));
+				// A root without children (an empty or cleared tree) has a null child pointer: nothing to traverse, no collisions (K33; Extract and
+				// Propagate abort the same way). Before 2026-12-18 the kernel dereferenced the null pointer and the CUDA context was lost.
+				if (!a.hasStatus(ns_PART) || !b.hasStatus(ns_PART))
+				{
+					m_num_collisions = 0;
+					return false;
+				}
 				Base::m_init_work_item = WorkItem((InnerNode*)a.getChildPtr(), (InnerNode2*)b.getChildPtr(), level_count - 2, true, true);
 
 				// Init mem

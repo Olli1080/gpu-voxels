@@ -38,6 +38,7 @@ Ordered by how likely a user of the library meets it. "Used by" = a CUDA example
 - Everything with `thrust::device_vector` / `device_ptr` in a signature (`insertPointCloud(device_vector)`, `insertCoordinateList(device_vector)`, `gatherVoxelsByIndex`, `getDeviceData`): decision Q7; the Vulkan classes offer `voxel_buffer()` / `DeviceBuffer` and `std::span`.
 - Custom collider functors (`collisionCheck(other, collider)`, `collisionCheckWithCollider`): C++ device functors cannot be ported; the fixed colliders of the examples exist (default, types, type mask, bit margin / window).
 - Debug and viewer paths: `printVoxelMapData`, `screendump`, `print`, `extractCubes` for the CUDA visualiser (the in-process viewer replaces it), CUDA IPC handles, `m_mutex`.
+- Left out by the user's decision on 2026-12-18 (found by a name comparison of all CUDA headers against the Vulkan sources): `interpolateLinear` of `helpers/MathHelpers.h` (host helper, C++20 has `std::lerp`; only examples that are not translated call it) and `NTree::build(points, free_bounding_box = true)` / `NTree::free_bounding_box` (no caller in the library or the examples; free space comes from the sensor insert).
 - Octree internals: load balancer kernels, `intersect_*`, `propagate_bottom_up`, `serialize` (covered by `OctreeStorage`, `collide_with*`, `propagate`).
 - Behaviour fixes recorded elsewhere: size mismatches throw instead of logging; `getConfiguration` etc. see [known_issues.md](../knowledge_base/known_issues.md).
 

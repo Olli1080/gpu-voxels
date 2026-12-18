@@ -381,7 +381,7 @@ namespace gpu_voxels
 		// UPDATE_FLAGS must be a complete function
 
 #define TRAVES_MACRO(NODEID, UPDATE_FLAGS, LEVEL) \
-    bool collision, collision_w_unknown, isLeaf; \
+    bool collision, collision_w_unknown = false, isLeaf; \
     LeafNode* leaf = nullptr; \
     level = tmp_level; \
     node = tmp_node; \
@@ -438,6 +438,18 @@ namespace gpu_voxels
 			if (thread_id == 0)
 				flags = shared_mem[0];
 			__syncthreads();
+		}
+
+		/*!
+		 * True if the cell (x, y, z) lies inside the grid of a tree with \a level_count levels (0 .. 2^(level_count - 1) - 1 per axis). A probe
+		 * (voxel coordinate + offset) outside of it cannot collide. Before 2026-12-18 (K31) the sum was cast to uint32_t and Morton coded as it was:
+		 * a negative coordinate or one beyond the grid wrapped around and hit a cell at the far side of the tree.
+		 */
+		template<std::size_t level_count>
+		__host__ __device__ __forceinline__ bool isInsideTreeGrid(const int64_t x, const int64_t y, const int64_t z)
+		{
+			const int64_t limit = int64_t(1) << (level_count - 1);
+			return x >= 0 && y >= 0 && z >= 0 && x < limit && y < limit && z < limit;
 		}
 
 		/*!
@@ -558,7 +570,10 @@ namespace gpu_voxels
 				const VoxelType* my_voxel = &voxels[i];
 				if (isVoxelOccupied(my_voxel))
 				{
-					const OctreeVoxelID nodeID = morton_code60((voxelmap::mapToVoxels(voxels, dimensions, my_voxel).template cast<int64_t>() + voxelmap_offset.template cast<int64_t>()).template cast<uint32_t>());
+					const auto probe = voxelmap::mapToVoxels(voxels, dimensions, my_voxel).template cast<int64_t>() + voxelmap_offset.template cast<int64_t>();
+					if (!isInsideTreeGrid<level_count>(probe.x(), probe.y(), probe.z()))
+						continue;
+					const OctreeVoxelID nodeID = morton_code60(probe.template cast<uint32_t>());
 					InnerNode* node = root;
 					int level = level_count - 2;
 					const int tmp_level = level;
@@ -617,7 +632,10 @@ namespace gpu_voxels
 				const VoxelType* my_voxel = &voxels[i];
 				if (isVoxelOccupied(my_voxel))
 				{
-					const Vector3ui tmp = (voxel_coords[i].cast<int64_t>() + voxelmap_offset.template cast<int64_t>()).template cast<uint32_t>();
+					const auto probe = voxel_coords[i].cast<int64_t>() + voxelmap_offset.template cast<int64_t>();
+					if (!isInsideTreeGrid<level_count>(probe.x(), probe.y(), probe.z()))
+						continue;
+					const Vector3ui tmp = probe.template cast<uint32_t>();
 					const OctreeVoxelID nodeID = morton_code60(tmp);
 					InnerNode* node = root;
 					int level = level_count - 2;

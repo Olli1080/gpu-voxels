@@ -1,0 +1,21 @@
+# CUDA run of K31 / K32 / K33 (octree collisions at the grid edge and with empty trees)
+
+- **Question:** The user said "Ja, prüfen" to my offer to check the three open CUDA items K31 - K33 (so far "read, not run") against a CUDA run and to fix them in CUDA if they are real (2026-12-18).
+- **Result:** **K31 and K33 are real bugs in CUDA and are fixed in CUDA**; K32 is undefined behaviour that never showed a wrong value, initialised anyway. Vulkan was already right in all 25 cases; after the CUDA fix the two backends are equal (GTX 1060 and Intel UHD 770). Mutation check: 10 of 10 mutants of the grid test killed. K27 was looked at in the same pass and is **not** a bug.
+
+## Method
+A CUDA program [`cuda_octree_edge_dump.cu`](../../tests/cuda_parity/cuda_octree_edge_dump.cu) (`list` prints the case names, `<name>` runs one case; **one process per case**, because K33 loses the CUDA context), golden `golden/octree_edge_cuda.txt` (after the fix; two runs identical) and `golden/octree_edge_cuda_unfixed.txt` (before the fix), Vulkan test [`test_cuda_parity_octree_edge.cpp`](../../tests/vulkan/test_cuda_parity_octree_edge.cpp) (25 cases). The tree is a deterministic `GvlNTreeDet` with one occupied cell; the probe is a map / list with one occupied cell.
+
+Cases: baseline with offset (bit map, list, prob. map; expect 1), probe wrapping below zero in x, y, z (tree cell at 16383, offset -1; map, list, prob. map), probe wrapping above the grid (offset 16384 - 31; x, y, z), probe on the last cell of the grid (16383, must still collide), empty tree against tree / tree against empty / empty against empty / cleared tree against tree, and an empty tree against a map, list, prob. map, with `min_level`, with type flags.
+
+## Findings
+1. **K31 is real.** Before the fix all 10 wrap cases counted **1 collision** with a cell on the far side of the tree (offset -1 hit cell 16383 of the same axis, offset 16384 - 31 hit cell 0); after the fix 0. Fixed in `kernel_Octree.h` (`isInsideTreeGrid<level_count>`, used by `kernel_intersect_VoxelMap` and `kernel_intersect_VoxelList`; a probe outside 0 .. 2^(level_count-1) - 1 is skipped). Probes on the last cell (16383) still collide in both.
+2. **K33 is real.** Before the fix every tree-vs-tree call with an empty or cleared tree (`empty_vs_tree`, `tree_vs_empty`, `empty_vs_empty`, `empty_resolution_tree`, `cleared_vs_tree`) raised `an illegal memory access ... Intersect.cuh on line 118` and returned `size_t(-1)`; the CUDA context was lost afterwards. Fixed in `load_balancer/Intersect.cuh` (`doPreparations`: a root without PART gives 0 collisions and no kernel launch, like `Extract` and `Propagate`). `IntersectVMap` (tree against prob. map via load balancing) has the same `getChildPtr()` of the root but is only reached through `intersect_load_balance`; it was **not run** and is not changed - `empty_prob` and the other empty-vs-map cases go through the sparse kernels and returned 0 before and after.
+3. **K32:** `collision_w_unknown` is read uninitialised when `compute_collsWithUnknown` is off; no case gave a wrong value (the counter is neither reduced nor read then). Initialised to `false` in `TRAVES_MACRO`; no observable change.
+4. **K27 is not a bug.** `getCommonLevel` in `Morton.h` is `__device__` only; its `#ifdef __CUDACC__` selects `__clzll`, and nvcc always defines `__CUDACC__`, so the `ffs` / `countr_zero` branches are dead code.
+
+## Regression check of the CUDA fix
+Dumps rebuilt with the fixed headers and compared with their golden files: `cuda_octree_dump` (38 lines), `cuda_rebuild_dump` (the octcoll / octree lines, 408), `cuda_counting_dump` (52), `cuda_robot_dump` (388): **identical**. `cuda_sensor_dump` (89): identical except the 7 `octfind sensor_prob ... occ=` lines that the golden file already marks `UNSTABLE` (the dump itself differs between two runs of the same binary, see [sensor page](2026-12-10_cuda_parity_sensor.md)); the other fields of those lines are equal. The CUDA unit tests (`ctest` of `build/cuda-rel`) were **not** run.
+
+## Mutation check
+`tools/mutation/specs/octree_edge.json`: lower and upper bound removed, each axis ignored one at a time, bound moved by one (16383, 16385): 10 of 10 killed. Not covered by a mutant: the empty-tree cases (an empty tree is not occupied in Vulkan, so they return 0 without any special case).
